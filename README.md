@@ -4,7 +4,12 @@
 
 The app is in Italian and English. The full guide is inside the app, in the **Guide** tab.
 
-> Work in progress. Step 1 of 5 (catalog and picking artists) is done.
+> Work in progress. Steps 1–4 of 5 are done (catalog, calendar, daily data, Android app and reminders).
+
+## Reminders
+
+- **Android app**: a phone notification on the day of each event of the artists you follow (Settings → Reminders). The app reads fresh data from the website every day and works offline with its own copy.
+- **iPhone and any browser**: Settings → **Add to calendar** downloads a `.ics` file with the next 12 months of events, with alerts. Open it and the phone calendar adds them.
 
 ## Privacy
 
@@ -27,3 +32,4 @@ The app is in Italian and English. The full guide is inside the app, in the **Gu
 - `app/`: the app itself, a PWA in plain HTML, CSS and JavaScript with no build step.
 - `scripts/`: the catalog builder, the photo fetcher and a small local server (`npm run serve`, then open http://localhost:8080).
 - `tests/`: automatic tests with invented data (`npm test`).
+- `android/`: the Android app (Capacitor). `.github/workflows/android.yml` builds a signed APK when the app code changes, opens it on an Android emulator (`.github/emulator/run.sh`) and publishes it in Releases only if it stays open. The signing key comes from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, never from the code. Icons and splash screens: `npm run android-icons`.

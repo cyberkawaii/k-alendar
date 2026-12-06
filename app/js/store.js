@@ -80,6 +80,11 @@ export const store = {
     state.lang = lang;
     save();
   },
+  // promemoria sul telefono (solo app Android)
+  setNotify(on) {
+    state.notify = Boolean(on);
+    save();
+  },
   exportText() {
     const follow = {};
     for (const [id, f] of Object.entries(state.follow)) follow[id] = { c: f.c };

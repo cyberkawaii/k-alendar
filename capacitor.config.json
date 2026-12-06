@@ -1,0 +1,14 @@
+{
+  "appId": "io.github.cyberkawaii.kalendar",
+  "appName": "K-alendar",
+  "webDir": "app",
+  "android": {
+    "backgroundColor": "#000000"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_kalendar",
+      "iconColor": "#a855f7"
+    }
+  }
+}

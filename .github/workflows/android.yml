@@ -1,0 +1,94 @@
+# Costruisce l'APK di K-alendar quando cambia l'app (non i dati: quelli l'app li legge dal sito ogni giorno)
+# e lo mette nella pagina "Releases", da dove si scarica e si installa direttamente dal telefono.
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/js/**', 'app/css/**', 'app/index.html', 'app/icon.svg', 'android/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/android.yml', '.github/emulator/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tutta la storia, per le note della versione
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Capacitor
+        run: npm ci
+
+      - name: Copy the app into the Android project
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Signing key (from the repository secrets)
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/kalendar.keystore"
+
+      - name: Build the APK
+        working-directory: android
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/kalendar.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      # Prima di pubblicare: l'app deve aprirsi e restare aperta su un telefono Android finto (emulatore).
+      # Se si chiude da sola, la versione non viene pubblicata.
+      - name: Enable KVM (for a fast emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Check that the app opens (emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash .github/emulator/run.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator
+          path: |
+            logcat.txt
+            screen.png
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: 1.0.${{ github.run_number }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "K-alendar-$V.apk"
+          LAST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          LOG=$(git log --no-merges --format='- %s' ${LAST:+"$LAST..HEAD"} -- app/js app/css app/index.html android 2>/dev/null | grep -v '^- Robot' | head -30 || true)
+          { echo "## Novità · What's new"; echo; echo "${LOG:-- Stessa app, ricostruita · Same app, rebuilt}"; echo; echo '---'; echo
+            echo "Tocca **K-alendar-$V.apk** qui sotto per scaricarlo, poi aprilo per installarlo: si installa sopra la versione vecchia e tiene le tue scelte."; echo
+            echo "Tap **K-alendar-$V.apk** below to download it, then open it to install: it installs over the old one and keeps your choices."; } > notes.md
+          gh release create "v$V" "K-alendar-$V.apk" --title "K-alendar $V" --notes-file notes.md

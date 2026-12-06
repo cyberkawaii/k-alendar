@@ -5,9 +5,10 @@ import { t, chooseLang, currentLang } from './i18n.js';
 import { GUIDE } from './guide.js';
 import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
 import { buildFacts, pickFact } from './facts.js';
+import { buildReminders, buildIcs, eventUtc } from './reminders.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.5.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -501,6 +502,13 @@ function renderSettings() {
         ${seg('lang', [['auto', t('set.auto')], ['it', 'Italiano'], ['en', 'English']], s.lang)}</div>
     </div>
     <div class="card">
+      <div class="setting"><span class="setting-label">${esc(t('set.remind'))}</span>
+        ${NATIVE
+          ? `<span class="muted small">${esc(t('set.notifyHelp'))}</span>${seg('notify', [['on', t('set.on')], ['off', t('set.off')]], s.notify ? 'on' : 'off')}`
+          : `<span class="muted small">${esc(t('set.icsHelp'))}</span><div class="btn-row"><button class="btn" data-ics>${esc(t('set.ics'))}</button></div>`}
+      </div>
+    </div>
+    <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('set.backup'))}</span>
         <span class="muted small">${esc(t('set.backupHelp'))}</span>
         <div class="btn-row">
@@ -681,7 +689,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact],[data-ics]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -729,6 +737,8 @@ document.addEventListener('click', (e) => {
     renderResults();
   } else if (d.set === 'theme') store.setTheme(d.value);
   else if (d.set === 'lang') store.setLang(d.value);
+  else if (d.set === 'notify') setNotify(d.value === 'on');
+  else if ('ics' in d) downloadIcs();
   else if ('export' in d) exportChoices();
   else if ('import' in d) view.querySelector('#importFile').click();
   else if (d.swatch) store.setColor(d.swatch, d.value);
@@ -771,6 +781,69 @@ async function importFile(e) {
   }
 }
 
+// ---------- promemoria
+
+// dentro l'app Android (Capacitor) ci sono le notifiche; nel sito si usa il file calendario
+const NATIVE = Boolean(window.Capacitor?.isNativePlatform?.());
+const Notif = () => window.Capacitor?.Plugins?.LocalNotifications;
+
+function upcoming(days) {
+  const today = todayIn(TZ);
+  const hidden = store.get().hidden || {};
+  return eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events, from: today, to: addDays(today, days), tz: TZ })
+    .dated.filter((ev) => visible(ev, hidden));
+}
+
+const evLink = (ev) => (ev.src && ev.src[0]?.url) || null;
+
+async function setNotify(on) {
+  if (on) {
+    const p = await Notif()?.requestPermissions().catch(() => null);
+    if (p?.display !== 'granted') {
+      toast(t('set.notifyDenied'));
+      return;
+    }
+  }
+  store.setNotify(on);
+}
+
+// rifà tutti i promemoria: si cancellano quelli vecchi e si mettono quelli dei prossimi 60 giorni
+let syncTimer = null;
+function syncReminders() {
+  if (!NATIVE || !index) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    const N = Notif();
+    if (!N) return;
+    try {
+      const pending = await N.getPending();
+      if (pending.notifications.length) await N.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+      if (!store.get().notify) return;
+      const list = buildReminders(upcoming(60), { tz: TZ, label: (ev) => ({ title: evTitle(ev), body: evSub(ev) || formatPartialDate(ev.date, currentLang()) }) });
+      if (list.length) await N.schedule({ notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true } })) });
+    } catch (err) {
+      console.error('Promemoria non impostati', err);
+    }
+  }, 500);
+}
+
+function downloadIcs() {
+  if (!index) return;
+  const items = upcoming(365).map((ev) => ({ key: ev.key, date: ev.date, utc: eventUtc(ev, TZ), title: evTitle(ev), desc: evSub(ev), url: evLink(ev) }));
+  if (!items.length) {
+    toast(t('set.icsEmpty'));
+    return;
+  }
+  const blob = new Blob([buildIcs(items, { name: 'K-alendar' })], { type: 'text/calendar' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'k-alendar.ics';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 // ---------- tema, lingua e avvio
 
 function applyTheme(theme) {
@@ -791,6 +864,7 @@ store.onChange((s) => {
   else render();
   lastLang = currentLang();
   refreshSheet();
+  syncReminders();
 });
 
 window.addEventListener('hashchange', () => {
@@ -800,10 +874,36 @@ window.addEventListener('hashchange', () => {
   scrollTo(0, 0);
 });
 
+// L'app Android contiene una copia dei dati del giorno in cui è stata costruita: per avere le novità
+// li legge dal sito (aggiornato ogni giorno dal robot) e, senza connessione, usa la copia interna.
+const SITE = 'https://cyberkawaii.github.io/k-alendar/';
 async function loadJson(url) {
+  if (NATIVE) {
+    try {
+      const res = await fetch(SITE + url, { cache: 'no-cache' });
+      if (res.ok) return await res.json();
+    } catch {
+      /* senza connessione: copia interna */
+    }
+  }
   const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.json();
+}
+// foto arrivate dopo la costruzione dell'app Android: si prendono dal sito
+if (NATIVE) {
+  document.addEventListener(
+    'error',
+    (e) => {
+      const img = e.target;
+      if (img.tagName !== 'IMG' || img.dataset.remote) return;
+      const path = img.getAttribute('src') || '';
+      if (!path.startsWith('img/')) return;
+      img.dataset.remote = 1;
+      img.src = SITE + path;
+    },
+    true,
+  );
 }
 
 async function loadData() {
@@ -816,6 +916,7 @@ async function loadData() {
     catalogError = true;
   }
   render();
+  syncReminders();
 }
 
 applyTheme(store.get().theme);
@@ -823,6 +924,6 @@ lastLang = chooseLang(store.get().lang);
 render();
 loadData();
 
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!NATIVE && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
