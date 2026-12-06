@@ -18,7 +18,6 @@ export const GUIDE = {
         'Se due fonti danno date diverse vedi un avviso con tutte le date. Se una fonte non risponde, l’app tiene gli ultimi dati e scrive “fonte non aggiornata dal…”.',
         'Gli orari (spesso quelli coreani) sono già convertiti nel fuso orario del tuo telefono.',
         'Per vedere solo alcuni artisti, tocca i loro nomi nella riga sotto: quelli spenti sono nascosti. <b>Tutti</b> li riaccende.',
-        'Presto, in alto, una curiosità su uno degli artisti che segui, presa da kprofiles.com con il link alla fonte: cambierà ogni volta che apri l’app, oppure premi <b>Un’altra</b>.',
       ],
     },
     {
@@ -51,6 +50,8 @@ export const GUIDE = {
         'Regola fissa: se non c’è una fonte, il dato non c’è. Se si conosce solo l’anno o il mese, K-alendar mostra solo quello e non inventa il giorno.',
         'Per questo alcuni gruppi non hanno ancora la data di debutto precisa: si completerà man mano.',
         'Quando su Wikidata manca una data di nascita, K-alendar la cerca anche su Wikipedia e MusicBrainz, sempre nella pagina di quella persona. Se non la trova, nella scheda c’è scritto “data non ancora disponibile”.',
+        'La fonte principale per gruppi e membri è <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles.com</a>, aggiornata molto in fretta: formazione (chi è entrato e chi è uscito), nomi come li scrivono i fan, compleanni, debutto, fandom e colore ufficiale. In fondo alla scheda c’è il link al profilo. Una pagina si usa solo se i suoi membri corrispondono a quelli del gruppo giusto, così gli omonimi non si confondono.',
+        'Se kprofiles e Wikidata danno date diverse, vale quella di kprofiles e compare un avviso con l’altra. Wikidata resta per le foto, per i gruppi che kprofiles non ha e come riserva.',
         'Pochi nomi esistono solo in coreano: sotto compare una traslitterazione automatica (per esempio “Miyao”), che serve solo a leggerli e a cercarli.',
       ],
     },
@@ -88,7 +89,6 @@ export const GUIDE = {
         'If two sources give different dates you’ll see a warning with all of them. If a source stops answering, the app keeps the latest data and says “source not updated since…”.',
         'Times (often Korean ones) are already converted to your phone’s time zone.',
         'To see only some artists, tap their names in the row below: dimmed ones are hidden. <b>All</b> turns them back on.',
-        'Soon, at the top, a fun fact about one of your artists from kprofiles.com, with a link to the source: it will change every time you open the app, or tap <b>Another one</b>.',
       ],
     },
     {
@@ -121,6 +121,8 @@ export const GUIDE = {
         'Fixed rule: no source, no data. If only the year or month is known, K-alendar shows just that and never makes up the day.',
         'That’s why some groups don’t have an exact debut date yet: it will be filled in over time.',
         'When Wikidata lacks a birth date, K-alendar also looks on Wikipedia and MusicBrainz, always on that person’s own page. If none is found, the page says “date not available yet”.',
+        'The main source for groups and members is <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles.com</a>, which is updated very quickly: lineups (who joined and who left), names as fans write them, birthdays, debut, fandom and official color. The profile link is at the bottom of each page. A page is used only if its members match the right group, so namesakes never get mixed up.',
+        'If kprofiles and Wikidata give different dates, the kprofiles one is used and a warning shows the other. Wikidata stays for photos, for groups kprofiles doesn’t have, and as a fallback.',
         'A few names exist only in Korean: an automatic romanization is shown below them (e.g. “Miyao”), just to help read and search them.',
       ],
     },

@@ -173,7 +173,7 @@ export function parseBackup(text) {
   }
   const follow = {};
   for (const [id, v] of Object.entries(data.follow)) {
-    if (!/^Q\d+$/.test(id)) continue;
+    if (!/^(Q\d+|kp-Q\d+-[a-z0-9]+)$/.test(id)) continue; // codici Wikidata o membri presi da kprofiles
     const c = v && typeof v.c === 'string' && /^#[0-9a-f]{6}$/i.test(v.c) ? v.c.toLowerCase() : undefined;
     follow[id] = c ? { c } : {};
   }

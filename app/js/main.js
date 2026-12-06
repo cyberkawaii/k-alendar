@@ -7,7 +7,7 @@ import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd
 import { buildFacts, pickFact } from './facts.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -549,9 +549,16 @@ function credits(id, item) {
   const photoLine = photo
     ? `${esc(t('det.photo'))}: ${esc(photo.by)} · ${photo.licUrl ? `<a href="${esc(photo.licUrl)}" target="_blank" rel="noopener">${esc(photo.lic)}</a>` : esc(photo.lic)} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a><br>`
     : '';
-  return `<p class="credit">${photoLine}${esc(t('det.source'))}: <a href="https://www.wikidata.org/wiki/${id}" target="_blank" rel="noopener">${esc(t('det.sourceData'))}</a>
+  return `<p class="credit">${photoLine}${esc(t('det.source'))}: ${item.kpOnly ? 'kprofiles' : `<a href="https://www.wikidata.org/wiki/${id}" target="_blank" rel="noopener">${esc(t('det.sourceData'))}</a>`}
     ${item.mb ? ` · <a href="https://musicbrainz.org/artist/${esc(item.mb)}" target="_blank" rel="noopener">MusicBrainz</a>` : ''}
-    ${fixed.map((u) => ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceName(u))}</a>`).join('')}</p>`;
+    ${fixed.map((u) => ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceName(u))}</a>`).join('')}
+    ${item.kp ? ` · <a href="${esc(item.kp)}" target="_blank" rel="noopener">${esc(t('det.kpProfile'))}</a>` : ''}</p>`;
+}
+
+// fonti in disaccordo: si mostra il valore tenuto e, qui, l'altro con il suo link
+function altNote(alt, label) {
+  if (!alt) return '';
+  return `<div class="banner">⚠️ ${esc(t('det.altValue', { what: label, d: fmt(alt.date), s: alt.name }))} <a href="${esc(alt.url)}" target="_blank" rel="noopener">↗</a></div>`;
 }
 
 function sourceName(url) {
@@ -624,10 +631,13 @@ function openGroup(id) {
       <div class="facts">
         ${dateFact(t('det.debut'), a.d)}
         ${dateFact(t('det.disbanded'), a.end)}
+        ${a.fan ? fact(t('det.fandom'), esc(a.fan)) : ''}
+        ${a.colorName ? fact(t('det.officialColor'), `${a.c ? `<span class="dot" style="background:${esc(a.c)}"></span> ` : ''}${esc(a.colorName)}`) : ''}
         ${parent ? fact(t('det.parent'), `<a href="#" data-open="${a.p}">${esc(parent.n)}</a>`) : ''}
       </div>
+      ${altNote(a.dalt, t('det.debut'))}
       ${colorSection(id)}
-      ${current.length ? `<h3>${esc(t('det.members'))}</h3><div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
+      ${current.length ? `<h3>${esc(t('det.members'))}</h3>${a.mkp ? `<p class="credit" style="margin:-6px 0 10px">${esc(t('det.lineupFrom'))} <a href="${esc(a.mkp)}" target="_blank" rel="noopener">kprofiles ↗</a></p>` : ''}<div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
       ${former.length ? `<h3>${esc(t('det.former'))}</h3><div class="people-grid">${former.map(personCard).join('')}</div>` : ''}
       ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><div class="grid">${subs.map((s) => tile(s, index.catalog.artists[s].n, groupSubtitle(s), false)).join('')}</div>` : ''}
       ${credits(id, a)}
@@ -645,6 +655,7 @@ function openPerson(id) {
         ${p.b ? dateFact(t('det.birth'), p.b) : fact(t('det.birth'), esc(t('det.noBirth')))}
         ${p.full ? fact(t('det.realName'), esc(p.full)) : ''}
       </div>
+      ${altNote(p.balt, t('det.birth'))}
       ${colorSection(id)}
       ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><div class="grid">${groups
         .map((g) => tile(g.id, index.catalog.artists[g.id].n, t(g.current ? 'det.current' : 'det.formerShort'), false))

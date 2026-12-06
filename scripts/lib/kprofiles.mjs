@@ -15,7 +15,8 @@ const pad = (n) => String(n).padStart(2, '0');
 // HTML della pagina → righe di testo pulite (solo il corpo dell'articolo)
 export function pageLines(html) {
   let s = html;
-  const start = s.indexOf('entry-content');
+  let start = s.indexOf('<div class="entry-content');
+  if (start < 0) start = s.indexOf('entry-content');
   if (start >= 0) s = s.slice(start);
   const end = s.search(/Made by:|<\/article/);
   if (end >= 0) s = s.slice(0, end);

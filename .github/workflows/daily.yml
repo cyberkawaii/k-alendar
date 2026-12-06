@@ -55,6 +55,11 @@ jobs:
             node scripts/fetch-photos.mjs
           fi
 
+      - name: Profili (kprofiles)
+        id: profiles
+        continue-on-error: true
+        run: node scripts/fetch-profiles.mjs
+
       - name: Uscite (kprofiles)
         id: events
         continue-on-error: true
@@ -81,7 +86,7 @@ jobs:
         run: gh workflow run pages.yml --ref main
 
       - name: Avviso se qualcosa non va
-        if: steps.events.outcome == 'failure' || steps.catalog.outcome == 'failure' || steps.weekly.outcome == 'failure'
+        if: steps.events.outcome == 'failure' || steps.profiles.outcome == 'failure' || steps.catalog.outcome == 'failure' || steps.weekly.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
