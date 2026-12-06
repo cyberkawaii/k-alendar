@@ -130,14 +130,6 @@
    "url": "https://kprofiles.com/shinee-members-profile/"
   },
   {
-   "id": "Q99479445",
-   "field": "not-on-page",
-   "kept": [
-    "Q142079557"
-   ],
-   "url": "https://kprofiles.com/enhypen-members-profile/"
-  },
-  {
    "id": "Q59793088",
    "field": "debut",
    "kept": "2018-07-09",
@@ -550,14 +542,6 @@
    "url": "https://kprofiles.com/fifty-fifty-members-profile/"
   },
   {
-   "id": "Q96647935",
-   "field": "not-on-page",
-   "kept": [
-    "Q106926437"
-   ],
-   "url": "https://kprofiles.com/niziu-members-profile/"
-  },
-  {
    "id": "Q492721",
    "field": "debut",
    "kept": "2023-08-03",
@@ -611,14 +595,6 @@
    "other": "membro attuale secondo kprofiles",
    "group": "Q32860762",
    "url": "https://kprofiles.com/weki-meki-members-profile/"
-  },
-  {
-   "id": "Q307457",
-   "field": "not-on-page",
-   "kept": [
-    "Q137670193"
-   ],
-   "url": "https://kprofiles.com/bf-boyfriend-members-profile/"
   },
   {
    "id": "Q596923",
@@ -2099,21 +2075,6 @@
    "url": "https://kprofiles.com/busters-beta-members-profile/"
   },
   {
-   "id": "Q48258503",
-   "field": "lineup",
-   "kept": [
-    "Q79404596"
-   ],
-   "other": [
-    "Takara",
-    "Jieun",
-    "Minji",
-    "Minjung",
-    "Soyeon"
-   ],
-   "url": "https://kprofiles.com/busters-beta-members-profile/"
-  },
-  {
    "id": "Q487219",
    "field": "lineup",
    "kept": [
@@ -2178,7 +2139,7 @@
     "Q111693306"
    ],
    "other": [
-    "Juone  [formerly Jonghyeong ]"
+    "Juone"
    ],
    "url": "https://kprofiles.com/dkz-members-profile/"
   },

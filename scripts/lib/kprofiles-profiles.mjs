@@ -34,7 +34,7 @@ export function parseProfile(html) {
     (out.title || '')
       .replace(/^Add Comment/i, '')
       .replace(/\s*\(.*$/, '')
-      .replace(/\s*(?:Members\s+)?Profiles?\b.*$/i, '')
+      .replace(/\s*(?:Members?\s+)?Profiles?\b.*$/i, '')
       .trim() || null;
   const intro = lines.slice(start, start + 6).join(' ');
   out.ko = hangul((intro.match(/\(([^)]*)\)/) || [])[1])[0] || null; // nome coreano del gruppo, es. "(싸이커스)"
@@ -63,7 +63,7 @@ export function parseProfile(html) {
     else if (!out.color && (m = l.match(/Official Colou?rs?:\s*(.+)$/i)) && !/Meaning/i.test(l)) out.color = clean(m[1]);
     else if ((m = l.match(/^Stage(\s*\/\s*Birth)?\s+Name:\s*(.+?)(?=\s*(?:Birth Name|Position|Birthday):|$)/i))) {
       // "Stage Name: Mina (미나)" oppure "Stage / Birth Name: Kim Ji Woong (김지웅)"
-      const name = m[2].replace(/\(.*?\)|\[.*?\]/g, '').split(/\s+\/\s+/)[0].replace(/\s+/g, ' ').trim();
+      const name = cleanStage(m[2]);
       cur = section === 'other' ? null : { stage: name, ko: hangul(m[2]), birth: null, full: m[1] ? name : null, former: section === 'former', left: null };
       if (cur) out.members.push(cur);
     } else if (cur && (m = l.match(/^Birth Name:\s*(.+)$/i))) {
@@ -75,6 +75,15 @@ export function parseProfile(html) {
     if (cur && !cur.birth && (m = l.match(/Birthday:\s*(.+)$/i))) cur.birth = parseLongDate(m[1]);
   }
   return out;
+}
+
+// nome d'arte senza note: "So Geon (소건) [formerly Ken]" → "So Geon"; "DK / Dokyeom" → "DK"
+export function cleanStage(s) {
+  return String(s || '')
+    .replace(/\(.*?\)|\[.*?\]/g, '')
+    .split(/\s+\/\s+/)[0]
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function clean(s) {
@@ -227,6 +236,9 @@ export function applyProfiles(catalog, cache) {
 
 function applyGroup(catalog, gid, url, page, { conflicts, lineup, people, names }) {
   const a = catalog.artists[gid];
+  // pulizia anche per le pagine salvate prima delle ultime correzioni
+  for (const pm of page.members) pm.stage = cleanStage(pm.stage);
+  if (page.name) page.name = page.name.replace(/\s+Members?$/i, '');
   a.kp = url;
   if (page.fandom && !a.fan) a.fan = page.fandom;
   if (page.color) {
@@ -278,6 +290,25 @@ function applyGroup(catalog, gid, url, page, { conflicts, lineup, people, names 
   // membri nuovi: solo se tutti i membri attuali del catalogo sono stati riconosciuti nella pagina,
   // altrimenti un nome scritto in modo diverso diventerebbe un doppione
   const matchedIds = new Set(matched.map((m) => m.id));
+  // doppioni di Wikidata (due schede per la stessa persona, es. "Jungwon" e "Yang Jungwon"):
+  // stesso giorno di nascita e stesso nome di un membro già riconosciuto → si toglie il doppione
+  const twinOf = (pid) => {
+    const p = catalog.people[pid];
+    if (!p || prec(p.b) !== 10) return null;
+    const names = [p.n, ...(p.al || [])].map(normalize).filter((x) => x.length >= 3);
+    return [...matchedIds].find((mid) => {
+      const q = catalog.people[mid];
+      if (q.b !== p.b) return false;
+      const qn = [q.n, ...(q.al || [])].map(normalize).filter((x) => x.length >= 3);
+      return names.some((x) => qn.some((y) => x.includes(y) || y.includes(x)));
+    });
+  };
+  for (const r of a.m.filter((r) => !matchedIds.has(r[0]))) {
+    const twin = twinOf(r[0]);
+    if (!twin) continue;
+    a.m = a.m.filter((x) => x !== r);
+    lineup.push({ group: gid, person: r[0], change: 'duplicate', of: twin, url });
+  }
   const unknown = a.m.filter((r) => !matchedIds.has(r[0]));
   const unknownCurrent = unknown.filter((r) => !r[2]);
   const fresh = page.members.filter((pm) => !known.has(pm));

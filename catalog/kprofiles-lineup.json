@@ -9,6 +9,13 @@
    "url": "https://kprofiles.com/enhypen-members-profile/"
   },
   {
+   "group": "Q99479445",
+   "person": "Q142079557",
+   "change": "duplicate",
+   "of": "Q105717977",
+   "url": "https://kprofiles.com/enhypen-members-profile/"
+  },
+  {
    "group": "Q495383",
    "person": "Q12590780",
    "change": "left",
@@ -122,6 +129,13 @@
    "url": "https://kprofiles.com/treasure-members-profile/"
   },
   {
+   "group": "Q96647935",
+   "person": "Q106926437",
+   "change": "duplicate",
+   "of": "Q138005079",
+   "url": "https://kprofiles.com/niziu-members-profile/"
+  },
+  {
    "group": "Q492721",
    "person": "Q126684253",
    "change": "left",
@@ -145,6 +159,13 @@
    "person": "Q26689987",
    "change": "joined",
    "url": "https://kprofiles.com/akmu-x-jisoo-x-doyoung-x-jinyoung-collab-members-profile-facts/"
+  },
+  {
+   "group": "Q307457",
+   "person": "Q137670193",
+   "change": "duplicate",
+   "of": "Q16767845",
+   "url": "https://kprofiles.com/bf-boyfriend-members-profile/"
   },
   {
    "group": "Q60157",
@@ -484,7 +505,7 @@
   },
   {
    "group": "Q123865358",
-   "person": "kp-Q123865358-sogeonformerlyken",
+   "person": "kp-Q123865358-sogeon",
    "change": "joined",
    "url": "https://kprofiles.com/nexz-members-profile/"
   },
@@ -496,7 +517,7 @@
   },
   {
    "group": "Q123865358",
-   "person": "kp-Q123865358-hyuiformerlyyuhi",
+   "person": "kp-Q123865358-hyui",
    "change": "joined",
    "url": "https://kprofiles.com/nexz-members-profile/"
   },
@@ -587,7 +608,7 @@
   },
   {
    "group": "Q23009892",
-   "person": "kp-Q23009892-sangleesang",
+   "person": "kp-Q23009892-sang",
    "change": "joined",
    "url": "https://kprofiles.com/imfact-members-profile/"
   },
@@ -1458,6 +1479,43 @@
    "person": "Q110970032",
    "change": "left",
    "date": null,
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "Q79404596",
+   "change": "duplicate",
+   "of": "Q107109690",
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "kp-Q48258503-takara",
+   "change": "joined",
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "kp-Q48258503-jieun",
+   "change": "joined",
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "kp-Q48258503-minji",
+   "change": "added-former",
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "kp-Q48258503-minjung",
+   "change": "added-former",
+   "url": "https://kprofiles.com/busters-beta-members-profile/"
+  },
+  {
+   "group": "Q48258503",
+   "person": "kp-Q48258503-soyeon",
+   "change": "added-former",
    "url": "https://kprofiles.com/busters-beta-members-profile/"
   },
   {
@@ -2453,7 +2511,7 @@
   },
   {
    "group": "Q27940573",
-   "person": "kp-Q27940573-26yiryuk",
+   "person": "kp-Q27940573-26",
    "change": "added-former",
    "url": "https://kprofiles.com/masc-members-profile/"
   },
@@ -2527,13 +2585,13 @@
   },
   {
    "group": "Q48163389",
-   "person": "kp-Q48163389-woojinformerlyhan",
+   "person": "kp-Q48163389-woojin",
    "change": "added-former",
    "url": "https://kprofiles.com/target-members-profile/"
   },
   {
    "group": "Q123398518",
-   "person": "kp-Q123398518-kimjunminformerlyjayder",
+   "person": "kp-Q123398518-kimjunmin",
    "change": "joined",
    "url": "https://kprofiles.com/whib-members-profile/"
   },
@@ -2714,7 +2772,7 @@
   },
   {
    "group": "Q108878805",
-   "person": "kp-Q108878805-rawhyunformerlyseohyun",
+   "person": "kp-Q108878805-rawhyun",
    "change": "joined",
    "url": "https://kprofiles.com/ntx-members-profile/"
   },
@@ -4415,7 +4473,7 @@
   },
   {
    "group": "Q117435232",
-   "person": "kp-Q117435232-junhuijinhee",
+   "person": "kp-Q117435232-junhui",
    "change": "joined",
    "url": "https://kprofiles.com/lusty-members-profile/"
   },

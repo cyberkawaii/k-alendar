@@ -111,6 +111,14 @@ test('formazione: membro "attuale" su Wikidata che kprofiles non nomina → solo
   assert.deepEqual(lineup, []);
 });
 
+test('doppione di Wikidata nello stesso gruppo: stesso compleanno e stesso nome → tolto', () => {
+  const p = parseProfile(`<div class="entry-content"><p>D Members Profile:</p><p>D is a 2-member group.</p><p>Stage Name: Alpha<br/>Birthday: January 1st, 2000</p><p>Stage Name: Jungwon (정원)<br/>Birthday: February 9th, 2004</p></div>`);
+  const cat = { artists: { D: { n: 'D', m: [['A'], ['J'], ['J2'], ['X']] } }, people: { A: { n: 'Alpha' }, J: { n: 'Jungwon', ko: '정원', b: '2004-02-09' }, J2: { n: 'Yang Jungwon', b: '2004-02-09' }, X: { n: 'Other', b: '2004-02-09' } } };
+  const { lineup } = applyProfiles(cat, { D: { url: 'https://example.org/d', page: p } });
+  assert.deepEqual(cat.artists.D.m.map((r) => r[0]), ['A', 'J', 'X'], 'stesso giorno ma altro nome: resta (solo segnalato)');
+  assert.deepEqual(lineup.map((l) => `${l.person} ${l.change}`), ['J2 duplicate']);
+});
+
 test('formazione: nome non riconosciuto o pagina incoerente → nessun doppione, nessun cambio', () => {
   const html = `<div class="entry-content"><p>W Members Profile:</p><p>W is a 2-member group.</p><p>Stage Name: Alpha<br/>Birthday: January 1st, 2000</p><p>Stage Name: Kiki<br/>Birthday: January 9th, 2001</p></div>`;
   const cat = { artists: { W: { n: 'W', m: [['A'], ['K']] } }, people: { A: { n: 'Alpha' }, K: { n: 'Park Ji-yeon' } } };
