@@ -543,6 +543,9 @@ function colorSection(id) {
     </div>`;
 }
 
+// curiosità: non copiamo i testi di kprofiles (lo chiedono loro), mandiamo al loro profilo
+const factsLink = (item) => (item.kp ? `<p style="margin-top:14px"><a class="btn small" href="${esc(item.kp)}" target="_blank" rel="noopener">${esc(t('det.kpFacts'))} ↗</a></p>` : '');
+
 function credits(id, item) {
   const photo = photos[id];
   const fixed = item.src ? [...new Set(Object.values(item.src))] : [];
@@ -640,7 +643,7 @@ function openGroup(id) {
       ${current.length ? `<h3>${esc(t('det.members'))}</h3>${a.mkp ? `<p class="credit" style="margin:-6px 0 10px">${esc(t('det.lineupFrom'))} <a href="${esc(a.mkp)}" target="_blank" rel="noopener">kprofiles ↗</a></p>` : ''}<div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
       ${former.length ? `<h3>${esc(t('det.former'))}</h3><div class="people-grid">${former.map(personCard).join('')}</div>` : ''}
       ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><div class="grid">${subs.map((s) => tile(s, index.catalog.artists[s].n, groupSubtitle(s), false)).join('')}</div>` : ''}
-      ${credits(id, a)}
+      ${factsLink(a)}${credits(id, a)}
     </div>`);
 }
 
@@ -660,7 +663,7 @@ function openPerson(id) {
       ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><div class="grid">${groups
         .map((g) => tile(g.id, index.catalog.artists[g.id].n, t(g.current ? 'det.current' : 'det.formerShort'), false))
         .join('')}</div>` : ''}
-      ${credits(id, p)}
+      ${factsLink(p)}${credits(id, p)}
     </div>`);
 }
 
