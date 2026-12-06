@@ -1,0 +1,26 @@
+{
+  "_come_funziona": "Correzioni a mano del catalogo. Ogni correzione DEVE avere \"source\" con un link: senza fonte l'aggiornamento si ferma. I codici Q... sono quelli di Wikidata (https://www.wikidata.org).",
+  "extra": [],
+  "excludeMembers": [
+    {
+      "group": "Q46134670",
+      "person": "Q111978958",
+      "note": "Wikidata elenca per errore questa persona tra i membri degli Stray Kids",
+      "source": "https://en.wikipedia.org/wiki/Stray_Kids"
+    }
+  ],
+  "addMembers": [],
+  "artists": {
+    "Q99479445": {
+      "n": "ENHYPEN",
+      "note": "Su Wikidata il nome inglese è scritto per errore \"Enhypens\"",
+      "source": "https://en.wikipedia.org/wiki/Enhypen"
+    },
+    "Q46134670": {
+      "d": "2018-03-25",
+      "note": "Debutto ufficiale con l'EP I Am Not; Wikidata ha solo l'anno 2017 (programma pre-debutto)",
+      "source": "https://en.wikipedia.org/wiki/Stray_Kids"
+    }
+  },
+  "people": {}
+}

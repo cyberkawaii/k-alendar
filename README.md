@@ -1,0 +1,25 @@
+# K-alendar
+
+**A K-pop comeback calendar for the artists you follow.** Releases, debuts, anniversaries and members' birthdays, in your own time zone. Mostly K-pop, but the catalog can hold any artist.
+
+The app is in Italian and English. The full guide is inside the app, in the **Guide** tab.
+
+> Work in progress. Step 1 of 5 (catalog and picking artists) is done.
+
+## Privacy
+
+- Your choices (artists, colors, theme, language) stay on your phone or in your browser. There is no account, no server holding user data, and no stats or tracking.
+- The repository contains no personal data.
+
+## Data
+
+- **Catalog** (groups, members, sub-units, birthdays, debuts): [Wikidata](https://www.wikidata.org), CC0. Built by `scripts/build-catalog.mjs`.
+- **Hand-made fixes**: `catalog/overrides.json`. Every fix must carry a `source` link, or the build stops.
+- **Fixed rule**: no source, no data. Dates keep only the precision they have (day, month or year), and nothing is guessed. When two values disagree and neither is marked as preferred, the field stays empty and a warning goes to `catalog/report.json`.
+- Every artist and person is identified by their Wikidata code (`Q…`), never by name, so people who share a name are never mixed up.
+
+## For developers
+
+- `app/`: the app itself, a PWA in plain HTML, CSS and JavaScript with no build step.
+- `scripts/`: the catalog builder and a small local server (`npm run serve`, then open http://localhost:8080).
+- `tests/`: automatic tests with invented data (`npm test`).

@@ -1,0 +1,47 @@
+// Service worker: fa funzionare K-alendar anche senza connessione.
+// - con la connessione si scarica sempre la versione più nuova di app e dati, e se ne tiene una copia;
+// - senza connessione si usa l'ultima copia salvata.
+
+const VERSION = 'k-alendar-0.1.0';
+const SHELL = [
+  './',
+  'index.html',
+  'css/style.css',
+  'js/main.js',
+  'js/core.js',
+  'js/store.js',
+  'js/i18n.js',
+  'js/guide.js',
+  'icon.svg',
+  'manifest.webmanifest',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== location.origin) return;
+  // prima la rete (così si vede subito la versione nuova), poi la copia salvata se si è offline
+  event.respondWith(
+    fetch(event.request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true })),
+  );
+});
