@@ -14,7 +14,8 @@ export const GUIDE = {
       p: [
         'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi) oppure <b>Prossimi 30 giorni</b>.',
         'Compaiono i compleanni dei membri attuali dei gruppi che segui (e delle persone che segui da sole) e gli anniversari di debutto. Gli anniversari si calcolano ogni anno; quello di debutto c’è solo per i gruppi di cui si conosce il giorno preciso.',
-        'Comeback e uscite arriveranno con l’aggiornamento automatico. Ognuno avrà la sua fonte e uno stato: <b>confermato</b>, <b>annunciato</b> o <b>rumor</b>. Se si sa solo il mese, l’evento va in “Giorno da confermare”.',
+        'Comeback, debutti e uscite arrivano ogni giorno in automatico dalle liste mensili di <b>kprofiles.com</b> (usate con il loro permesso). Ognuno ha il link alla lista originale e uno stato: <b>confermato</b> (già uscito o in lista per quel giorno), <b>annunciato</b> o <b>rumor</b>. Se si sa solo il mese, l’evento va in “Giorno da confermare”; se si sa solo l’anno o il trimestre, non compare. Le uscite di un membro compaiono anche con il suo gruppo.',
+        'Se due fonti danno date diverse vedi un avviso con tutte le date. Se una fonte non risponde, l’app tiene gli ultimi dati e scrive “fonte non aggiornata dal…”.',
         'Gli orari (spesso quelli coreani) sono già convertiti nel fuso orario del tuo telefono.',
         'Per vedere solo alcuni artisti, tocca i loro nomi nella riga sotto: quelli spenti sono nascosti. <b>Tutti</b> li riaccende.',
         'Presto, in alto, una curiosità su uno degli artisti che segui, presa da kprofiles.com con il link alla fonte: cambierà ogni volta che apri l’app, oppure premi <b>Un’altra</b>.',
@@ -83,7 +84,8 @@ export const GUIDE = {
       p: [
         'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events) or <b>Next 30 days</b>.',
         'You’ll see birthdays of current members of the groups you follow (and of people you follow on their own) and debut anniversaries. Anniversaries are worked out every year; the debut one only shows for groups whose exact debut day is known.',
-        'Comebacks and releases will come with the automatic update. Each will have its source and a status: <b>confirmed</b>, <b>announced</b> or <b>rumor</b>. If only the month is known, the event goes under “Day to be confirmed”.',
+        'Comebacks, debuts and releases arrive automatically every day from the monthly lists of <b>kprofiles.com</b> (used with their permission). Each links to the original list and has a status: <b>confirmed</b> (already out or listed for that day), <b>announced</b> or <b>rumor</b>. If only the month is known, the event goes under “Day to be confirmed”; if only the year or quarter is known, it isn’t shown. A member’s releases also show with their group.',
+        'If two sources give different dates you’ll see a warning with all of them. If a source stops answering, the app keeps the latest data and says “source not updated since…”.',
         'Times (often Korean ones) are already converted to your phone’s time zone.',
         'To see only some artists, tap their names in the row below: dimmed ones are hidden. <b>All</b> turns them back on.',
         'Soon, at the top, a fun fact about one of your artists from kprofiles.com, with a link to the source: it will change every time you open the app, or tap <b>Another one</b>.',

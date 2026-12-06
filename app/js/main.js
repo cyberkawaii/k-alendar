@@ -7,7 +7,7 @@ import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd
 import { buildFacts, pickFact } from './facts.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -198,8 +198,9 @@ function evTitle(ev) {
   if (ev.type === 'debutAnniversary') return `${artistName(ev.artist)} · ${t('ev.debutAnniversary', { years: ev.years })}`;
   const who = (ev.artists || []).map((a) => artistName(a)).join(', ');
   if (ev.type === 'releaseAnniversary') return `${who} · ${t('ev.releaseAnniversary', { years: ev.years, title: ev.title || '' })}`;
-  if (ev.type === 'debut') return `${who} · ${t('ev.debut')}`;
-  return ev.title ? `${who} · ${ev.title}` : who;
+  if (ev.type === 'debut') return `${who} · ${ev.title || t('ev.debut')}`;
+  // senza titolo annunciato: il tipo di uscita (es. "Comeback", "Japanese Comeback")
+  return `${who} · ${ev.title || ev.kind || t('ev.release')}`;
 }
 
 function evSub(ev) {
@@ -513,6 +514,8 @@ function renderSettings() {
       <div class="setting"><span class="setting-label">${esc(t('set.data'))}</span>
         ${generated ? `<span>${esc(t('set.catalogDate', { d: new Date(generated).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' }) }))}</span>` : ''}
         <span class="muted small">${esc(t('set.catalogSource'))}</span>
+        <span class="muted small">${esc(t('set.kprofiles'))} <a href="https://kprofiles.com/comebacks/" target="_blank" rel="noopener">kprofiles.com/comebacks ↗</a></span>
+        ${eventsData.generated ? `<span class="muted small">${esc(t('set.eventsDate', { d: new Date(eventsData.generated).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' }) }))}</span>` : ''}
         <span class="muted small">${esc(t('set.photos'))}</span>
         <span class="muted small">${esc(t('set.privacy'))}</span>
         <span class="muted small">${esc(t('set.version', { v: APP_VERSION }))}</span>
