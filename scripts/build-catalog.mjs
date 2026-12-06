@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { sparql, chunks, values } from './lib/wikidata.mjs';
 import { buildCatalog, looksIncomplete } from './lib/catalog-build.mjs';
+import { parseBirthTemplate, better, fetchWikitexts, musicbrainzBirth } from './lib/birthdays.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const OUT = `${root}app/data/catalog.json`;
@@ -35,6 +36,13 @@ async function main() {
       { VALUES ?t { wd:Q641066 wd:Q216337 } ?a wdt:P31 ?t .
         { ?a wdt:P495 wd:Q884 } UNION { ?a wdt:P17 wd:Q884 } UNION { ?a wdt:P740/wdt:P17 wd:Q884 }
         BIND("group" AS ?kind) }
+      UNION
+      # band e solisti delle agenzie coreane del K-pop (es. Xdinary Heroes e DAY6 della JYP)
+      { { SELECT DISTINCT ?label WHERE { ?k wdt:P136 ${KPOP} ; wdt:P264 ?label . ?label wdt:P17 wd:Q884 . } }
+        ?a wdt:P264 ?label ; wdt:P31/wdt:P279* wd:Q215380 . BIND("group" AS ?kind) }
+      UNION
+      { { SELECT DISTINCT ?label WHERE { ?k wdt:P136 ${KPOP} ; wdt:P264 ?label . ?label wdt:P17 wd:Q884 . } }
+        ?a wdt:P264 ?label ; wdt:P31 wd:Q5 ; wdt:P27 wd:Q884 . BIND("person" AS ?kind) }
       UNION
       { ?a wdt:P31 wd:Q5 ; wdt:P136 ${KPOP} . BIND("person" AS ?kind) }
     }`);
@@ -70,9 +78,10 @@ async function main() {
       ...(await sparql(`
       SELECT ?a ?l ?t WHERE {
         VALUES ?a { ${values(part)} }
-        { ?a rdfs:label ?l . BIND("label" AS ?t) FILTER(LANG(?l) IN ("en", "ko", "ja", "zh")) }
+        { ?a rdfs:label ?l . BIND("label" AS ?t)
+          FILTER(LANG(?l) IN ("en", "mul", "ko", "it", "fr", "es", "de", "pt", "nl", "id", "sv", "pl", "tr", "vi", "ja", "zh")) }
         UNION
-        { ?a skos:altLabel ?l . BIND("alt" AS ?t) FILTER(LANG(?l) IN ("en", "ko")) }
+        { ?a skos:altLabel ?l . BIND("alt" AS ?t) FILTER(LANG(?l) IN ("en", "mul", "ko")) }
       }`)),
     );
   }
@@ -94,20 +103,27 @@ async function main() {
     );
   }
 
-  console.log('5/5 Colori, fandom, codici MusicBrainz…');
+  console.log('5/5 Colori, foto, codici MusicBrainz…');
   const items = [];
   for (const part of chunks(ids, 300)) {
     items.push(
       ...(await sparql(`
       SELECT ?a ?prop ?v ?vLabel ?hex WHERE {
         VALUES ?a { ${values(part)} }
-        VALUES (?prop ?wdt) { ("P462" wdt:P462) ("P434" wdt:P434) ("P361" wdt:P361) ("P1477" wdt:P1477) }
+        VALUES (?prop ?wdt) { ("P462" wdt:P462) ("P434" wdt:P434) ("P361" wdt:P361) ("P1477" wdt:P1477) ("P18" wdt:P18) }
         ?a ?wdt ?v .
         OPTIONAL { ?v wdt:P465 ?hex }
         OPTIONAL { ?v rdfs:label ?vLabel FILTER(LANG(?vLabel) = "en") }
       }`)),
     );
   }
+
+  // popolarità: in quante Wikipedia c'è una voce (serve solo a mettere prima i più conosciuti)
+  const fame = [];
+  for (const part of chunks(ids, 400)) {
+    fame.push(...(await sparql(`SELECT ?a ?n WHERE { VALUES ?a { ${values(part)} } ?a wikibase:sitelinks ?n . }`)));
+  }
+  for (const r of fame) items.push({ a: r.a, prop: 'sitelinks', v: r.n });
 
   const { catalog, warnings } = buildCatalog({
     seeds,
@@ -118,6 +134,8 @@ async function main() {
     overrides,
     generated: new Date().toISOString(),
   });
+
+  await fillBirthdays(catalog);
 
   const previous = await readJson(OUT);
   if (looksIncomplete(previous, catalog)) {
@@ -131,6 +149,45 @@ async function main() {
   console.log(
     `Fatto: ${Object.keys(catalog.artists).length} gruppi, ${Object.keys(catalog.people).length} persone, ${warnings.length} avvisi.`,
   );
+}
+
+// Date di nascita che mancano su Wikidata: Wikipedia (inglese, poi coreana) e MusicBrainz.
+async function fillBirthdays(catalog) {
+  const missing = Object.keys(catalog.people).filter((id) => !catalog.people[id].b || catalog.people[id].b.length < 10);
+  if (!missing.length) return;
+  console.log(`+  Date di nascita mancanti: ${missing.length}, cerco su Wikipedia e MusicBrainz…`);
+  const links = await sparql(`
+    SELECT ?a ?site ?title WHERE {
+      VALUES ?a { ${values(missing)} }
+      VALUES ?site { <https://en.wikipedia.org/> <https://ko.wikipedia.org/> }
+      ?page schema:about ?a ; schema:isPartOf ?site ; schema:name ?title .
+    }`);
+  let filled = 0;
+  const use = (id, date, source) => {
+    const p = catalog.people[id];
+    const b = better(p.b, date);
+    if (!b) return false;
+    p.b = b;
+    p.src = { ...(p.src || {}), b: source };
+    filled++;
+    return b.length === 10;
+  };
+  for (const site of ['en.wikipedia.org', 'ko.wikipedia.org']) {
+    const titles = {};
+    for (const l of links) {
+      const p = catalog.people[l.a];
+      if (l.site === `https://${site}/` && (!p.b || p.b.length < 10)) titles[l.a] = l.title;
+    }
+    const texts = await fetchWikitexts(site, titles);
+    for (const [id, text] of Object.entries(texts)) {
+      use(id, parseBirthTemplate(text), `https://${site}/wiki/${encodeURIComponent(titles[id].replace(/ /g, '_'))}`);
+    }
+  }
+  for (const id of missing) {
+    const p = catalog.people[id];
+    if ((!p.b || p.b.length < 10) && p.mb) use(id, await musicbrainzBirth(p.mb), `https://musicbrainz.org/artist/${p.mb}`);
+  }
+  console.log(`   trovate ${filled} date in più`);
 }
 
 main().catch((err) => {

@@ -3,9 +3,9 @@
 import { store } from './store.js';
 import { t, chooseLang, currentLang } from './i18n.js';
 import { GUIDE } from './guide.js';
-import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE } from './core.js';
+import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -13,6 +13,7 @@ const sheet = document.getElementById('sheet');
 const toastEl = document.getElementById('toast');
 
 let index = null; // catalogo preparato
+let photos = {}; // foto con autore e licenza (data/photos.json)
 let catalogError = false;
 
 // ---------- piccoli aiuti
@@ -23,7 +24,7 @@ function toast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  toast.timer = setTimeout(() => toastEl.classList.remove('show'), 2400);
 }
 
 function initials(name) {
@@ -33,12 +34,26 @@ function initials(name) {
   return [...clean].slice(0, 2).join('').toUpperCase();
 }
 
-function avatar(id, name, { person = false, button = false } = {}) {
+// colore "di riserva" per chi non è seguito: sempre lo stesso per lo stesso artista
+const tintOf = (id) => store.colorOf(id) || P[hash(id) % P.length];
+
+/**
+ * Foto (se c'è una foto libera) oppure iniziali colorate.
+ * size: sm | md | xl | tile;  round: per le persone;  ring: bordo col colore dell'artista seguito
+ */
+function ph(id, name, { size = 'sm', round = false, ring = false, button = false, label = '' } = {}) {
+  const photo = photos[id];
   const color = store.colorOf(id);
-  const style = color ? `style="background:${color};color:${textOn(color)}"` : '';
-  const cls = `avatar${person ? ' person' : ''}`;
-  if (button) return `<button class="${cls}" ${style} data-color="${id}" aria-label="${esc(t('mine.color'))}: ${esc(name)}">${esc(initials(name))}</button>`;
-  return `<span class="${cls}" ${style} aria-hidden="true">${esc(initials(name))}</span>`;
+  const tint = tintOf(id);
+  const cls = ['ph', size === 'tile' ? 'tile-media' : `ph-${size}`, round && 'round', ring && color && 'ring', !photo && 'no-photo'].filter(Boolean).join(' ');
+  const vars = [`--ring:${color || 'transparent'}`];
+  if (!photo) {
+    if (color) vars.push(`--ph-bg:${color}`, `--ph-fg:${textOn(color)}`);
+    else vars.push(`--ph-bg:color-mix(in srgb, ${tint} 20%, var(--surface-2))`, `--ph-fg:${tint}`);
+  }
+  const inner = photo ? `<img src="img/${esc(photo.f)}" alt="" loading="lazy" decoding="async">` : esc(initials(name));
+  if (button) return `<button class="${cls}" style="${vars.join(';')}" data-color="${id}" aria-label="${esc(label)}">${inner}</button>`;
+  return `<span class="${cls}" style="${vars.join(';')}" aria-hidden="true">${inner}</span>`;
 }
 
 function followButton(id) {
@@ -55,32 +70,32 @@ const isGroup = (id) => Boolean(index.catalog.artists[id]);
 function groupSubtitle(id) {
   const a = index.catalog.artists[id];
   const parts = [];
-  if (a.ko) parts.push(a.ko);
+  if (hasHangul(a.n)) parts.push(romanize(a.n));
   if (a.p && index.catalog.artists[a.p]) parts.push(t('kind.subunit', { g: index.catalog.artists[a.p].n }));
+  else if (a.ko) parts.push(a.ko);
   if (a.d) parts.push(a.d.slice(0, 4) + (a.end ? `–${a.end.slice(0, 4)}` : ''));
   return parts.join(' · ');
 }
 
 function personSubtitle(id) {
   const p = index.catalog.people[id];
-  const parts = [];
   const g = index.mainGroup(id);
+  const rom = hasHangul(p.n) ? `${romanize(p.n)} · ` : '';
   if (g) {
     const current = (index.groupsOf.get(id) || []).some((x) => x.id === g && x.current);
-    parts.push(t(current ? 'memberOf' : 'formerMemberOf', { g: index.catalog.artists[g].n }));
+    return rom + t(current ? 'memberOf' : 'formerMemberOf', { g: index.catalog.artists[g].n });
   }
-  if (p.ko) parts.push(p.ko);
-  return parts.join(' · ');
+  return [t('kind.solo'), p.ko].filter(Boolean).join(' · ');
 }
 
 // ---------- barra in basso
 
 const ICONS = {
-  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-  mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  mine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-9.2-9.3C1.7 7.4 4 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.9 1.3-1.8 2.9-2.9 4.9-2.9 3.1 0 5.4 2.9 4.3 6.2C19.5 15.4 12 20 12 20z"/></svg>',
   catalog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>',
-  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
 };
 const TABS = ['calendar', 'mine', 'catalog', 'guide', 'settings'];
 
@@ -114,14 +129,18 @@ function needCatalog() {
   return false;
 }
 
+const title = (text) => `<h2 class="page-title">${esc(text)}</h2>`;
+
 function renderCalendar() {
-  const n = store.followedIds().length;
+  const ids = store.followedIds();
+  const faces = index ? ids.slice(0, 6).map((id) => ph(id, artistName(id), { size: 'sm', round: !isGroup(id) })).join('') : '';
   view.innerHTML = `
-    <h2>${esc(t('cal.title'))}</h2>
-    <div class="card">
-      <p>${esc(n ? t('cal.following', { n }) : t('cal.none'))}</p>
+    ${title(t('cal.title'))}
+    <div class="card hero-card">
+      <p style="font-size:1.15rem;font-weight:800">${esc(ids.length ? t('cal.following', { n: ids.length }) : t('cal.none'))}</p>
+      ${faces ? `<div style="display:flex;gap:8px;margin:4px 0 12px">${faces}</div>` : ''}
       <p class="muted small">${esc(t('cal.soon'))}</p>
-      ${n ? '' : `<a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a>`}
+      ${ids.length ? '' : `<a class="btn" href="#catalog">${esc(t('mine.goCatalog'))}</a>`}
     </div>`;
 }
 
@@ -129,50 +148,68 @@ function renderMine() {
   if (!needCatalog()) return;
   const ids = store.followedIds().filter((id) => index.catalog.artists[id] || index.catalog.people[id]);
   if (!ids.length) {
-    view.innerHTML = `<h2>${esc(t('mine.title'))}</h2>
-      <div class="empty"><p>${esc(t('mine.empty'))}</p><a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a></div>`;
+    view.innerHTML = `${title(t('mine.title'))}
+      <div class="empty"><div class="empty-art">💜</div><p>${esc(t('mine.empty'))}</p><a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a></div>`;
     return;
   }
   const byName = (a, b) => artistName(a).localeCompare(artistName(b), 'en', { sensitivity: 'base' });
   const groups = ids.filter(isGroup).sort(byName);
   const people = ids.filter((id) => !isGroup(id)).sort(byName);
-  const row = (id) => `
-    <li class="row">
-      ${avatar(id, artistName(id), { person: !isGroup(id), button: true })}
+  const card = (id) => `
+    <div class="mine-card" style="--ring:${store.colorOf(id)}">
+      ${ph(id, artistName(id), { size: 'md', round: !isGroup(id), ring: true, button: true, label: `${t('mine.color')}: ${artistName(id)}` })}
       <button class="row-main" data-open="${id}">
         <div class="row-title">${esc(artistName(id))}</div>
         <div class="row-sub">${esc(isGroup(id) ? groupSubtitle(id) : personSubtitle(id))}</div>
       </button>
       <button class="btn small danger" data-unfollow="${id}">${esc(t('mine.remove'))}</button>
-    </li>`;
+    </div>`;
   view.innerHTML = `
-    <h2>${esc(t('mine.title'))}</h2>
-    ${groups.length ? `<h3>${esc(t('mine.groups'))}</h3><ul class="list card">${groups.map(row).join('')}</ul>` : ''}
-    ${people.length ? `<h3>${esc(t('mine.people'))}</h3><ul class="list card">${people.map(row).join('')}</ul>` : ''}`;
+    ${title(t('mine.title'))}
+    <p class="muted small">${esc(t('mine.hint'))}</p>
+    ${groups.length ? `<h3>${esc(t('mine.groups'))} · ${groups.length}</h3><div class="mine-grid">${groups.map(card).join('')}</div>` : ''}
+    ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-grid">${people.map(card).join('')}</div>` : ''}`;
 }
 
-const catState = { query: '', kind: 'all', limit: 60 };
+const catState = { query: '', kind: 'all', limit: 48 };
+
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 
 function renderCatalog() {
   if (!needCatalog()) return;
   view.innerHTML = `
-    <h2>${esc(t('cat.title'))}</h2>
-    <input class="search" type="search" id="q" placeholder="${esc(t('cat.search'))}" value="${esc(catState.query)}" autocomplete="off" aria-label="${esc(t('cat.search'))}">
+    ${title(t('cat.title'))}
+    <div class="search-wrap">${SEARCH_ICON}
+      <input class="search" type="search" id="q" placeholder="${esc(t('cat.search'))}" value="${esc(catState.query)}" autocomplete="off" aria-label="${esc(t('cat.search'))}">
+    </div>
     <div class="chips" role="group">
       ${['all', 'group', 'person']
         .map((k) => `<button class="chip" data-kind="${k}" aria-pressed="${catState.kind === k}">${esc(t({ all: 'cat.all', group: 'cat.groups', person: 'cat.solo' }[k]))}</button>`)
         .join('')}
+      <span class="count" id="count"></span>
     </div>
-    <p class="muted small" id="count"></p>
-    <ul class="list card" id="results"></ul>
+    <div class="grid" id="results"></div>
     <div id="more"></div>`;
   const q = view.querySelector('#q');
   q.addEventListener('input', () => {
     catState.query = q.value;
-    catState.limit = 60;
+    catState.limit = 48;
     renderResults();
   });
   renderResults();
+}
+
+function tile(id, name, sub, person) {
+  const on = store.isFollowed(id);
+  return `<div class="tile" role="button" tabindex="0" data-open="${id}" style="--ring:${store.colorOf(id) || 'transparent'}">
+      ${ph(id, name, { size: 'tile' })}
+      <button class="plus" data-follow="${id}" aria-pressed="${on}" aria-label="${esc((on ? t('following') : t('follow')) + ': ' + name)}">${on ? '✓' : '+'}</button>
+      <div class="tile-body">
+        <div class="tile-title">${esc(name)}</div>
+        <div class="tile-sub">${esc(sub)}</div>
+      </div>
+      <span class="tile-bar"></span>
+    </div>`;
 }
 
 function renderResults() {
@@ -185,28 +222,21 @@ function renderResults() {
     .map((e) => {
       const person = e.kind === 'person';
       let sub = person ? personSubtitle(e.id) : groupSubtitle(e.id);
-      if (e.score === 1) sub = t('cat.memberMatch') + (sub ? ' · ' + sub : '');
-      return `<li class="row">
-        ${avatar(e.id, e.name, { person })}
-        <button class="row-main" data-open="${e.id}">
-          <div class="row-title">${esc(e.name)}</div>
-          <div class="row-sub">${esc(sub)}</div>
-        </button>
-        ${followButton(e.id)}
-      </li>`;
+      if (e.score === 1) sub = t('cat.memberMatch');
+      return tile(e.id, e.name, sub, person);
     })
     .join('');
   view.querySelector('#more').innerHTML = !results.length
-    ? `<p class="empty">${esc(t('cat.noResults'))}</p>`
+    ? `<div class="empty"><div class="empty-art">🔍</div><p>${esc(t('cat.noResults'))}</p></div>`
     : results.length > shown.length
-      ? `<div style="text-align:center;margin-top:12px"><button class="btn" data-more>${esc(t('cat.more'))}</button></div>`
+      ? `<div style="text-align:center;margin-top:18px"><button class="btn" data-more>${esc(t('cat.more'))}</button></div>`
       : '';
 }
 
 function renderGuide() {
   const sections = GUIDE[currentLang()] || GUIDE.en;
   // il testo della guida è scritto da noi (guide.js), non arriva da fuori: si può usare l'HTML
-  view.innerHTML = `<h2>${esc(t('tab.guide'))}</h2><div class="guide">${sections
+  view.innerHTML = `${title(t('tab.guide'))}<div class="guide">${sections
     .map((s) => `<section class="card"><h3>${esc(s.h)}</h3>${s.p.map((p) => `<p>${p}</p>`).join('')}</section>`)
     .join('')}</div>`;
 }
@@ -219,12 +249,12 @@ function renderSettings() {
       .join('')}</div>`;
   const generated = index?.catalog.generated;
   view.innerHTML = `
-    <h2>${esc(t('set.title'))}</h2>
+    ${title(t('set.title'))}
     <div class="card">
-      <div class="setting"><span class="setting-label">${esc(t('set.lang'))}</span>
-        ${seg('lang', [['auto', t('set.auto')], ['it', 'Italiano'], ['en', 'English']], s.lang)}</div>
       <div class="setting"><span class="setting-label">${esc(t('set.theme'))}</span>
         ${seg('theme', [['auto', t('set.auto')], ['light', t('set.light')], ['dark', t('set.dark')]], s.theme)}</div>
+      <div class="setting"><span class="setting-label">${esc(t('set.lang'))}</span>
+        ${seg('lang', [['auto', t('set.auto')], ['it', 'Italiano'], ['en', 'English']], s.lang)}</div>
     </div>
     <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('set.backup'))}</span>
@@ -240,6 +270,7 @@ function renderSettings() {
       <div class="setting"><span class="setting-label">${esc(t('set.data'))}</span>
         ${generated ? `<span>${esc(t('set.catalogDate', { d: new Date(generated).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' }) }))}</span>` : ''}
         <span class="muted small">${esc(t('set.catalogSource'))}</span>
+        <span class="muted small">${esc(t('set.photos'))}</span>
         <span class="muted small">${esc(t('set.privacy'))}</span>
         <span class="muted small">${esc(t('set.version', { v: APP_VERSION }))}</span>
       </div>
@@ -250,8 +281,10 @@ function renderSettings() {
 // ---------- schede di dettaglio
 
 function openSheet(html) {
+  const scroll = sheet.open ? sheet.scrollTop : 0;
   sheet.innerHTML = html;
   if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = scroll;
 }
 
 function colorSection(id) {
@@ -264,47 +297,66 @@ function colorSection(id) {
     </div>`;
 }
 
-function sourceLine(id, item) {
+function credits(id, item) {
+  const photo = photos[id];
   const fixed = item.src ? [...new Set(Object.values(item.src))] : [];
-  return `<p class="note">${esc(t('det.source'))}: <a href="https://www.wikidata.org/wiki/${id}" target="_blank" rel="noopener">${esc(t('det.sourceData'))}</a>
+  const photoLine = photo
+    ? `${esc(t('det.photo'))}: ${esc(photo.by)} · ${photo.licUrl ? `<a href="${esc(photo.licUrl)}" target="_blank" rel="noopener">${esc(photo.lic)}</a>` : esc(photo.lic)} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(photo.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikimedia Commons</a><br>`
+    : '';
+  return `<p class="credit">${photoLine}${esc(t('det.source'))}: <a href="https://www.wikidata.org/wiki/${id}" target="_blank" rel="noopener">${esc(t('det.sourceData'))}</a>
     ${item.mb ? ` · <a href="https://musicbrainz.org/artist/${esc(item.mb)}" target="_blank" rel="noopener">MusicBrainz</a>` : ''}
-    ${fixed.map((u) => ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t('det.fixedBy'))}</a>`).join('')}</p>`;
+    ${fixed.map((u) => ` · <a href="${esc(u)}" target="_blank" rel="noopener">${esc(sourceName(u))}</a>`).join('')}</p>`;
 }
 
-function dateFact(label, d) {
-  if (!d) return '';
-  const note = precisionNote(d);
-  return `<dt>${esc(label)}</dt><dd>${esc(fmt(d))}${note ? ` <span class="note">(${esc(note)})</span>` : ''}</dd>`;
+function sourceName(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
 }
+
+function fact(label, value, note = '') {
+  if (!value) return '';
+  return `<div class="fact"><div class="fact-label">${esc(label)}</div><div class="fact-value">${value}</div>${note ? `<div class="fact-note">${esc(note)}</div>` : ''}</div>`;
+}
+const dateFact = (label, d) => (d ? fact(label, esc(fmt(d)), precisionNote(d)) : '');
 
 function openDetail(id) {
   if (isGroup(id)) openGroup(id);
   else if (index.catalog.people[id]) openPerson(id);
 }
 
-function sheetHead(id, name, person) {
-  return `<div class="sheet-head">
-      ${avatar(id, name, { person })}
-      <h2 style="flex:1;min-width:0">${esc(name)}</h2>
-      ${followButton(id)}
-      <button class="icon-btn" data-close aria-label="${esc(t('det.close'))}">✕</button>
+function hero(id, name, { ko, badges = [], person = false }) {
+  const photo = photos[id];
+  const color = store.colorOf(id);
+  return `<div class="hero" style="--ring:${color || tintOf(id)}">
+      ${photo ? `<div class="hero-bg" style="background-image:url('img/${esc(photo.f)}')"></div>` : '<div class="hero-bg tint"></div>'}
+      <button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button>
+      <div class="hero-inner">
+        ${ph(id, name, { size: 'xl', round: person, ring: true })}
+        <div class="hero-text">
+          <h2>${esc(name)}</h2>
+          ${ko ? `<div class="ko">${esc(ko)}</div>` : hasHangul(name) ? `<div class="ko">${esc(romanize(name))} <span class="badge">${esc(t('det.romanized'))}</span></div>` : ''}
+          ${badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+      <div class="hero-actions">${followButton(id)}</div>
     </div>`;
 }
 
-function memberRow(m) {
+function personCard(m) {
   const label = index.personLabel(m.id);
-  const sub = [m.person.ko, m.person.b ? `${t('det.birth')}: ${fmt(m.person.b)}` : '', m.end && m.end !== '?' ? t('det.left', { d: fmt(m.end) }) : '']
-    .filter(Boolean)
-    .join(' · ');
+  const sub = m.person.b ? fmt(m.person.b) : t('det.noBirth');
   const on = store.isFollowed(m.id);
-  return `<li class="row">
-    ${avatar(m.id, label, { person: true })}
-    <button class="row-main" data-open="${m.id}">
-      <div class="row-title">${esc(label)}</div>
-      <div class="row-sub">${esc(sub)}</div>
+  return `<div class="person">
+    <button class="person-open" data-open="${m.id}">
+      ${ph(m.id, label, { size: 'md', round: true, ring: true })}
+      <span class="person-name">${esc(m.person.n)}</span>
+      <span class="person-sub">${esc(sub)}${m.end && m.end !== '?' ? `<br>${esc(t('det.left', { d: fmt(m.end) }))}` : ''}</span>
     </button>
     <button class="star" data-follow="${m.id}" aria-pressed="${on}" title="${esc(t('det.followMember'))}" aria-label="${esc(t('det.followMember'))}: ${esc(label)}">${on ? '★' : '☆'}</button>
-  </li>`;
+  </div>`;
 }
 
 function openGroup(id) {
@@ -314,45 +366,41 @@ function openGroup(id) {
   const former = members.filter((m) => !m.current);
   const subs = (index.subunits.get(id) || []).filter((s) => index.catalog.artists[s]);
   const parent = a.p && index.catalog.artists[a.p];
+  const badges = [parent ? t('kind.subunit', { g: parent.n }) : t('kind.group')];
+  if (current.length) badges.push(t('det.nMembers', { n: current.length }));
+  if (a.end) badges.push(t('det.disbandedBadge'));
   openSheet(`
-    ${sheetHead(id, a.n, false)}
+    ${hero(id, a.n, { ko: a.ko, badges })}
     <div class="sheet-body" data-sheet="${id}">
-      <dl class="facts">
-        ${a.ko ? `<dt>한국어</dt><dd>${esc(a.ko)}</dd>` : ''}
-        ${parent ? `<dt>${esc(t('kind.group'))}</dt><dd><a href="#" data-open="${a.p}">${esc(t('kind.subunit', { g: parent.n }))}</a></dd>` : ''}
+      <div class="facts">
         ${dateFact(t('det.debut'), a.d)}
         ${dateFact(t('det.disbanded'), a.end)}
-      </dl>
+        ${parent ? fact(t('det.parent'), `<a href="#" data-open="${a.p}">${esc(parent.n)}</a>`) : ''}
+      </div>
       ${colorSection(id)}
-      ${current.length ? `<h3>${esc(t('det.members'))}</h3><ul class="list">${current.map(memberRow).join('')}</ul>` : ''}
-      ${former.length ? `<h3>${esc(t('det.former'))}</h3><ul class="list">${former.map(memberRow).join('')}</ul>` : ''}
-      ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><ul class="list">${subs
-        .map((s) => `<li class="row">${avatar(s, index.catalog.artists[s].n)}<button class="row-main" data-open="${s}"><div class="row-title">${esc(index.catalog.artists[s].n)}</div><div class="row-sub">${esc(groupSubtitle(s))}</div></button>${followButton(s)}</li>`)
-        .join('')}</ul>` : ''}
-      ${sourceLine(id, a)}
+      ${current.length ? `<h3>${esc(t('det.members'))}</h3><div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
+      ${former.length ? `<h3>${esc(t('det.former'))}</h3><div class="people-grid">${former.map(personCard).join('')}</div>` : ''}
+      ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><div class="grid">${subs.map((s) => tile(s, index.catalog.artists[s].n, groupSubtitle(s), false)).join('')}</div>` : ''}
+      ${credits(id, a)}
     </div>`);
 }
 
 function openPerson(id) {
   const p = index.catalog.people[id];
-  const label = index.personLabel(id);
   const groups = index.groupsOf.get(id) || [];
+  const badges = [groups.length ? t('kind.person') : t('kind.solo')];
   openSheet(`
-    ${sheetHead(id, label, true)}
+    ${hero(id, p.n, { ko: p.ko, badges, person: true })}
     <div class="sheet-body" data-sheet="${id}">
-      <dl class="facts">
-        ${p.ko ? `<dt>한국어</dt><dd>${esc(p.ko)}</dd>` : ''}
-        ${p.full ? `<dt>${esc(t('det.realName'))}</dt><dd>${esc(p.full)}</dd>` : ''}
-        ${dateFact(t('det.birth'), p.b)}
-      </dl>
+      <div class="facts">
+        ${p.b ? dateFact(t('det.birth'), p.b) : fact(t('det.birth'), esc(t('det.noBirth')))}
+        ${p.full ? fact(t('det.realName'), esc(p.full)) : ''}
+      </div>
       ${colorSection(id)}
-      ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><ul class="list">${groups
-        .map((g) => {
-          const ga = index.catalog.artists[g.id];
-          return `<li class="row">${avatar(g.id, ga.n)}<button class="row-main" data-open="${g.id}"><div class="row-title">${esc(ga.n)}</div><div class="row-sub">${esc(t(g.current ? 'memberOf' : 'formerMemberOf', { g: ga.n }))}</div></button>${followButton(g.id)}</li>`;
-        })
-        .join('')}</ul>` : ''}
-      ${sourceLine(id, p)}
+      ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><div class="grid">${groups
+        .map((g) => tile(g.id, index.catalog.artists[g.id].n, t(g.current ? 'det.current' : 'det.formerShort'), false))
+        .join('')}</div>` : ''}
+      ${credits(id, p)}
     </div>`);
 }
 
@@ -364,7 +412,7 @@ function refreshSheet() {
 }
 
 function openColorPicker(id) {
-  openSheet(`${sheetHead(id, artistName(id), !isGroup(id))}<div class="sheet-body" data-sheet="${id}" data-mode="color">${colorSection(id)}</div>`);
+  openSheet(`${hero(id, artistName(id), { person: !isGroup(id) })}<div class="sheet-body" data-sheet="${id}" data-mode="color">${colorSection(id)}</div>`);
 }
 
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
@@ -378,7 +426,7 @@ document.addEventListener('click', (e) => {
   const d = el.dataset;
   if (d.follow) {
     store.toggle(d.follow);
-    toast(`${artistName(d.follow)}: ${store.isFollowed(d.follow) ? t('following') : t('mine.remove')}`);
+    toast(`${artistName(d.follow)} · ${store.isFollowed(d.follow) ? t('toast.followed') : t('toast.unfollowed')}`);
   } else if (d.unfollow) store.unfollow(d.unfollow);
   else if (d.open) {
     e.preventDefault();
@@ -386,11 +434,11 @@ document.addEventListener('click', (e) => {
   } else if ('close' in d) sheet.close();
   else if (d.kind) {
     catState.kind = d.kind;
-    catState.limit = 60;
+    catState.limit = 48;
     view.querySelectorAll('[data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === d.kind));
     renderResults();
   } else if ('more' in d) {
-    catState.limit += 100;
+    catState.limit += 96;
     renderResults();
   } else if (d.set === 'theme') store.setTheme(d.value);
   else if (d.set === 'lang') store.setLang(d.value);
@@ -398,6 +446,14 @@ document.addEventListener('click', (e) => {
   else if ('import' in d) view.querySelector('#importFile').click();
   else if (d.swatch) store.setColor(d.swatch, d.value);
   else if (d.color) openColorPicker(d.color);
+});
+
+// schede del catalogo: si aprono anche con Invio da tastiera
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.tile[data-open]')) {
+    e.preventDefault();
+    openDetail(e.target.dataset.open);
+  }
 });
 
 document.addEventListener('change', (e) => {
@@ -433,7 +489,10 @@ async function importFile(e) {
 function applyTheme(theme) {
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
+  const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#000000' : '#f7f5fb';
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(store.get().theme));
 
 let lastLang = null;
 store.onChange((s) => {
@@ -454,13 +513,18 @@ window.addEventListener('hashchange', () => {
   scrollTo(0, 0);
 });
 
-async function loadCatalog() {
-  try {
-    const res = await fetch('data/catalog.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error(res.status);
-    index = indexCatalog(await res.json());
-  } catch (err) {
-    console.error('Catalogo non caricato', err);
+async function loadJson(url) {
+  const res = await fetch(url, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+async function loadData() {
+  const [cat, pics] = await Promise.allSettled([loadJson('data/catalog.json'), loadJson('data/photos.json')]);
+  if (pics.status === 'fulfilled') photos = pics.value.photos || {};
+  if (cat.status === 'fulfilled') index = indexCatalog(cat.value);
+  else {
+    console.error('Catalogo non caricato', cat.reason);
     catalogError = true;
   }
   render();
@@ -469,7 +533,7 @@ async function loadCatalog() {
 applyTheme(store.get().theme);
 lastLang = chooseLang(store.get().lang);
 render();
-loadCatalog();
+loadData();
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

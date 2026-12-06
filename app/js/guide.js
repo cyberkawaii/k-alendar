@@ -13,7 +13,7 @@ export const GUIDE = {
       h: 'Scegliere gli artisti',
       p: [
         'Apri <b>Catalogo</b> e cerca un gruppo, un solista o anche il nome di un membro: se scrivi “Felix” trovi gli Stray Kids.',
-        'Premi <b>Segui</b>. Puoi seguire un gruppo intero oppure, aprendo la sua scheda, solo alcuni membri.',
+        'Premi <b>+</b> sulla foto (o <b>Segui</b> nella scheda). Puoi seguire un gruppo intero oppure, aprendo la sua scheda, solo alcuni membri con la stellina.',
         'Gli omonimi non si confondono: ogni persona ha un codice unico. Quando due persone hanno lo stesso nome, accanto compare il gruppo, per esempio “Hyunjin (Stray Kids)”.',
         'Per smettere di seguire qualcuno premi di nuovo il pulsante, oppure <b>Togli</b> in <b>I miei</b>.',
       ],
@@ -22,7 +22,7 @@ export const GUIDE = {
       h: 'I colori',
       p: [
         'Ogni artista che segui riceve un colore diverso, che userai per riconoscerlo nel calendario.',
-        'Per cambiarlo, in <b>I miei</b> tocca il pallino colorato accanto al nome.',
+        'Per cambiarlo, in <b>I miei</b> tocca la foto o il pallino accanto al nome, oppure apri la scheda dell’artista.',
       ],
     },
     {
@@ -38,6 +38,16 @@ export const GUIDE = {
         'Gruppi, membri, compleanni e debutti vengono da <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, un archivio libero collegato a Wikipedia. Alcuni errori sono corretti a mano, sempre con un link alla fonte.',
         'Regola fissa: se non c’è una fonte, il dato non c’è. Se si conosce solo l’anno o il mese, K-alendar mostra solo quello e non inventa il giorno.',
         'Per questo alcuni gruppi non hanno ancora la data di debutto precisa: si completerà man mano.',
+        'Quando su Wikidata manca una data di nascita, K-alendar la cerca anche su Wikipedia e MusicBrainz, sempre nella pagina di quella persona. Se non la trova, nella scheda c’è scritto “data non ancora disponibile”.',
+        'Pochi nomi esistono solo in coreano: sotto compare una traslitterazione automatica (per esempio “Miyao”), che serve solo a leggerli e a cercarli.',
+      ],
+    },
+    {
+      h: 'Le foto',
+      p: [
+        'Le foto vengono da <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> e sono solo foto con licenza libera. Nella scheda di ogni artista trovi chi l’ha scattata e la licenza.',
+        'Le foto sono copiate sul sito di K-alendar, così il tuo telefono non contatta altri siti mentre usi l’app.',
+        'Dove non esiste una foto libera si vedono le iniziali colorate.',
       ],
     },
     {
@@ -61,7 +71,7 @@ export const GUIDE = {
       h: 'Picking artists',
       p: [
         'Open <b>Catalog</b> and search for a group, a soloist or even a member’s name: typing “Felix” finds Stray Kids.',
-        'Tap <b>Follow</b>. You can follow a whole group or, from its page, just some members.',
+        'Tap <b>+</b> on the photo (or <b>Follow</b> on its page). You can follow a whole group or, from its page, just some members with the star.',
         'People with the same name don’t get mixed up: everyone has a unique code. When two people share a name, their group is shown next to it, e.g. “Hyunjin (Stray Kids)”.',
         'To stop following someone, tap the button again, or <b>Remove</b> in <b>Mine</b>.',
       ],
@@ -70,7 +80,7 @@ export const GUIDE = {
       h: 'Colors',
       p: [
         'Every artist you follow gets a different color, so you can spot them in the calendar.',
-        'To change it, tap the colored dot next to the name in <b>Mine</b>.',
+        'To change it, tap the photo or dot next to the name in <b>Mine</b>, or open the artist’s page.',
       ],
     },
     {
@@ -86,6 +96,16 @@ export const GUIDE = {
         'Groups, members, birthdays and debuts come from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, a free database linked to Wikipedia. Some mistakes are fixed by hand, always with a link to the source.',
         'Fixed rule: no source, no data. If only the year or month is known, K-alendar shows just that and never makes up the day.',
         'That’s why some groups don’t have an exact debut date yet: it will be filled in over time.',
+        'When Wikidata lacks a birth date, K-alendar also looks on Wikipedia and MusicBrainz, always on that person’s own page. If none is found, the page says “date not available yet”.',
+        'A few names exist only in Korean: an automatic romanization is shown below them (e.g. “Miyao”), just to help read and search them.',
+      ],
+    },
+    {
+      h: 'Photos',
+      p: [
+        'Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, free licenses only. Each artist’s page shows who took the photo and its license.',
+        'Photos are copied to K-alendar’s own site, so your phone doesn’t contact other sites while you use the app.',
+        'Where no free photo exists, colored initials are shown.',
       ],
     },
     {

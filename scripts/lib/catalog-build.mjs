@@ -41,6 +41,15 @@ export function cleanName(label) {
   return label.replace(/\s*\([^)]*\)\s*$/, '').trim();
 }
 
+export const isLatin = (text) => /^[\p{Script=Latin}\p{N}\p{P}\p{S}\s]+$/u.test(text);
+
+// "http://commons.wikimedia.org/wiki/Special:FilePath/Foo%20bar.jpg" -> "Foo bar.jpg"
+export function commonsFile(url) {
+  if (!url) return null;
+  const m = /Special:FilePath\/(.+)$/.exec(url);
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
 function memberRow(id, start, end) {
   const row = [id, start || '', end || ''];
   while (row.length > 1 && row[row.length - 1] === '') row.pop();
@@ -102,15 +111,22 @@ export function buildCatalog({ seeds, labels, times, items, members, overrides =
   }
 
   // --- nomi
+  // Ordine: inglese, poi "mul" (nome uguale in tutte le lingue), poi il nome in alfabeto latino
+  // più usato nelle altre lingue (per Kai di EXO manca l'inglese, ma c'è "Kai" in italiano, francese...),
+  // e solo alla fine il coreano.
   const names = new Map();
   for (const r of labels) {
-    const n = names.get(r.a) || { en: null, ko: null, alt: new Set() };
-    const lang = (r.lLang || '').split('-')[0];
+    const n = names.get(r.a) || { en: null, mul: null, ko: null, latin: new Map(), other: null, alt: new Set() };
+    const lang = (r.lLang || '').toLowerCase();
     if (r.t === 'label') {
       if (lang === 'en') n.en = r.l;
+      else if (lang === 'mul') n.mul = r.l;
       else if (lang === 'ko') n.ko = cleanName(r.l);
-      else if (!n.other) n.other = r.l;
-    } else n.alt.add(r.l);
+      else if (isLatin(r.l)) {
+        const clean = cleanName(r.l);
+        n.latin.set(clean, (n.latin.get(clean) || 0) + 1);
+      } else if (!n.other) n.other = cleanName(r.l);
+    } else if (['en', 'mul', 'ko'].includes(lang)) n.alt.add(r.l);
     names.set(r.a, n);
   }
 
@@ -139,7 +155,8 @@ export function buildCatalog({ seeds, labels, times, items, members, overrides =
   const nameOf = (id) => {
     const n = names.get(id);
     if (!n) return null;
-    return n.en || n.ko || n.other || null;
+    const latin = [...n.latin.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return n.en || n.mul || latin || n.ko || n.other || null;
   };
 
   const out = { schema: 1, generated, source: { name: 'Wikidata', url: 'https://www.wikidata.org', license: 'CC0' }, artists: {}, people: {} };
@@ -163,6 +180,10 @@ export function buildCatalog({ seeds, labels, times, items, members, overrides =
     if (hex && /^[0-9a-f]{6}$/i.test(hex)) a.c = `#${hex.toLowerCase()}`;
     const mb = first(id, 'P434');
     if (mb) a.mb = mb;
+    const img = commonsFile(first(id, 'P18'));
+    if (img) a.img = img;
+    const w = Number(first(id, 'sitelinks'));
+    if (w) a.w = w;
     const parent = subunitOf.get(id) || (props.get(`${id}|P361`) || []).map((r) => r.v).find((v) => groups.has(v) && v !== id);
     if (parent) a.p = parent;
     const m = memberships.get(id);
@@ -184,6 +205,10 @@ export function buildCatalog({ seeds, labels, times, items, members, overrides =
     if (full && full !== n) p.full = full;
     const mb = first(id, 'P434');
     if (mb) p.mb = mb;
+    const img = commonsFile(first(id, 'P18'));
+    if (img) p.img = img;
+    const w = Number(first(id, 'sitelinks'));
+    if (w) p.w = w;
     if (solos.has(id)) p.solo = 1;
     out.people[id] = p;
   }

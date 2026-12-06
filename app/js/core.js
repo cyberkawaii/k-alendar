@@ -96,13 +96,14 @@ export function indexCatalog(catalog) {
   for (const [id, a] of Object.entries(catalog.artists)) {
     const memberNames = (a.m || []).flatMap((r) => {
       const p = catalog.people[r[0]];
-      return p ? [p.n, p.ko, ...(p.al || [])].filter(Boolean) : [];
+      return p ? [p.n, p.ko, hasHangul(p.n) && romanize(p.n), ...(p.al || [])].filter(Boolean) : [];
     });
     entries.push({
       id,
       kind: 'group',
+      w: a.w || 0,
       name: a.n,
-      keys: [a.n, a.ko, ...(a.al || [])].filter(Boolean).map(normalize),
+      keys: [a.n, a.ko, hasHangul(a.n) && romanize(a.n), ...(a.al || [])].filter(Boolean).map(normalize),
       memberKeys: memberNames.map(normalize),
     });
   }
@@ -111,12 +112,14 @@ export function indexCatalog(catalog) {
     entries.push({
       id,
       kind: 'person',
+      w: p.w || 0,
       name: personLabel(id),
-      keys: [p.n, p.ko, p.full, ...(p.al || [])].filter(Boolean).map(normalize),
+      keys: [p.n, p.ko, p.full, hasHangul(p.n) && romanize(p.n), ...(p.al || [])].filter(Boolean).map(normalize),
       memberKeys: [],
     });
   }
-  entries.sort((x, y) => x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  // prima i più conosciuti (presenti in più Wikipedia), poi in ordine alfabetico
+  entries.sort((x, y) => y.w - x.w || x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
 
   return { catalog, groupsOf, subunits, mainGroup, personLabel, entries };
 }
@@ -136,7 +139,7 @@ export function search(index, query, kind = 'all') {
     else if (q.length >= 2 && e.memberKeys.some((k) => k === q || k.startsWith(q))) score = 1;
     if (score) out.push({ ...e, score });
   }
-  return out.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  return out.sort((a, b) => b.score - a.score || b.w - a.w || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }
 
 // Date con precisione variabile: "2000-03-20", "2000-03", "2000"
@@ -177,5 +180,35 @@ export function parseBackup(text) {
   const out = { follow };
   if (['auto', 'light', 'dark'].includes(data.theme)) out.theme = data.theme;
   if (['auto', 'it', 'en'].includes(data.lang)) out.lang = data.lang;
+  return out;
+}
+
+// Traslitterazione del coreano in lettere latine (romanizzazione riveduta, forma semplice).
+// Serve solo come aiuto per leggere e cercare i pochi nomi che su Wikidata esistono solo in coreano:
+// non è il nome ufficiale.
+const RR_INITIAL = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+const RR_VOWEL = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+const RR_FINAL = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+
+export const hasHangul = (text = '') => /[가-힣]/.test(text);
+
+export function romanize(text = '') {
+  let out = '';
+  let wordStart = true;
+  for (const ch of text) {
+    const code = ch.charCodeAt(0) - 0xac00;
+    if (code < 0 || code > 11171) {
+      out += ch;
+      wordStart = /\s/.test(ch);
+      continue;
+    }
+    const ini = Math.floor(code / 588);
+    const vow = Math.floor((code % 588) / 28);
+    const fin = code % 28;
+    let syl = RR_INITIAL[ini] + RR_VOWEL[vow] + RR_FINAL[fin];
+    if (wordStart) syl = syl.charAt(0).toUpperCase() + syl.slice(1);
+    out += syl;
+    wordStart = false;
+  }
   return out;
 }

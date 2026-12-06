@@ -14,6 +14,8 @@ The app is in Italian and English. The full guide is inside the app, in the **Gu
 ## Data
 
 - **Catalog** (groups, members, sub-units, birthdays, debuts): [Wikidata](https://www.wikidata.org), CC0. Built by `scripts/build-catalog.mjs`.
+- **Missing birth dates**: looked up on the English or Korean Wikipedia page, or the MusicBrainz page, linked to that same person on Wikidata. Used only when Wikidata has nothing, or something less precise and compatible.
+- **Photos**: [Wikimedia Commons](https://commons.wikimedia.org), free licenses only (CC0, public domain, CC BY, CC BY-SA). Author and license are shown on each artist's page. Thumbnails are copied into `app/img/` by `scripts/fetch-photos.mjs`, so users' phones never contact other sites.
 - **Hand-made fixes**: `catalog/overrides.json`. Every fix must carry a `source` link, or the build stops.
 - **Fixed rule**: no source, no data. Dates keep only the precision they have (day, month or year), and nothing is guessed. When two values disagree and neither is marked as preferred, the field stays empty and a warning goes to `catalog/report.json`.
 - Every artist and person is identified by their Wikidata code (`Q…`), never by name, so people who share a name are never mixed up.
@@ -21,5 +23,5 @@ The app is in Italian and English. The full guide is inside the app, in the **Gu
 ## For developers
 
 - `app/`: the app itself, a PWA in plain HTML, CSS and JavaScript with no build step.
-- `scripts/`: the catalog builder and a small local server (`npm run serve`, then open http://localhost:8080).
+- `scripts/`: the catalog builder, the photo fetcher and a small local server (`npm run serve`, then open http://localhost:8080).
 - `tests/`: automatic tests with invented data (`npm test`).
