@@ -4,7 +4,11 @@
 
 The app is in Italian and English. The full guide is inside the app, in the **Guide** tab.
 
-> Work in progress. Steps 1–4 of 5 are done (catalog, calendar, daily data, Android app and reminders).
+> All 5 steps are done: catalog, calendar, daily data, Android app and reminders, reports.
+
+## Reports
+
+Every event and artist page has **Report a mistake**, and Settings has **Report a missing event**. The app writes a short message (event or artist, code, source, app version: nothing about the person or the phone) and opens the phone's share menu, so people send it to whoever they want. No server, no account.
 
 ## Reminders
 

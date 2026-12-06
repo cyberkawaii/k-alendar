@@ -6,9 +6,10 @@ import { GUIDE } from './guide.js';
 import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
 import { buildFacts, pickFact } from './facts.js';
 import { buildReminders, buildIcs, eventUtc } from './reminders.js';
+import { buildReport, shareText } from './reports.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.5.0';
+export const APP_VERSION = '0.6.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -386,7 +387,9 @@ function openEvent(key) {
       ${sources.length ? `<h3>${esc(t('ev.sources'))}</h3><ul class="src-list">${sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name || sourceName(s.url))} ↗</a></li>`).join('')}</ul>` : ''}
       ${known ? `<p style="margin-top:18px"><button class="btn small" data-open="${main}">${esc(artistName(main))} →</button></p>` : ''}
       ${ev.type === 'birthday' || ev.type === 'debutAnniversary' ? credits(main, index.catalog.people[main] || index.catalog.artists[main]) : ''}
+      ${reportBtn()}
     </div>`);
+  reportTarget = { kind: 'event', title: evTitle(ev), when: ev.localTime ? `${when}, ${ev.localTime}` : when, id: ev.id || ev.key, sources: sources.map((s) => s.url) };
 }
 
 function renderMine() {
@@ -509,6 +512,12 @@ function renderSettings() {
       </div>
     </div>
     <div class="card">
+      <div class="setting"><span class="setting-label">${esc(t('rep.setTitle'))}</span>
+        <span class="muted small">${esc(t('rep.setHelp'))}</span>
+        <div class="btn-row"><button class="btn" data-report="missing">${esc(t('rep.missingBtn'))}</button></div>
+      </div>
+    </div>
+    <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('set.backup'))}</span>
         <span class="muted small">${esc(t('set.backupHelp'))}</span>
         <div class="btn-row">
@@ -587,6 +596,7 @@ function fact(label, value, note = '') {
 const dateFact = (label, d) => (d ? fact(label, esc(fmt(d)), precisionNote(d)) : '');
 
 function openDetail(id) {
+  reportTarget = { kind: 'artist', name: artistName(id), id, sources: [(index.catalog.artists[id] || index.catalog.people[id])?.kp || (index.catalog.artists[id] || index.catalog.people[id])?.mkp].filter(Boolean) };
   if (isGroup(id)) openGroup(id);
   else if (index.catalog.people[id]) openPerson(id);
 }
@@ -651,7 +661,7 @@ function openGroup(id) {
       ${current.length ? `<h3>${esc(t('det.members'))}</h3>${a.mkp ? `<p class="credit" style="margin:-6px 0 10px">${esc(t('det.lineupFrom'))} <a href="${esc(a.mkp)}" target="_blank" rel="noopener">kprofiles ↗</a></p>` : ''}<div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
       ${former.length ? `<h3>${esc(t('det.former'))}</h3><div class="people-grid">${former.map(personCard).join('')}</div>` : ''}
       ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><div class="grid">${subs.map((s) => tile(s, index.catalog.artists[s].n, groupSubtitle(s), false)).join('')}</div>` : ''}
-      ${factsLink(a)}${credits(id, a)}
+      ${factsLink(a)}${credits(id, a)}${reportBtn()}
     </div>`);
 }
 
@@ -671,7 +681,7 @@ function openPerson(id) {
       ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><div class="grid">${groups
         .map((g) => tile(g.id, index.catalog.artists[g.id].n, t(g.current ? 'det.current' : 'det.formerShort'), false))
         .join('')}</div>` : ''}
-      ${factsLink(p)}${credits(id, p)}
+      ${factsLink(p)}${credits(id, p)}${reportBtn()}
     </div>`);
 }
 
@@ -689,7 +699,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact],[data-ics]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -739,6 +749,7 @@ document.addEventListener('click', (e) => {
   else if (d.set === 'lang') store.setLang(d.value);
   else if (d.set === 'notify') setNotify(d.value === 'on');
   else if ('ics' in d) downloadIcs();
+  else if ('report' in d) sendReport(d.report);
   else if ('export' in d) exportChoices();
   else if ('import' in d) view.querySelector('#importFile').click();
   else if (d.swatch) store.setColor(d.swatch, d.value);
@@ -779,6 +790,20 @@ async function importFile(e) {
   } catch {
     toast(t('set.importError'));
   }
+}
+
+// ---------- segnalazioni (si mandano con la condivisione del telefono, a chi si vuole)
+
+let reportTarget = null;
+const reportBtn = () => `<p style="margin-top:18px"><button class="btn small ghost" data-report>⚑ ${esc(t('rep.button'))}</button></p>`;
+
+async function sendReport(kind) {
+  const target = kind === 'missing' ? { kind: 'missing' } : reportTarget;
+  if (!target) return;
+  const text = buildReport({ ...target, t, version: APP_VERSION });
+  const r = await shareText(text, { title: t('rep.head') });
+  if (r === 'copied') toast(t('rep.copied'));
+  else if (r === 'failed') toast(t('rep.failed'));
 }
 
 // ---------- promemoria
