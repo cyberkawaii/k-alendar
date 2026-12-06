@@ -3,6 +3,8 @@
 import { store } from './store.js';
 import { t, chooseLang, currentLang } from './i18n.js';
 import { GUIDE } from './guide.js';
+import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
+import { buildFacts, pickFact } from './facts.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
 export const APP_VERSION = '0.2.0';
@@ -14,6 +16,8 @@ const toastEl = document.getElementById('toast');
 
 let index = null; // catalogo preparato
 let photos = {}; // foto con autore e licenza (data/photos.json)
+let eventsData = { sources: {}, events: [], facts: [] }; // uscite dalle fonti (data/events.json)
+const TZ = userTimeZone();
 let catalogError = false;
 
 // ---------- piccoli aiuti
@@ -51,7 +55,13 @@ function ph(id, name, { size = 'sm', round = false, ring = false, button = false
     if (color) vars.push(`--ph-bg:${color}`, `--ph-fg:${textOn(color)}`);
     else vars.push(`--ph-bg:color-mix(in srgb, ${tint} 20%, var(--surface-2))`, `--ph-fg:${tint}`);
   }
-  const inner = photo ? `<img src="img/${esc(photo.f)}" alt="" loading="lazy" decoding="async">` : esc(initials(name));
+  // foto dei gruppi nelle schede grandi: intera (nessun membro tagliato), con lo sfondo sfocato ai lati
+  const whole = photo && size === 'tile' && Boolean(index?.catalog.artists[id]);
+  const inner = !photo
+    ? esc(initials(name))
+    : whole
+      ? `<span class="ph-blur" style="background-image:url('img/${esc(photo.f)}')"></span><img class="whole" src="img/${esc(photo.f)}" alt="" loading="lazy" decoding="async">`
+      : `<img src="img/${esc(photo.f)}" alt="" loading="lazy" decoding="async">`;
   if (button) return `<button class="${cls}" style="${vars.join(';')}" data-color="${id}" aria-label="${esc(label)}">${inner}</button>`;
   return `<span class="${cls}" style="${vars.join(';')}" aria-hidden="true">${inner}</span>`;
 }
@@ -131,17 +141,250 @@ function needCatalog() {
 
 const title = (text) => `<h2 class="page-title">${esc(text)}</h2>`;
 
+// ---------- calendario
+
+const calState = { y: null, m: null, selected: null };
+let currentFact = null;
+
+function weekStart() {
+  return /^(en-us|en-ca|ja|ko|pt-br|he)/i.test(navigator.language || '') ? 0 : 1;
+}
+
+function factCard() {
+  const ids = store.followedIds();
+  if (!index || !ids.length) return '';
+  const facts = buildFacts({ catalog: index.catalog, followedIds: ids, extra: eventsData.facts || [] });
+  if (!facts.length) return '';
+  if (!currentFact || !facts.some((f) => f.id === currentFact.id)) {
+    currentFact = pickFact(facts, store.get().lastFact);
+    store.setLastFact(currentFact.id);
+  }
+  const f = currentFact;
+  const name = artistName(f.artist);
+  return `<div class="card fact-card">
+      ${ph(f.artist, name, { size: 'md', round: !isGroup(f.artist) })}
+      <div class="fact-body">
+        <div class="fact-kicker">${esc(t('fact.title'))}</div>
+        <p class="fact-text">${esc(f.text)}</p>
+        <div class="fact-actions">
+          ${facts.length > 1 ? `<button class="btn small" data-nextfact>${esc(t('fact.next'))}</button>` : ''}
+          ${f.src ? `<a class="btn small" href="${esc(f.src.url)}" target="_blank" rel="noopener">${esc(t('fact.more'))} ↗</a>` : ''}
+        </div>
+        ${f.src ? `<div class="credit" style="margin-top:8px">${esc(t('fact.from', { s: f.src.name }))}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function filterChips() {
+  const ids = store.followedIds().filter((id) => index.catalog.artists[id] || index.catalog.people[id]);
+  if (ids.length < 2) return '';
+  const hidden = store.get().hidden;
+  const anyHidden = ids.some((id) => hidden[id]);
+  return `<div class="filter-row" role="group" aria-label="${esc(t('cal.filter'))}">
+      <button class="fchip" data-showall aria-pressed="${!anyHidden}">${esc(t('cal.all'))}</button>
+      ${ids
+        .sort((a, b) => artistName(a).localeCompare(artistName(b), 'en', { sensitivity: 'base' }))
+        .map((id) => `<button class="fchip" data-hide="${id}" aria-pressed="${!hidden[id]}" style="--c:${store.colorOf(id)}">${ph(id, artistName(id), { size: 'xs', round: !isGroup(id) })}<span>${esc(artistName(id))}</span></button>`)
+        .join('')}
+    </div>`;
+}
+
+function evMainId(ev) {
+  return ev.person || ev.artist || (ev.artists || [])[0];
+}
+
+function evTitle(ev) {
+  if (ev.type === 'birthday') return t('ev.birthday', { name: index.personLabel(ev.person), age: ev.age });
+  if (ev.type === 'debutAnniversary') return `${artistName(ev.artist)} · ${t('ev.debutAnniversary', { years: ev.years })}`;
+  const who = (ev.artists || []).map((a) => artistName(a)).join(', ');
+  if (ev.type === 'releaseAnniversary') return `${who} · ${t('ev.releaseAnniversary', { years: ev.years, title: ev.title || '' })}`;
+  if (ev.type === 'debut') return `${who} · ${t('ev.debut')}`;
+  return ev.title ? `${who} · ${ev.title}` : who;
+}
+
+function evSub(ev) {
+  const parts = [];
+  if (ev.type === 'birthday') {
+    const via = ev.via.filter((v) => v !== ev.person && index.catalog.artists[v]).map((v) => artistName(v));
+    if (via.length) parts.push(via.join(', '));
+    if (ev.leapNote) parts.push(t('ev.leap'));
+  } else if (ev.type === 'release' || ev.type === 'debut') {
+    if (ev.kind) parts.push(ev.kind);
+    if (ev.localTime) parts.push(t('ev.timeLocal', { t: ev.localTime }));
+  }
+  return parts.join(' · ');
+}
+
+function statusBadge(ev) {
+  if (!ev.status || ev.type === 'birthday' || ev.type === 'debutAnniversary' || ev.type === 'releaseAnniversary') return '';
+  return `<span class="status status-${esc(ev.status)}">${esc(t(`status.${ev.status}`))}</span>`;
+}
+
+const EV_ICON = { birthday: '🎂', debutAnniversary: '✨', releaseAnniversary: '💿', release: '💿', debut: '🌟' };
+
+function eventRow(ev) {
+  const hidden = store.get().hidden;
+  const color = colorFor(ev, (id) => store.colorOf(id), hidden) || 'var(--accent)';
+  const main = evMainId(ev);
+  const known = main && (index.catalog.artists[main] || index.catalog.people[main]);
+  return `<button class="ev" data-event="${esc(ev.key)}" style="--c:${color}">
+      ${known ? ph(main, artistName(main), { size: 'sm', round: !isGroup(main) }) : `<span class="ph ph-sm">${EV_ICON[ev.type] || '•'}</span>`}
+      <span class="ev-main">
+        <span class="ev-title">${EV_ICON[ev.type] || ''} ${esc(evTitle(ev))}</span>
+        <span class="ev-sub">${esc(evSub(ev))}</span>
+      </span>
+      ${statusBadge(ev)}
+    </button>`;
+}
+
+let lastEvents = new Map(); // chiave -> evento, per aprire la scheda
+
+function collect(from, to) {
+  const { dated, undated } = eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events || [], from, to, tz: TZ });
+  const hidden = store.get().hidden;
+  const d = dated.filter((e) => visible(e, hidden));
+  const u = undated.filter((e) => visible(e, hidden));
+  for (const e of [...d, ...u]) lastEvents.set(e.key, e);
+  return { dated: d, undated: u };
+}
+
+function dayLabel(date, today) {
+  if (date === today) return t('cal.today');
+  if (date === addDays(today, 1)) return t('cal.tomorrow');
+  const { y, m, d } = parseYmd(date);
+  return new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+function undatedBlock(list) {
+  if (!list.length) return '';
+  return `<h3>${esc(t('cal.undated'))}</h3>
+    <p class="muted small" style="margin-top:-4px">${esc(t('cal.undatedNote'))}</p>
+    <div class="card ev-list">${list.map(eventRow).join('')}</div>`;
+}
+
 function renderCalendar() {
   const ids = store.followedIds();
-  const faces = index ? ids.slice(0, 6).map((id) => ph(id, artistName(id), { size: 'sm', round: !isGroup(id) })).join('') : '';
+  if (!ids.length || !index) {
+    view.innerHTML = `${title(t('cal.title'))}
+      <div class="card hero-card">
+        <p style="font-size:1.15rem;font-weight:800">${esc(index ? t('cal.none') : t('cat.loading'))}</p>
+        ${index ? `<a class="btn" href="#catalog">${esc(t('mine.goCatalog'))}</a>` : ''}
+      </div>`;
+    return;
+  }
+  lastEvents = new Map();
+  const today = todayIn(TZ);
+  const v = store.get().calView === 'list' ? 'list' : 'month';
+  const stale = staleSources(eventsData.sources);
+  const allHidden = ids.every((id) => store.get().hidden[id]);
   view.innerHTML = `
     ${title(t('cal.title'))}
-    <div class="card hero-card">
-      <p style="font-size:1.15rem;font-weight:800">${esc(ids.length ? t('cal.following', { n: ids.length }) : t('cal.none'))}</p>
-      ${faces ? `<div style="display:flex;gap:8px;margin:4px 0 12px">${faces}</div>` : ''}
-      <p class="muted small">${esc(t('cal.soon'))}</p>
-      ${ids.length ? '' : `<a class="btn" href="#catalog">${esc(t('mine.goCatalog'))}</a>`}
-    </div>`;
+    ${factCard()}
+    ${stale.map((s) => `<div class="banner">⚠️ ${esc(t('cal.stale', { name: s.name, d: new Date(s.lastOk).toLocaleDateString(currentLang(), { dateStyle: 'long' }) }))}</div>`).join('')}
+    <div class="cal-bar">
+      <div class="segmented" role="group">
+        <button data-calview="month" aria-pressed="${v === 'month'}">${esc(t('cal.month'))}</button>
+        <button data-calview="list" aria-pressed="${v === 'list'}">${esc(t('cal.list'))}</button>
+      </div>
+    </div>
+    ${filterChips()}
+    ${allHidden ? `<p class="empty">${esc(t('cal.allHidden'))}</p>` : '<div id="calbody"></div>'}
+    ${(eventsData.events || []).length ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}`;
+  if (allHidden) return;
+  if (v === 'list') renderList(today);
+  else renderMonth(today);
+}
+
+function renderList(today) {
+  const to = addDays(today, 29);
+  const { dated, undated } = collect(today, to);
+  const body = view.querySelector('#calbody');
+  if (!dated.length && !undated.length) {
+    body.innerHTML = `<div class="empty"><div class="empty-art">🗓️</div><p>${esc(t('cal.noEvents'))}</p></div>`;
+    return;
+  }
+  const byDay = new Map();
+  for (const e of dated) byDay.set(e.date, [...(byDay.get(e.date) || []), e]);
+  body.innerHTML =
+    [...byDay]
+      .map(([date, list]) => `<h3 class="${date === today ? 'is-today' : ''}">${esc(dayLabel(date, today))}</h3><div class="card ev-list">${list.map(eventRow).join('')}</div>`)
+      .join('') + undatedBlock(undated);
+}
+
+function renderMonth(today) {
+  if (!calState.y) {
+    const p = parseYmd(today);
+    calState.y = p.y;
+    calState.m = p.m;
+    calState.selected = today;
+  }
+  const { y, m } = calState;
+  const days = monthGrid(y, m, weekStart());
+  const { dated, undated } = collect(days[0], days[days.length - 1]);
+  const byDay = new Map();
+  for (const e of dated) byDay.set(e.date, [...(byDay.get(e.date) || []), e]);
+  const monthName = new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  const weekdays = Array.from({ length: 7 }, (_, i) =>
+    new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', weekday: 'narrow' }).format(new Date(Date.UTC(2024, 0, 7 + weekStart() + i))),
+  );
+  const hidden = store.get().hidden;
+  if (!calState.selected || parseYmd(calState.selected).m !== m) calState.selected = today.slice(0, 7) === `${y}-${String(m).padStart(2, '0')}` ? today : `${y}-${String(m).padStart(2, '0')}-01`;
+  const sel = calState.selected;
+  const selEvents = byDay.get(sel) || [];
+  const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+  view.querySelector('#calbody').innerHTML = `
+    <div class="card month">
+      <div class="month-head">
+        <button class="icon-round" data-month="-1" aria-label="${esc(t('cal.prev'))}">‹</button>
+        <div class="month-name">${esc(monthName)}</div>
+        <button class="btn small today-btn" data-gotoday>${esc(t('cal.today'))}</button>
+        <button class="icon-round" data-month="1" aria-label="${esc(t('cal.next'))}">›</button>
+      </div>
+      <div class="wd">${weekdays.map((w) => `<span>${esc(w)}</span>`).join('')}</div>
+      <div class="days">
+        ${days
+          .map((d) => {
+            const list = byDay.get(d) || [];
+            const other = parseYmd(d).m !== m;
+            const dots = list
+              .slice(0, 4)
+              .map((e) => `<i style="background:${colorFor(e, (id) => store.colorOf(id), hidden) || 'var(--accent)'}"></i>`)
+              .join('');
+            return `<button class="day${other ? ' other' : ''}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}" data-day="${d}" aria-label="${esc(dayLabel(d, today))}${list.length ? ` · ${list.length}` : ''}">
+              <span class="num">${parseYmd(d).d}</span><span class="dots">${dots}</span></button>`;
+          })
+          .join('')}
+      </div>
+    </div>
+    <h3 class="${sel === today ? 'is-today' : ''}">${esc(dayLabel(sel, today))}</h3>
+    ${selEvents.length ? `<div class="card ev-list">${selEvents.map(eventRow).join('')}</div>` : `<p class="muted small">${esc(t('cal.noDayEvents'))}</p>`}
+    ${undatedBlock(undated.filter((e) => e.month === monthKey))}`;
+}
+
+function openEvent(key) {
+  const ev = lastEvents.get(key);
+  if (!ev) return;
+  const main = evMainId(ev);
+  const known = main && (index.catalog.artists[main] || index.catalog.people[main]);
+  const when = ev.month ? fmt(ev.month) : fmt(ev.date);
+  const timeLine = ev.localTime
+    ? `${t('ev.timeLocal', { t: ev.localTime })}${ev.time && ev.tz ? ` · ${t('ev.timeOrig', { t: ev.time, place: ev.tz.split('/').pop().replace(/_/g, ' ') })}` : ''}`
+    : '';
+  const sources = ev.src || [];
+  openSheet(`
+    ${known ? hero(main, artistName(main), { person: !isGroup(main) }) : `<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>`}
+    <div class="sheet-body">
+      <h2 style="margin:0 0 12px;font-size:1.3rem">${EV_ICON[ev.type] || ''} ${esc(evTitle(ev))}</h2>
+      <div class="facts">
+        ${fact(t('ev.when'), esc(when), ev.month ? t('cal.undatedNote') : timeLine)}
+        ${ev.kind ? fact(t('ev.type'), esc(ev.kind)) : ''}
+        ${statusBadge(ev) ? fact(t('ev.status'), statusBadge(ev)) : ''}
+      </div>
+      ${ev.conflict ? `<div class="banner">⚠️ ${esc(t('ev.conflict', { dates: ev.conflict.map((c) => `${fmt(c.date)} (${c.source})`).join(', ') }))}</div>` : ''}
+      ${sources.length ? `<h3>${esc(t('ev.sources'))}</h3><ul class="src-list">${sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name || sourceName(s.url))} ↗</a></li>`).join('')}</ul>` : ''}
+      ${known ? `<p style="margin-top:18px"><button class="btn small" data-open="${main}">${esc(artistName(main))} →</button></p>` : ''}
+      ${ev.type === 'birthday' || ev.type === 'debutAnniversary' ? credits(main, index.catalog.people[main] || index.catalog.artists[main]) : ''}
+    </div>`);
 }
 
 function renderMine() {
@@ -330,11 +573,14 @@ function openDetail(id) {
 function hero(id, name, { ko, badges = [], person = false }) {
   const photo = photos[id];
   const color = store.colorOf(id);
-  return `<div class="hero" style="--ring:${color || tintOf(id)}">
+  // gruppi con foto: la foto intera in alto, come una copertina
+  const banner = photo && !person && index.catalog.artists[id];
+  return `<div class="hero${banner ? ' has-banner' : ''}" style="--ring:${color || tintOf(id)}">
       ${photo ? `<div class="hero-bg" style="background-image:url('img/${esc(photo.f)}')"></div>` : '<div class="hero-bg tint"></div>'}
       <button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button>
+      ${banner ? `<img class="banner-img" src="img/${esc(photo.f)}" alt="${esc(name)}">` : ''}
       <div class="hero-inner">
-        ${ph(id, name, { size: 'xl', round: person, ring: true })}
+        ${banner ? '' : ph(id, name, { size: 'xl', round: person, ring: true })}
         <div class="hero-text">
           <h2>${esc(name)}</h2>
           ${ko ? `<div class="ko">${esc(ko)}</div>` : hasHangul(name) ? `<div class="ko">${esc(romanize(name))} <span class="badge">${esc(t('det.romanized'))}</span></div>` : ''}
@@ -418,13 +664,37 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
   }
   const d = el.dataset;
-  if (d.follow) {
+  if (d.event) openEvent(d.event);
+  else if (d.day) {
+    calState.selected = d.day;
+    const p = parseYmd(d.day);
+    calState.y = p.y;
+    calState.m = p.m;
+    renderMonth(todayIn(TZ));
+  } else if (d.month) {
+    calState.m += Number(d.month);
+    if (calState.m < 1) (calState.m = 12), calState.y--;
+    if (calState.m > 12) (calState.m = 1), calState.y++;
+    calState.selected = null;
+    renderMonth(todayIn(TZ));
+  } else if ('gotoday' in d) {
+    calState.y = null;
+    renderMonth(todayIn(TZ));
+  } else if (d.calview) store.setCalView(d.calview);
+  else if (d.hide) store.toggleHidden(d.hide);
+  else if ('showall' in d) store.showAll();
+  else if ('nextfact' in d) {
+    const facts = buildFacts({ catalog: index.catalog, followedIds: store.followedIds(), extra: eventsData.facts || [] });
+    currentFact = pickFact(facts, currentFact?.id);
+    store.setLastFact(currentFact.id);
+    renderCalendar();
+  } else if (d.follow) {
     store.toggle(d.follow);
     toast(`${artistName(d.follow)} · ${store.isFollowed(d.follow) ? t('toast.followed') : t('toast.unfollowed')}`);
   } else if (d.unfollow) store.unfollow(d.unfollow);
@@ -520,8 +790,9 @@ async function loadJson(url) {
 }
 
 async function loadData() {
-  const [cat, pics] = await Promise.allSettled([loadJson('data/catalog.json'), loadJson('data/photos.json')]);
+  const [cat, pics, evs] = await Promise.allSettled([loadJson('data/catalog.json'), loadJson('data/photos.json'), loadJson('data/events.json')]);
   if (pics.status === 'fulfilled') photos = pics.value.photos || {};
+  if (evs.status === 'fulfilled') eventsData = { sources: {}, events: [], facts: [], ...evs.value };
   if (cat.status === 'fulfilled') index = indexCatalog(cat.value);
   else {
     console.error('Catalogo non caricato', cat.reason);

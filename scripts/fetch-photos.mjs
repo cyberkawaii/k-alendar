@@ -15,7 +15,7 @@ const CATALOG = `${root}app/data/catalog.json`;
 const PHOTOS = `${root}app/data/photos.json`;
 const IMG = `${root}app/img/`;
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
-const WIDTH = 250; // una delle misure standard di Wikimedia
+const WIDTH = 960; // una delle misure standard di Wikimedia (poi la rimpiccioliamo noi)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url) {
@@ -31,17 +31,21 @@ async function getJson(url) {
   throw new Error(`Commons non risponde: ${url.slice(0, 120)}`);
 }
 
-// Miniatura quadrata 240x240 in WebP: leggera (pochi KB) e ritagliata dove c'è il soggetto.
-async function shrink(buffer, path) {
-  await sharp(buffer).rotate().resize(240, 240, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 72 }).toFile(path);
+// Persone: ritratto quadrato 240x240 ritagliato dove c'è il soggetto.
+// Gruppi: foto intera (nessun membro tagliato fuori), al massimo 640x400.
+const VERSION = 2; // cambiare per rifare tutte le miniature
+async function shrink(buffer, path, group) {
+  const img = sharp(buffer).rotate();
+  if (group) await img.resize(640, 400, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 72 }).toFile(path);
+  else await img.resize(240, 240, { fit: 'cover', position: sharp.strategy.attention }).webp({ quality: 72 }).toFile(path);
 }
 
-async function download(url, path) {
+async function download(url, path, group) {
   for (let i = 0; i < 3; i++) {
     try {
       const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) });
       if (res.ok) {
-        await shrink(Buffer.from(await res.arrayBuffer()), path);
+        await shrink(Buffer.from(await res.arrayBuffer()), path, group);
         return true;
       }
       if (res.status === 404) return false;
@@ -73,13 +77,9 @@ async function main() {
   const todo = [];
   for (const [id, file] of Object.entries(wanted)) {
     const old = previous[id];
-    if (old && old.file === file && old.f.endsWith('.webp') && existsSync(IMG + old.f)) photos[id] = old; // già pronta
-    else if (old && old.file === file && existsSync(IMG + old.f)) {
-      // versione vecchia (non WebP): si rimpicciolisce senza riscaricarla
-      const f = `${id}.webp`;
-      await shrink(await readFile(IMG + old.f), IMG + f);
-      photos[id] = { ...old, f };
-    }
+    // già pronta (i ritratti delle persone fatti prima della versione 2 vanno ancora bene)
+    const fresh = old && old.file === file && existsSync(IMG + old.f) && (old.v === VERSION || (!catalog.artists[id] && old.f.endsWith('.webp')));
+    if (fresh) photos[id] = old;
     else todo.push([id, file]);
   }
   console.log(`Foto: ${Object.keys(wanted).length} in catalogo, ${todo.length} da scaricare`);
@@ -101,11 +101,13 @@ async function main() {
         continue;
       }
       const name = photoName(id, info.thumburl);
-      if (!(await download(info.thumburl, IMG + name))) {
+      const group = Boolean(catalog.artists[id]);
+      if (!(await download(info.thumburl, IMG + name, group))) {
         skipped++;
         continue;
       }
       photos[id] = {
+        v: VERSION,
         file,
         f: name,
         by: cleanArtist(meta.Artist?.value) || 'Wikimedia Commons',

@@ -9,11 +9,11 @@ const listeners = new Set();
 function load() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && typeof data.follow === 'object') return { theme: 'auto', lang: 'auto', ...data };
+    if (data && typeof data.follow === 'object') return { theme: 'auto', lang: 'auto', calView: 'month', hidden: {}, ...data };
   } catch {
     /* dati rovinati: si riparte da zero */
   }
-  return { follow: {}, theme: 'auto', lang: 'auto' };
+  return { follow: {}, theme: 'auto', lang: 'auto', calView: 'month', hidden: {} };
 }
 
 let state = load();
@@ -40,6 +40,7 @@ export const store = {
   },
   unfollow(id) {
     delete state.follow[id];
+    delete state.hidden[id];
     save();
   },
   toggle(id, official) {
@@ -50,6 +51,26 @@ export const store = {
     if (!state.follow[id]) return;
     state.follow[id].c = color;
     save();
+  },
+  // filtro del calendario: artisti nascosti (restano seguiti)
+  isHidden: (id) => Boolean(state.hidden[id]),
+  toggleHidden(id) {
+    if (state.hidden[id]) delete state.hidden[id];
+    else state.hidden[id] = 1;
+    save();
+  },
+  showAll() {
+    state.hidden = {};
+    save();
+  },
+  setCalView(v) {
+    state.calView = v;
+    save();
+  },
+  // ricorda l'ultima curiosità senza avvisare lo schermo (non serve ridisegnare)
+  setLastFact(id) {
+    state.lastFact = id;
+    localStorage.setItem(KEY, JSON.stringify(state));
   },
   setTheme(theme) {
     state.theme = theme;

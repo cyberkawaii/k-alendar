@@ -10,6 +10,17 @@ export const GUIDE = {
       ],
     },
     {
+      h: 'Il calendario',
+      p: [
+        'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi) oppure <b>Prossimi 30 giorni</b>.',
+        'Compaiono i compleanni dei membri attuali dei gruppi che segui (e delle persone che segui da sole) e gli anniversari di debutto. Gli anniversari si calcolano ogni anno; quello di debutto c’è solo per i gruppi di cui si conosce il giorno preciso.',
+        'Comeback e uscite arriveranno con l’aggiornamento automatico. Ognuno avrà la sua fonte e uno stato: <b>confermato</b>, <b>annunciato</b> o <b>rumor</b>. Se si sa solo il mese, l’evento va in “Giorno da confermare”.',
+        'Gli orari (spesso quelli coreani) sono già convertiti nel fuso orario del tuo telefono.',
+        'Per vedere solo alcuni artisti, tocca i loro nomi nella riga sotto: quelli spenti sono nascosti. <b>Tutti</b> li riaccende.',
+        'Presto, in alto, una curiosità su uno degli artisti che segui, presa da kprofiles.com con il link alla fonte: cambierà ogni volta che apri l’app, oppure premi <b>Un’altra</b>.',
+      ],
+    },
+    {
       h: 'Scegliere gli artisti',
       p: [
         'Apri <b>Catalogo</b> e cerca un gruppo, un solista o anche il nome di un membro: se scrivi “Felix” trovi gli Stray Kids.',
@@ -65,6 +76,17 @@ export const GUIDE = {
       p: [
         'A calendar of K-pop comebacks (and more) for the artists you follow: releases, debuts, anniversaries and members’ birthdays.',
         'No account needed: your choices stay on this phone or browser.',
+      ],
+    },
+    {
+      h: 'The calendar',
+      p: [
+        'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events) or <b>Next 30 days</b>.',
+        'You’ll see birthdays of current members of the groups you follow (and of people you follow on their own) and debut anniversaries. Anniversaries are worked out every year; the debut one only shows for groups whose exact debut day is known.',
+        'Comebacks and releases will come with the automatic update. Each will have its source and a status: <b>confirmed</b>, <b>announced</b> or <b>rumor</b>. If only the month is known, the event goes under “Day to be confirmed”.',
+        'Times (often Korean ones) are already converted to your phone’s time zone.',
+        'To see only some artists, tap their names in the row below: dimmed ones are hidden. <b>All</b> turns them back on.',
+        'Soon, at the top, a fun fact about one of your artists from kprofiles.com, with a link to the source: it will change every time you open the app, or tap <b>Another one</b>.',
       ],
     },
     {
