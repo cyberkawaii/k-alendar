@@ -2,7 +2,7 @@
 // - con la connessione si scarica sempre la versione più nuova di app e dati, e se ne tiene una copia;
 // - senza connessione si usa l'ultima copia salvata.
 
-const VERSION = 'k-alendar-0.10.0';
+const VERSION = 'k-alendar-0.11.0';
 const SHELL = [
   './',
   'index.html',
@@ -16,6 +16,7 @@ const SHELL = [
   'js/reminders.js',
   'js/reports.js',
   'js/facts.js',
+  'js/labels.js',
   'icon.svg',
   'manifest.webmanifest',
 ];
@@ -36,6 +37,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/cal/')) return; // calendari in abbonamento: solo dalla rete
   // prima la rete (così si vede subito la versione nuova), poi la copia salvata se si è offline
   event.respondWith(
     fetch(event.request)

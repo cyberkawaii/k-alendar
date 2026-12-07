@@ -10,3 +10,6 @@ firma-app/
 .claude/
 .env
 messaggio-kprofiles-curiosita.txt
+
+# calendari in abbonamento: si preparano a ogni pubblicazione del sito
+app/cal/

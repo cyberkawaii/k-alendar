@@ -14,20 +14,28 @@ export const notifId = (key) => (hash(key) % 2000000000) + 1;
 // senza ora: null. Si avvisa all'ora dell'uscita se si sa, altrimenti alle 9 del mattino.
 export const eventUtc = (ev, tz) => (ev.localTime ? zonedToUtc(ev.date, ev.localTime, tz) : null);
 
+// quando avvisare, in giorni prima dell'evento: 0 = il giorno stesso, 1 = il giorno prima, 7 = una settimana prima
+export const ALARMS = [7, 1, 0];
+export const cleanAlarms = (list) => (Array.isArray(list) ? ALARMS.filter((a) => list.includes(a)) : [0]);
+
 /**
  * @param dated eventi di eventsInRange (già nel fuso di chi usa l'app)
- * @param label (ev) => { title, body }
+ * @param label (ev, before) => { title, body }   before: giorni prima dell'evento
+ * @param alarms giorni prima in cui avvisare (vedi ALARMS)
  * @returns notifiche future, al massimo `max`, le più vicine
  */
-export function buildReminders(dated, { tz, now = new Date(), label, max = 60 }) {
+export function buildReminders(dated, { tz, now = new Date(), label, max = 60, alarms = [0] }) {
   const out = [];
   const seen = new Set();
   for (const ev of dated) {
     if (seen.has(ev.key)) continue;
     seen.add(ev.key);
-    const at = eventUtc(ev, tz) || zonedToUtc(ev.date, REMIND_HOUR, tz);
-    if (at <= now) continue;
-    out.push({ id: notifId(ev.key), key: ev.key, date: ev.date, at, ...label(ev) });
+    for (const before of alarms) {
+      // il giorno stesso: all'ora dell'uscita se si sa; prima: alle 9 del mattino di quel giorno
+      const at = before ? zonedToUtc(addDays(ev.date, -before), REMIND_HOUR, tz) : eventUtc(ev, tz) || zonedToUtc(ev.date, REMIND_HOUR, tz);
+      if (at <= now) continue;
+      out.push({ id: notifId(before ? `${ev.key}:${before}` : ev.key), key: ev.key, date: ev.date, at, before, ...label(ev, before) });
+    }
   }
   return out.sort((a, b) => a.at - b.at).slice(0, max);
 }
@@ -50,21 +58,29 @@ function fold(line) {
   return parts.join('\r\n');
 }
 
+// avviso n giorni prima: per un evento con l'ora, rispetto all'ora; per la giornata intera, alle 9 del mattino
+function trigger(before, timed) {
+  if (timed) return before ? `-P${before}D` : 'PT0M';
+  if (!before) return 'PT9H';
+  return before === 1 ? '-PT15H' : `-P${before - 1}DT15H`;
+}
+
 /**
  * @param items [{ key, date (AAAA-MM-GG), utc? (Date, se c'è l'ora), title, desc?, url? }]
+ * @param alarms giorni prima in cui avvisare (0 = il giorno stesso)
+ * @param refresh per i calendari in abbonamento: ogni quanto ricontrollare (es. 'PT12H')
  */
-export function buildIcs(items, { name = 'K-alendar', now = new Date() } = {}) {
+export function buildIcs(items, { name = 'K-alendar', now = new Date(), alarms = [0], refresh = null } = {}) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//K-alendar//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${icsText(name)}`];
+  if (refresh) L.push(`REFRESH-INTERVAL;VALUE=DURATION:${refresh}`, `X-PUBLISHED-TTL:${refresh}`);
   for (const it of items) {
     L.push('BEGIN:VEVENT', `UID:${icsText(it.key)}@k-alendar`, `DTSTAMP:${icsUtc(now)}`);
     if (it.utc) {
       L.push(`DTSTART:${icsUtc(it.utc)}`, `DTEND:${icsUtc(new Date(it.utc.getTime() + 3600000))}`);
-      L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(it.title)}`, 'TRIGGER:PT0M', 'END:VALARM');
     } else {
       L.push(`DTSTART;VALUE=DATE:${icsDate(it.date)}`, `DTEND;VALUE=DATE:${icsDate(addDays(it.date, 1))}`);
-      // giornata intera: avviso alle 9 del mattino
-      L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(it.title)}`, 'TRIGGER:PT9H', 'END:VALARM');
     }
+    for (const before of alarms) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(it.title)}`, `TRIGGER:${trigger(before, Boolean(it.utc))}`, 'END:VALARM');
     L.push(`SUMMARY:${icsText(it.title)}`);
     if (it.desc) L.push(`DESCRIPTION:${icsText(it.desc)}`);
     if (it.url) L.push(`URL:${icsText(it.url)}`);

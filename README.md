@@ -19,7 +19,11 @@
 - **Catalogo** di gruppi, solisti e membri, con ricerca anche per nome coreano e foto con licenza libera. Scegli chi segui e il colore di ognuno. Nel catalogo trovi anche gli **artisti consigliati** in base a chi segui già (sottogruppi, membri solisti, gruppi popolari).
 - **Calendario** in due viste: **Uscite** (comeback, album, singoli, debutti) e **Ricorrenze** (compleanni e anniversari). Si guarda **mese per mese** o come lista dei **prossimi 30 giorni**, con il filtro per artista.
 - **Si aggiorna da solo**: un robot ogni giorno legge le liste dei comeback e aggiorna il calendario. Se si sa solo il mese, si mostra solo il mese: nessuna data inventata.
-- **Promemoria**: nell'app Android una notifica il giorno di ogni evento. Sul sito e su iPhone il bottone **Aggiungi al calendario** scarica un file per il calendario del telefono.
+- **Promemoria** a scelta (una settimana prima, il giorno prima, il giorno stesso): nell'app Android come notifiche; sul sito e su iPhone il bottone **Aggiungi al calendario** scarica un file per il calendario del telefono.
+- **Calendario che si aggiorna da solo**: per ogni artista un calendario in abbonamento (iPhone o Google Calendar), che riceve da solo le uscite nuove.
+- **Novità dall'ultima volta** in cima al calendario, **uscite passate** dell'ultimo anno, link di ricerca per **ascoltare** (Spotify, YouTube, Apple Music).
+- **Condividi la mia lista** con un link (dentro ci sono solo i codici degli artisti) e **cartolina** di un evento da mandare in chat.
+- **Widget** per la schermata del telefono (app Android) con il conto alla rovescia per il prossimo evento.
 - **Funziona anche senza connessione**, in italiano e in inglese, con tema scuro OLED.
 - **Segnalazioni**: «Segnala un errore» prepara un messaggio e apre la condivisione del telefono, così lo mandi a chi vuoi.
 - **Avviso di aggiornamento**: quando esce una versione nuova, l'app mostra le novità e il bottone per aggiornare.
@@ -52,7 +56,11 @@ Le tue scelte restano solo sul tuo telefono o nel tuo browser. Non ci sono accou
 - **Catalog** of groups, soloists and members, searchable also by Korean name, with freely licensed photos. Pick who you follow and a color for each. The catalog also shows **recommended artists** based on who you already follow (sub-units, solo members, popular groups).
 - **Calendar** in two views: **Releases** (comebacks, albums, singles, debuts) and **Occasions** (birthdays and anniversaries). See it **month by month** or as a **next 30 days** list, with an artist filter.
 - **Updates itself**: a robot reads the comeback lists every day and updates the calendar. If only the month is known, only the month is shown: no made-up dates.
-- **Reminders**: in the Android app, a notification on the day of each event. On the website and iPhone, **Add to calendar** downloads a file for your phone's calendar.
+- **Reminders** your way (a week before, the day before, on the day): notifications in the Android app; on the website and iPhone, **Add to calendar** downloads a file for your phone's calendar.
+- **Self-updating calendar**: a subscription calendar for each artist (iPhone or Google Calendar) that gets new releases by itself.
+- **New since last time** at the top of the calendar, **past releases** of the last year, search links to **listen** (Spotify, YouTube, Apple Music).
+- **Share my list** with a link (it only holds artist codes) and an event **postcard** to send in a chat.
+- Home-screen **widget** (Android app) with a countdown to the next event.
 - **Works offline**, in Italian and English, with an OLED dark theme.
 - **Reports**: “Report a mistake” writes a message and opens your phone's share menu, so you send it to whoever you want.
 - **Update notice**: when a new version is out, the app shows what's new and a button to update.
@@ -90,4 +98,5 @@ Your choices stay only on your phone or in your browser. No account, no server h
 - `tests/`: automatic tests with invented data (`npm test`).
 - `android/`: the Android app (Capacitor). `.github/workflows/android.yml` builds a signed APK when the app code changes, opens it on an Android emulator (`.github/emulator/run.sh`) and publishes it in Releases, with full notes, only if it stays open. The signing key comes from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, never from the code. Icons and splash screens: `npm run android-icons`.
 - `.github/workflows/daily.yml`: the daily robot (tests, weekly catalog, kprofiles profiles and comebacks, photos on Sundays). If something fails it opens an issue labeled `robot`.
-- `.github/workflows/pages.yml`: publishes `app/` on GitHub Pages.
+- `.github/workflows/pages.yml`: publishes `app/` on GitHub Pages. Before publishing it runs `scripts/build-feeds.mjs`, which writes the subscription calendars `app/cal/<it|en>/<code>.ics` (one per artist and person; not stored in the repository).
+- Android widget: `android/app/src/main/java/.../KWidgetProvider.java` (draws it) and `KWidgetPlugin.java` (the app sends it the next events).

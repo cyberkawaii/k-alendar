@@ -5,11 +5,12 @@ import { t, chooseLang, currentLang } from './i18n.js';
 import { GUIDE } from './guide.js';
 import { eventsInRange, inCalKind, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
 import { buildFacts, pickFact } from './facts.js';
-import { buildReminders, buildIcs, eventUtc } from './reminders.js';
+import { buildReminders, buildIcs, eventUtc, ALARMS } from './reminders.js';
 import { buildReport, shareText } from './reports.js';
-import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
+import { eventTitle, eventSub, EV_ICON } from './labels.js';
+import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize, isArtistId } from './core.js';
 
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '0.10.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -180,6 +181,59 @@ function factCard() {
     </div>`;
 }
 
+// ---------- novità dall'ultima volta
+// Si ricordano (solo su questo telefono) le prossime uscite già viste, con la loro data. All'apertura si
+// mostra cosa è nuovo: uscite annunciate, giorno arrivato per una data che aveva solo il mese, data cambiata.
+// Gli artisti appena aggiunti non contano: le loro uscite non sono "novità".
+
+function releaseMap() {
+  const today = todayIn(TZ);
+  const { dated, undated } = eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events || [], from: today, to: addDays(today, 395), tz: TZ });
+  const map = new Map();
+  for (const e of [...dated, ...undated]) if (inCalKind(e, 'releases') && e.type !== 'releaseAnniversary') map.set(e.key, e);
+  return map;
+}
+const releaseDay = (e) => e.month || e.date;
+
+function newsItems() {
+  const { seen, seenAt } = store.get();
+  if (!seen) return [];
+  const follow = store.get().follow;
+  const old = (e) => (e.via || []).some((v) => follow[v] && (!follow[v].at || follow[v].at <= seenAt));
+  const out = [];
+  for (const e of releaseMap().values()) {
+    if (!old(e)) continue;
+    const before = seen[e.key];
+    const now = releaseDay(e);
+    if (!before) out.push({ e, why: 'new' });
+    else if (before.length === 7 && now.length === 10) out.push({ e, why: 'dated' });
+    else if (before !== now) out.push({ e, why: 'moved' });
+  }
+  return out;
+}
+
+function markNewsSeen() {
+  const map = {};
+  for (const [k, e] of releaseMap()) map[k] = releaseDay(e);
+  store.setSeen(map);
+}
+
+function newsCard() {
+  if (!store.get().seen) {
+    // prima volta: si ricorda cosa c'è, senza mostrare niente
+    if ((eventsData.events || []).length) setTimeout(markNewsSeen, 0);
+    return '';
+  }
+  const items = newsItems();
+  if (!items.length) return '';
+  for (const { e } of items) lastEvents.set(e.key, e);
+  return `<h3>✨ ${esc(t('news.title'))}</h3>
+    <div class="card ev-list news-list">
+      ${items.map(({ e, why }) => eventRow(e, { showDate: true, note: t(`news.${why}`) })).join('')}
+      <div class="btn-row" style="padding:8px"><button class="btn small" data-newsok>${esc(t('news.ok'))}</button></div>
+    </div>`;
+}
+
 function filterChips() {
   const ids = store.followedIds().filter((id) => itemOf(id));
   if (ids.length < 2) return '';
@@ -198,37 +252,16 @@ function evMainId(ev) {
   return ev.person || ev.artist || (ev.artists || [])[0];
 }
 
-function evTitle(ev) {
-  if (ev.type === 'birthday') return t('ev.birthday', { name: index.personLabel(ev.person), age: ev.age });
-  if (ev.type === 'debutAnniversary') return `${artistName(ev.artist)} · ${t('ev.debutAnniversary', { years: ev.years })}`;
-  const who = (ev.artists || []).map((a) => artistName(a)).join(', ');
-  if (ev.type === 'releaseAnniversary') return `${who} · ${t('ev.releaseAnniversary', { years: ev.years, title: ev.title || '' })}`;
-  if (ev.type === 'debut') return `${who} · ${ev.title || t('ev.debut')}`;
-  // senza titolo annunciato: il tipo di uscita (es. "Comeback", "Japanese Comeback")
-  return `${who} · ${ev.title || ev.kind || t('ev.release')}`;
-}
-
-function evSub(ev) {
-  const parts = [];
-  if (ev.type === 'birthday') {
-    const via = ev.via.filter((v) => v !== ev.person && index.catalog.artists[v]).map((v) => artistName(v));
-    if (via.length) parts.push(via.join(', '));
-    if (ev.leapNote) parts.push(t('ev.leap'));
-  } else if (ev.type === 'release' || ev.type === 'debut') {
-    if (ev.kind) parts.push(ev.kind);
-    if (ev.localTime) parts.push(t('ev.timeLocal', { t: ev.localTime }));
-  }
-  return parts.join(' · ');
-}
+const labelCtx = () => ({ t, name: artistName, personLabel: index.personLabel, isGroup });
+const evTitle = (ev) => eventTitle(ev, labelCtx());
+const evSub = (ev) => eventSub(ev, labelCtx());
 
 function statusBadge(ev) {
   if (!ev.status || ev.type === 'birthday' || ev.type === 'debutAnniversary' || ev.type === 'releaseAnniversary') return '';
   return `<span class="status status-${esc(ev.status)}">${esc(t(`status.${ev.status}`))}</span>`;
 }
 
-const EV_ICON = { birthday: '🎂', debutAnniversary: '✨', releaseAnniversary: '💿', release: '💿', debut: '🌟' };
-
-function eventRow(ev) {
+function eventRow(ev, { showDate = false, note = '' } = {}) {
   const hidden = store.get().hidden;
   const color = colorFor(ev, (id) => store.colorOf(id), hidden) || 'var(--accent)';
   const main = evMainId(ev);
@@ -237,9 +270,9 @@ function eventRow(ev) {
       ${known ? ph(main, artistName(main), { size: 'sm', round: !isGroup(main) }) : `<span class="ph ph-sm">${EV_ICON[ev.type] || '•'}</span>`}
       <span class="ev-main">
         <span class="ev-title">${EV_ICON[ev.type] || ''} ${esc(evTitle(ev))}</span>
-        <span class="ev-sub">${esc(evSub(ev))}</span>
+        <span class="ev-sub">${esc([showDate ? fmt(ev.month || ev.date) : '', evSub(ev)].filter(Boolean).join(' · '))}</span>
       </span>
-      ${statusBadge(ev)}
+      ${note ? `<span class="status status-new">${esc(note)}</span>` : statusBadge(ev)}
     </button>`;
 }
 
@@ -283,11 +316,13 @@ function renderCalendar() {
   }
   lastEvents = new Map();
   const today = todayIn(TZ);
+  const news = newsCard();
   const v = store.get().calView === 'list' ? 'list' : 'month';
   const stale = staleSources(eventsData.sources);
   const allHidden = ids.every((id) => store.get().hidden[id]);
   view.innerHTML = `
     ${title(t('cal.title'))}
+    ${news}
     ${factCard()}
     ${stale.map((s) => `<div class="banner">⚠️ ${esc(t('cal.stale', { name: s.name, d: new Date(s.lastOk).toLocaleDateString(currentLang(), { dateStyle: 'long' }) }))}</div>`).join('')}
     <div class="segmented cal-kind" role="group" aria-label="${esc(t('cal.kind'))}">
@@ -302,7 +337,8 @@ function renderCalendar() {
     </div>
     ${filterChips()}
     ${allHidden ? `<p class="empty">${esc(t('cal.allHidden'))}</p>` : '<div id="calbody"></div>'}
-    ${(eventsData.events || []).length || calKind() === 'occasions' ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}`;
+    ${(eventsData.events || []).length || calKind() === 'occasions' ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}
+    ${calKind() === 'releases' && !allHidden ? `<div class="btn-row" style="margin-top:18px"><button class="btn small" data-past>🗂️ ${esc(t('cal.past'))}</button></div>` : ''}`;
   if (allHidden) return;
   if (v === 'list') renderList(today);
   else renderMonth(today);
@@ -394,12 +430,43 @@ function openEvent(key) {
         ${statusBadge(ev) ? fact(t('ev.status'), statusBadge(ev)) : ''}
       </div>
       ${ev.conflict ? `<div class="banner">⚠️ ${esc(t('ev.conflict', { dates: ev.conflict.map((c) => `${fmt(c.date)} (${c.source})`).join(', ') }))}</div>` : ''}
+      <div class="btn-row" style="margin-top:14px"><button class="btn small" data-postcard="${esc(ev.key)}">🖼️ ${esc(t('card.button'))}</button></div>
+      ${listenLinks(ev)}
       ${sources.length ? `<h3>${esc(t('ev.sources'))}</h3><ul class="src-list">${sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name || sourceName(s.url))} ↗</a></li>`).join('')}</ul>` : ''}
       ${known ? `<p style="margin-top:18px"><button class="btn small" data-open="${main}">${esc(artistName(main))} →</button></p>` : ''}
       ${ev.type === 'birthday' || ev.type === 'debutAnniversary' ? credits(main, index.catalog.people[main] || index.catalog.artists[main]) : ''}
       ${reportBtn()}
     </div>`);
   reportTarget = { kind: 'event', title: evTitle(ev), when: ev.localTime ? `${when}, ${ev.localTime}` : when, id: ev.id || ev.key, sources: sources.map((s) => s.url) };
+}
+
+// link di ricerca per ascoltare un'uscita (non il brano preciso: non si indovina quale sia)
+function listenLinks(ev) {
+  if (ev.type !== 'release' && ev.type !== 'debut') return '';
+  const q = encodeURIComponent([...(ev.artists || []).map((a) => artistName(a)), ev.title || ''].join(' ').trim());
+  const link = (href, label) => `<a class="btn small" href="${href}" target="_blank" rel="noopener">${label} ↗</a>`;
+  return `<h3>🎧 ${esc(t('ev.listen'))}</h3>
+    <div class="btn-row">${link(`https://open.spotify.com/search/${q}`, 'Spotify')}${link(`https://www.youtube.com/results?search_query=${q}`, 'YouTube')}${link(`https://music.apple.com/search?term=${q}`, 'Apple Music')}</div>
+    <p class="muted small">${esc(t('ev.listenNote'))}</p>`;
+}
+
+// archivio: le uscite dei propri artisti nell'ultimo anno, dalla più recente, divise per mese
+function openPast() {
+  const today = todayIn(TZ);
+  const hidden = store.get().hidden;
+  const { dated } = eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events || [], from: addDays(today, -365), to: addDays(today, -1), tz: TZ });
+  const list = dated.filter((e) => visible(e, hidden) && inCalKind(e, 'releases') && e.type !== 'releaseAnniversary').reverse();
+  for (const e of list) lastEvents.set(e.key, e);
+  const byMonth = new Map();
+  for (const e of list) byMonth.set(e.date.slice(0, 7), [...(byMonth.get(e.date.slice(0, 7)) || []), e]);
+  openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
+    <div class="sheet-body">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">🗂️ ${esc(t('cal.past'))}</h2>
+      <p class="muted small">${esc(t('cal.pastHelp'))}</p>
+      ${list.length
+        ? [...byMonth].map(([m, evs]) => `<h3>${esc(fmt(m))}</h3><div class="card ev-list">${evs.map((e) => eventRow(e, { showDate: true })).join('')}</div>`).join('')
+        : `<p class="empty">${esc(t('cal.noPast'))}</p>`}
+    </div>`);
 }
 
 function renderMine() {
@@ -432,6 +499,7 @@ function renderMine() {
   view.innerHTML = `
     ${title(t('mine.title'))}
     <p class="muted small">${esc(t('mine.hint'))}</p>
+    <div class="btn-row" style="margin:10px 0 4px"><button class="btn small" data-sharelist>💌 ${esc(t('share.button'))}</button><button class="btn small" data-subscribe>📅 ${esc(t('sub.button'))}</button></div>
     ${groups.length ? `<h3>${esc(t('mine.groups'))} · ${groups.length}</h3><div class="mine-grid">${groups.map(card).join('')}</div>` : ''}
     ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-grid">${people.map(card).join('')}</div>` : ''}
     ${lostBlock}`;
@@ -549,6 +617,13 @@ function renderSettings() {
           ? `<span class="muted small">${esc(t('set.notifyHelp'))}</span>${seg('notify', [['on', t('set.on')], ['off', t('set.off')]], s.notify ? 'on' : 'off')}`
           : `<span class="muted small">${esc(t('set.icsHelp'))}</span><div class="btn-row"><button class="btn" data-ics>${esc(t('set.ics'))}</button></div>`}
       </div>
+      <div class="setting"><span class="setting-label">${esc(t('set.when'))}</span>
+        <div class="filter-row">${ALARMS.map((n) => `<button class="fchip" data-alarm="${n}" aria-pressed="${store.alarms().includes(n)}"><span>${esc(t(`set.alarm${n}`))}</span></button>`).join('')}</div>
+      </div>
+      <div class="setting"><span class="setting-label">${esc(t('sub.title'))}</span>
+        <span class="muted small">${esc(t('sub.short'))}</span>
+        <div class="btn-row"><button class="btn" data-subscribe>📅 ${esc(t('sub.open'))}</button></div>
+      </div>
     </div>
     <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('rep.setTitle'))}</span>
@@ -645,6 +720,58 @@ function fact(label, value, note = '') {
 }
 const dateFact = (label, d) => (d ? fact(label, esc(fmt(d)), precisionNote(d)) : '');
 
+// uscite di un artista nella sua scheda: le prossime e quelle dell'ultimo anno (archivio)
+function artistReleases(id) {
+  const today = todayIn(TZ);
+  const { dated, undated } = eventsInRange({ catalog: index.catalog, followedIds: [id], releases: eventsData.events || [], from: addDays(today, -365), to: addDays(today, 395), tz: TZ });
+  const rel = dated.filter((e) => inCalKind(e, 'releases'));
+  const next = rel.filter((e) => e.date >= today);
+  const past = rel.filter((e) => e.date < today).reverse();
+  const soon = undated.filter((e) => e.month >= today.slice(0, 7));
+  for (const e of [...rel, ...soon]) lastEvents.set(e.key, e);
+  const row = (e) => eventRow(e, { showDate: true });
+  return `${next.length || soon.length ? `<h3>${esc(t('det.nextReleases'))}</h3><div class="card ev-list">${[...next, ...soon].map(row).join('')}</div>` : ''}
+    ${past.length ? `<h3>${esc(t('det.pastReleases'))}</h3><div class="card ev-list">${past.map(row).join('')}</div>` : ''}
+    <div class="btn-row" style="margin-top:14px"><button class="btn small" data-subscribe="${esc(id)}">📅 ${esc(t('sub.button'))}</button></div>`;
+}
+
+// ---------- calendari in abbonamento (preparati dal robot: un file per artista, vedi scripts/build-feeds.mjs)
+
+const feedUrl = (id) => `${SITE}cal/${currentLang() === 'it' ? 'it' : 'en'}/${encodeURIComponent(id)}.ics`;
+const webcal = (id) => feedUrl(id).replace(/^https:/, 'webcal:');
+
+function subscribeRow(id) {
+  return `<div class="sub-row">
+      ${ph(id, artistName(id), { size: 'sm', round: !isGroup(id) })}
+      <span class="row-title">${esc(artistName(id))}</span>
+      <span class="btn-row">
+        <a class="btn small" href="${esc(webcal(id))}">${esc(t('sub.apple'))}</a>
+        <a class="btn small" href="https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal(id))}" target="_blank" rel="noopener">Google</a>
+        <button class="btn small ghost" data-copyfeed="${esc(id)}">${esc(t('sub.copy'))}</button>
+      </span>
+    </div>`;
+}
+
+function openSubscribe(ids) {
+  const list = (ids || store.followedIds()).filter((id) => itemOf(id)).sort((a, b) => byNameOrder(artistName(a), artistName(b)));
+  openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
+    <div class="sheet-body">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">📅 ${esc(t('sub.title'))}</h2>
+      <p class="muted small">${esc(t('sub.help'))}</p>
+      <p class="muted small">${esc(t('sub.google'))}</p>
+      ${list.length ? `<div class="card sub-list">${list.map(subscribeRow).join('')}</div>` : `<p class="empty">${esc(t('cal.none'))}</p>`}
+    </div>`);
+}
+
+async function copyFeed(id) {
+  try {
+    await navigator.clipboard.writeText(feedUrl(id));
+    toast(t('sub.copied'));
+  } catch {
+    prompt(t('sub.copy'), feedUrl(id));
+  }
+}
+
 function openDetail(id) {
   reportTarget = { kind: 'artist', name: artistName(id), id, sources: [itemOf(id)?.kp || itemOf(id)?.mkp].filter(Boolean) };
   if (isGroup(id)) openGroup(id);
@@ -708,6 +835,7 @@ function openGroup(id) {
       </div>
       ${altNote(a.dalt, t('det.debut'))}
       ${colorSection(id)}
+      ${artistReleases(id)}
       ${current.length ? `<h3>${esc(t('det.members'))}</h3>${a.mkp ? `<p class="credit" style="margin:-6px 0 10px">${esc(t('det.lineupFrom'))} <a href="${esc(a.mkp)}" target="_blank" rel="noopener">kprofiles ↗</a></p>` : ''}<div class="people-grid">${current.map(personCard).join('')}</div>` : ''}
       ${former.length ? `<h3>${esc(t('det.former'))}</h3><div class="people-grid">${former.map(personCard).join('')}</div>` : ''}
       ${subs.length ? `<h3>${esc(t('det.subunits'))}</h3><div class="grid">${subs.map((s) => tile(s, index.catalog.artists[s].n, groupSubtitle(s), false)).join('')}</div>` : ''}
@@ -728,6 +856,7 @@ function openPerson(id) {
       </div>
       ${altNote(p.balt, t('det.birth'))}
       ${colorSection(id)}
+      ${artistReleases(id)}
       ${groups.length ? `<h3>${esc(t('det.groups'))}</h3><div class="grid">${groups
         .map((g) => tile(g.id, index.catalog.artists[g.id].n, t(g.current ? 'det.current' : 'det.formerShort'), false))
         .join('')}</div>` : ''}
@@ -738,7 +867,10 @@ function openPerson(id) {
 function refreshSheet() {
   const body = sheet.querySelector('[data-sheet]');
   if (!sheet.open || !body) return;
-  if (body.dataset.mode === 'color') openColorPicker(body.dataset.sheet);
+  if (body.dataset.mode === 'shared') {
+    pendingShare = body.dataset.ids ? body.dataset.ids.split(',') : [];
+    openShared();
+  } else if (body.dataset.mode === 'color') openColorPicker(body.dataset.sheet);
   else openDetail(body.dataset.sheet);
 }
 
@@ -749,7 +881,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate],[data-subscribe],[data-copyfeed],[data-alarm],[data-newsok],[data-sharelist],[data-addall],[data-past],[data-postcard]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -800,6 +932,14 @@ document.addEventListener('click', (e) => {
   else if (d.set === 'lang') store.setLang(d.value);
   else if (d.set === 'notify') setNotify(d.value === 'on');
   else if ('ics' in d) downloadIcs();
+  else if ('subscribe' in d) openSubscribe(d.subscribe ? [d.subscribe] : null);
+  else if (d.copyfeed) copyFeed(d.copyfeed);
+  else if (d.alarm) store.toggleAlarm(Number(d.alarm));
+  else if ('newsok' in d) markNewsSeen();
+  else if ('sharelist' in d) shareList();
+  else if (d.addall) addAll(d.addall);
+  else if ('past' in d) openPast();
+  else if (d.postcard) sharePostcard(d.postcard);
   else if ('report' in d) sendReport(d.report);
   else if ('update' in d) applyUpdate();
   else if (d.skipupdate) {
@@ -832,16 +972,19 @@ function exportChoices() {
 // memoria dell'app e apre il menu Condividi del telefono, da cui si sceglie dove salvarlo
 async function saveFile(name, text, type) {
   const P = window.Capacitor?.Plugins;
+  const isBlob = text instanceof Blob;
   if (NATIVE && P?.Filesystem && P?.Share) {
     try {
-      const { uri } = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+      // un'immagine si scrive come base64 (senza "encoding"), un testo così com'è
+      const file = isBlob ? { data: await blobBase64(text) } : { data: text, encoding: 'utf8' };
+      const { uri } = await P.Filesystem.writeFile({ path: name, directory: 'CACHE', ...file });
       await P.Share.share({ title: name, files: [uri] });
     } catch (err) {
       if (!/cancel/i.test(String(err?.message || err))) toast(t('set.saveFail'));
     }
     return;
   }
-  const blob = new Blob([text], { type });
+  const blob = isBlob ? text : new Blob([text], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = name;
@@ -849,6 +992,15 @@ async function saveFile(name, text, type) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function blobBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result).split(',')[1]);
+    fr.onerror = reject;
+    fr.readAsDataURL(blob);
+  });
 }
 
 async function importFile(e) {
@@ -876,6 +1028,204 @@ async function sendReport(kind) {
   const r = await shareText(text, { title: t('rep.head') });
   if (r === 'copied') toast(t('rep.copied'));
   else if (r === 'failed') toast(t('rep.failed'));
+}
+
+// ---------- lista condivisa con un link (dentro ci sono solo i codici degli artisti, nient'altro)
+
+const SHARE_PREFIX = '#add=';
+let pendingShare = null;
+
+function shareList() {
+  const ids = store.followedIds().filter((id) => itemOf(id));
+  const link = `${SITE}${SHARE_PREFIX}${ids.map(encodeURIComponent).join(',')}`;
+  shareText(`${t('share.text')}\n${link}`, { title: 'K-alendar' }).then((r) => {
+    if (r === 'copied') toast(t('share.copied'));
+    else if (r === 'failed') prompt(t('share.button'), link);
+  });
+}
+
+// link aperto: si leggono i codici e si toglie il link dalla barra (così non si riapre)
+function readSharedLink() {
+  if (!location.hash.startsWith(SHARE_PREFIX)) return false;
+  const ids = [...new Set(decodeURIComponent(location.hash.slice(SHARE_PREFIX.length)).split(',').map((s) => s.trim()))].filter(isArtistId).slice(0, 500);
+  history.replaceState(null, '', `${location.pathname}${location.search}#calendar`);
+  pendingShare = ids;
+  if (index) openShared();
+  return true;
+}
+
+function openShared() {
+  const ids = (pendingShare || []).filter((id) => itemOf(id));
+  pendingShare = null;
+  const row = (id) => `<div class="sub-row">
+      ${ph(id, artistName(id), { size: 'sm', round: !isGroup(id) })}
+      <button class="row-main" data-open="${esc(id)}"><span class="row-title">${esc(artistName(id))}</span></button>
+      ${followButton(id)}
+    </div>`;
+  openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
+    <div class="sheet-body" data-sheet="shared" data-mode="shared" data-ids="${esc(ids.join(','))}">
+      <h2 style="margin:0 0 6px;font-size:1.3rem">💌 ${esc(t('share.title'))}</h2>
+      <p class="muted small">${esc(t('share.help'))}</p>
+      ${ids.length
+        ? `<div class="btn-row" style="margin:10px 0"><button class="btn primary" data-addall="${esc(ids.join(','))}">${esc(t('share.addAll'))}</button></div><div class="card sub-list">${ids.map(row).join('')}</div>`
+        : `<p class="empty">${esc(t('share.none'))}</p>`}
+    </div>`);
+}
+
+function addAll(list) {
+  let n = 0;
+  for (const id of list.split(',')) {
+    if (!itemOf(id) || store.isFollowed(id)) continue;
+    store.follow(id, index.catalog.artists[id]?.c);
+    n++;
+  }
+  toast(t('share.added', { n }));
+}
+
+// ---------- cartolina di un evento (un'immagine da mandare in chat o nelle storie)
+// Disegnata sul telefono, niente server. Se c'è la foto, sotto c'è sempre chi l'ha fatta e la licenza.
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// testo spezzato in righe che stanno nella larghezza (al massimo maxLines, con … alla fine)
+function wrapLines(ctx, text, width, maxLines) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(next).width <= width || !cur) cur = next;
+    else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    let last = lines[maxLines - 1];
+    while (last && ctx.measureText(`${last}…`).width > width) last = last.slice(0, -1);
+    lines[maxLines - 1] = `${last}…`;
+  }
+  return lines;
+}
+
+async function makePostcard(ev) {
+  const W = 1080;
+  const H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  const font = getComputedStyle(document.body).fontFamily;
+  const main = evMainId(ev);
+  const known = main && itemOf(main);
+  const color = colorFor(ev, (id) => store.colorOf(id), {}) || (main && tintOf(main)) || '#a855f7';
+  // sfondo: il viola-rosa dell'app
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#7c3aed');
+  g.addColorStop(0.55, '#c026d3');
+  g.addColorStop(1, '#ec4899');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+  // riquadro della foto (o delle iniziali)
+  const px = 70;
+  const py = 70;
+  const pw = W - 140;
+  const phH = 720;
+  const photo = known && photos[main];
+  let img = null;
+  if (photo) img = await loadImage(`img/${photo.f}`).catch(() => loadImage(`${SITE}img/${photo.f}`).catch(() => null));
+  ctx.save();
+  roundRect(ctx, px, py, pw, phH, 56);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.clip();
+  if (img) {
+    const s = Math.max(pw / img.width, phH / img.height);
+    const iw = img.width * s;
+    const ih = img.height * s;
+    ctx.drawImage(img, px + (pw - iw) / 2, py + (phH - ih) / 3, iw, ih);
+  } else {
+    ctx.fillStyle = textOn(color);
+    ctx.font = `800 260px ${font}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(known ? initials(artistName(main)) : EV_ICON[ev.type] || '♪', W / 2, py + phH / 2);
+  }
+  ctx.restore();
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  roundRect(ctx, px, py, pw, phH, 56);
+  ctx.stroke();
+  // testi
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `800 66px ${font}`;
+  let y = py + phH + 110;
+  for (const line of wrapLines(ctx, `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), W - 140, 3)) {
+    ctx.fillText(line, px, y);
+    y += 80;
+  }
+  ctx.font = `700 44px ${font}`;
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  const when = [fmt(ev.month || ev.date), ev.localTime ? t('ev.timeLocal', { t: ev.localTime }) : '', ev.kind || ''].filter(Boolean).join(' · ');
+  for (const line of wrapLines(ctx, when, W - 140, 2)) {
+    ctx.fillText(line, px, y + 6);
+    y += 56;
+  }
+  // in fondo: nome dell'app e, se c'è la foto, autore e licenza
+  ctx.font = `800 40px ${font}`;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('K-alendar', px, H - 56);
+  if (img && photo) {
+    ctx.font = `500 26px ${font}`;
+    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    const credit = wrapLines(ctx, `${t('card.photo')}: ${photo.by} · ${photo.lic} · Wikimedia Commons`, W - 140, 2);
+    credit.forEach((line, i) => ctx.fillText(line, px, H - 120 - (credit.length - 1 - i) * 34));
+  }
+  return new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob'))), 'image/png'));
+}
+
+async function sharePostcard(key) {
+  const ev = lastEvents.get(key);
+  if (!ev) return;
+  try {
+    const blob = await makePostcard(ev);
+    const name = `k-alendar-${(ev.key || 'evento').replace(/[^a-z0-9]+/gi, '-')}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (!NATIVE && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: evTitle(ev) });
+      } catch (err) {
+        if (err?.name !== 'AbortError') saveFile(name, blob, 'image/png');
+      }
+      return;
+    }
+    await saveFile(name, blob, 'image/png');
+  } catch (err) {
+    console.error('Cartolina non creata', err);
+    toast(t('card.fail'));
+  }
 }
 
 // ---------- promemoria
@@ -910,18 +1260,34 @@ function syncReminders() {
   if (!NATIVE || !index) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(async () => {
+    syncWidget();
     const N = Notif();
     if (!N) return;
     try {
       const pending = await N.getPending();
       if (pending.notifications.length) await N.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
       if (!store.get().notify) return;
-      const list = buildReminders(upcoming(60), { tz: TZ, label: (ev) => ({ title: evTitle(ev), body: evSub(ev) || formatPartialDate(ev.date, currentLang()) }) });
+      const list = buildReminders(upcoming(60), {
+        tz: TZ,
+        alarms: store.alarms(),
+        max: 150,
+        label: (ev, before) => ({ title: `${before ? `${t(`rem.before${before}`)} · ` : ''}${evTitle(ev)}`, body: evSub(ev) || formatPartialDate(ev.date, currentLang()) }),
+      });
       if (list.length) await N.schedule({ notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true }, extra: { key: r.key, date: r.date } })) });
     } catch (err) {
       console.error('Promemoria non impostati', err);
     }
   }, 500);
+}
+
+// widget "Prossimo evento" (app Android): gli si mandano i prossimi eventi, il resto lo fa il widget
+function syncWidget() {
+  const W = window.Capacitor?.Plugins?.KWidget;
+  if (!W) return;
+  const items = upcoming(120)
+    .slice(0, 30)
+    .map((ev) => ({ t: `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), d: ev.date, h: ev.localTime || '' }));
+  W.update({ items: JSON.stringify(items), lang: currentLang() }).catch(() => {});
 }
 
 // tocco sulla notifica: si apre il calendario su quel giorno, con la scheda dell'evento
@@ -954,7 +1320,7 @@ function downloadIcs() {
     toast(t('set.icsEmpty'));
     return;
   }
-  saveFile('k-alendar.ics', buildIcs(items, { name: 'K-alendar' }), 'text/calendar');
+  saveFile('k-alendar.ics', buildIcs(items, { name: 'K-alendar', alarms: store.alarms() }), 'text/calendar');
 }
 
 // ---------- avviso di aggiornamento
@@ -1034,6 +1400,7 @@ store.onChange((s) => {
 });
 
 window.addEventListener('hashchange', () => {
+  if (readSharedLink()) return render();
   if (sheet.open) sheet.close();
   render();
   view.focus({ preventScroll: true });
@@ -1103,11 +1470,13 @@ async function loadData() {
   render();
   syncReminders();
   if (pendingOpen) openFromReminder(pendingOpen);
+  if (pendingShare) openShared();
   setTimeout(checkUpdate, 3000);
 }
 
 applyTheme(store.get().theme);
 lastLang = chooseLang(store.get().lang);
+readSharedLink();
 render();
 loadData();
 

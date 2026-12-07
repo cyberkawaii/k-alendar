@@ -175,6 +175,44 @@ const STRINGS = {
     'toast.followed': 'aggiunto ai tuoi artisti',
     'toast.unfollowed': 'tolto dai tuoi artisti',
     'set.photos': 'Foto: Wikimedia Commons, solo con licenza libera; autore e licenza sono nella scheda di ogni artista. Dove non c’è una foto libera si vedono le iniziali.',
+    'det.nextReleases': 'Prossime uscite',
+    'det.pastReleases': 'Uscite dell’ultimo anno',
+    'sub.button': 'Calendario che si aggiorna da solo',
+    'sub.title': 'Calendario che si aggiorna da solo',
+    'sub.help': 'Aggiungi un artista al calendario del telefono una volta sola: uscite, compleanni e anniversari arrivano da soli, anche quelli annunciati dopo. Il calendario ricontrolla ogni qualche ora (Google a volte solo una volta al giorno).',
+    'sub.google': 'iPhone e Mac: tocca «iPhone / Apple». Android: tocca «Google» e conferma; se non si apre, copia l’indirizzo e incollalo in Google Calendar dal computer, in «Altri calendari» → «Da URL».',
+    'sub.apple': 'iPhone / Apple',
+    'sub.copy': 'Copia indirizzo',
+    'sub.copied': 'Indirizzo copiato',
+    'sub.short': 'Un abbonamento per ogni artista: il calendario del telefono si aggiorna da solo, senza riscaricare il file.',
+    'sub.open': 'Scegli gli artisti',
+    'set.when': 'Quando avvisare',
+    'set.alarm7': 'Una settimana prima',
+    'set.alarm1': 'Il giorno prima',
+    'set.alarm0': 'Il giorno stesso',
+    'rem.before1': 'Domani',
+    'rem.before7': 'Fra una settimana',
+    'news.title': 'Novità dall’ultima volta',
+    'news.new': 'Nuova',
+    'news.dated': 'Ora c’è il giorno',
+    'news.moved': 'Data cambiata',
+    'news.ok': 'Visto',
+    'share.button': 'Condividi la mia lista',
+    'share.text': 'I miei artisti su K-alendar: apri il link per aggiungerli anche tu',
+    'share.title': 'Artisti condivisi con te',
+    'share.help': 'Qualcuno ti ha mandato questa lista. Scegli chi aggiungere: le tue scelte restano solo su questo telefono.',
+    'share.addAll': 'Aggiungi tutti',
+    'share.added': 'Artisti aggiunti: {n}',
+    'share.none': 'Nessuno di questi artisti è nel catalogo.',
+    'share.copied': 'Link copiato: incollalo in chat',
+    'card.button': 'Cartolina',
+    'card.fail': 'Non riesco a creare la cartolina',
+    'card.photo': 'Foto',
+    'ev.listen': 'Cerca per ascoltare',
+    'ev.listenNote': 'Sono ricerche, non il brano preciso: prima dell’uscita potrebbero non trovare ancora niente.',
+    'cal.past': 'Uscite passate',
+    'cal.pastHelp': 'Le uscite dei tuoi artisti nell’ultimo anno, dalla più recente.',
+    'cal.noPast': 'Nessuna uscita passata, per ora.',
   },
   en: {
     'tab.calendar': 'Calendar',
@@ -350,6 +388,44 @@ const STRINGS = {
     'toast.followed': 'added to your artists',
     'toast.unfollowed': 'removed from your artists',
     'set.photos': 'Photos: Wikimedia Commons, free licenses only; author and license are on each artist’s page. Where there is no free photo, initials are shown.',
+    'det.nextReleases': 'Upcoming releases',
+    'det.pastReleases': 'Releases of the past year',
+    'sub.button': 'Self-updating calendar',
+    'sub.title': 'Self-updating calendar',
+    'sub.help': 'Add an artist to your phone calendar once: releases, birthdays and anniversaries arrive by themselves, even those announced later. The calendar checks again every few hours (Google sometimes only once a day).',
+    'sub.google': 'iPhone and Mac: tap “iPhone / Apple”. Android: tap “Google” and confirm; if it does not open, copy the address and paste it into Google Calendar on a computer, under “Other calendars” → “From URL”.',
+    'sub.apple': 'iPhone / Apple',
+    'sub.copy': 'Copy address',
+    'sub.copied': 'Address copied',
+    'sub.short': 'One subscription per artist: your phone calendar updates by itself, no need to download the file again.',
+    'sub.open': 'Choose artists',
+    'set.when': 'When to remind',
+    'set.alarm7': 'A week before',
+    'set.alarm1': 'The day before',
+    'set.alarm0': 'On the day',
+    'rem.before1': 'Tomorrow',
+    'rem.before7': 'In a week',
+    'news.title': 'New since last time',
+    'news.new': 'New',
+    'news.dated': 'Now with the day',
+    'news.moved': 'Date changed',
+    'news.ok': 'Got it',
+    'share.button': 'Share my list',
+    'share.text': 'My artists on K-alendar: open the link to add them too',
+    'share.title': 'Artists shared with you',
+    'share.help': 'Someone sent you this list. Choose who to add: your choices stay on this phone only.',
+    'share.addAll': 'Add all',
+    'share.added': 'Artists added: {n}',
+    'share.none': 'None of these artists are in the catalog.',
+    'share.copied': 'Link copied: paste it in a chat',
+    'card.button': 'Postcard',
+    'card.fail': 'Could not create the postcard',
+    'card.photo': 'Photo',
+    'ev.listen': 'Search to listen',
+    'ev.listenNote': 'These are searches, not the exact track: before the release they may not find anything yet.',
+    'cal.past': 'Past releases',
+    'cal.pastHelp': 'Your artists’ releases of the past year, most recent first.',
+    'cal.noPast': 'No past releases yet.',
   },
 };
 
@@ -364,10 +440,13 @@ export function chooseLang(pref) {
 
 export const currentLang = () => lang;
 
-export function t(key, vars = {}) {
-  const s = STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+// testo in una lingua precisa (per il robot, che prepara i file in tutte e due le lingue)
+export function tIn(l, key, vars = {}) {
+  const s = STRINGS[l]?.[key] ?? STRINGS.en[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? `{${k}}`));
 }
+
+export const t = (key, vars = {}) => tIn(lang, key, vars);
 
 export const LANGS = Object.keys(STRINGS);
 export { STRINGS };

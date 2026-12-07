@@ -37,6 +37,29 @@ export const GUIDE = {
       ],
     },
     {
+      h: 'Novità e archivio',
+      p: [
+        "In cima al <b>Calendario</b> trovi <b>Novità dall’ultima volta</b>: le uscite annunciate da quando hai aperto l’app l’ultima volta, quelle che ora hanno il giorno preciso e quelle che hanno cambiato data. Tocca <b>Visto</b> per toglierle. Le uscite degli artisti appena aggiunti non contano come novità.",
+        "In fondo alle <b>Uscite</b> c’è <b>Uscite passate</b>: le uscite dei tuoi artisti nell’ultimo anno. Nella scheda di ogni artista trovi le sue prossime uscite e quelle dell’ultimo anno.",
+        "Aprendo un’uscita trovi <b>Cerca per ascoltare</b> (Spotify, YouTube, Apple Music): sono ricerche con il nome dell’artista e il titolo, non il brano preciso.",
+      ],
+    },
+    {
+      h: 'Promemoria e calendario del telefono',
+      p: [
+        "In <b>Impostazioni → Quando avvisare</b> scegli se avere l’avviso una settimana prima, il giorno prima e/o il giorno stesso. Vale per le notifiche dell’app Android e per il file <b>Aggiungi al calendario</b>.",
+        "<b>Calendario che si aggiorna da solo</b> (in Impostazioni, in I miei o nella scheda di un artista): aggiungi un artista al calendario del telefono una volta sola e le novità arrivano da sole. Su iPhone tocca <b>iPhone / Apple</b>; su Android tocca <b>Google</b>. Il calendario ricontrolla ogni qualche ora (Google a volte solo una volta al giorno).",
+        "App Android: puoi mettere sulla schermata del telefono il widget <b>K-alendar</b> con il conto alla rovescia per il prossimo evento. Tieni premuto su uno spazio vuoto della schermata → Widget → K-alendar.",
+      ],
+    },
+    {
+      h: 'Condividere',
+      p: [
+        "In <b>I miei</b>, <b>Condividi la mia lista</b> crea un link con i tuoi artisti da mandare a un’amica: aprendolo, sceglie chi aggiungere. Nel link ci sono solo i codici degli artisti, niente di personale. Il link apre il sito (non l’app Android).",
+        "Aprendo un evento, <b>Cartolina</b> crea un’immagine con nome, data e foto da mandare in chat o mettere nelle storie. Se c’è la foto, sotto sono scritti l’autore e la licenza, come chiede la licenza.",
+      ],
+    },
+    {
       h: 'Passare le scelte a un altro telefono',
       p: [
         'In <b>Impostazioni</b> premi <b>Salva in un file</b>: ottieni un piccolo file con gli artisti e i colori.',
@@ -105,6 +128,29 @@ export const GUIDE = {
       p: [
         'Every artist you follow gets a different color, so you can spot them in the calendar.',
         'To change it, tap the photo or dot next to the name in <b>Mine</b>, or open the artist’s page.',
+      ],
+    },
+    {
+      h: 'News and archive',
+      p: [
+        "At the top of the <b>Calendar</b> you find <b>New since last time</b>: releases announced since you last opened the app, those that now have the exact day and those whose date changed. Tap <b>Got it</b> to clear them. Releases of artists you just added don’t count as news.",
+        "At the bottom of <b>Releases</b> there is <b>Past releases</b>: your artists’ releases of the past year. Each artist’s page shows their upcoming releases and those of the past year.",
+        "Open a release to find <b>Search to listen</b> (Spotify, YouTube, Apple Music): these are searches with the artist name and title, not the exact track.",
+      ],
+    },
+    {
+      h: 'Reminders and your phone calendar',
+      p: [
+        "In <b>Settings → When to remind</b> choose a reminder a week before, the day before and/or on the day. It applies to the Android app notifications and to the <b>Add to calendar</b> file.",
+        "<b>Self-updating calendar</b> (in Settings, in Mine or on an artist’s page): add an artist to your phone calendar once and news arrives by itself. On iPhone tap <b>iPhone / Apple</b>; on Android tap <b>Google</b>. The calendar checks again every few hours (Google sometimes only once a day).",
+        "Android app: you can put the <b>K-alendar</b> widget on your home screen, with a countdown to the next event. Long-press an empty spot on the home screen → Widgets → K-alendar.",
+      ],
+    },
+    {
+      h: 'Sharing',
+      p: [
+        "In <b>Mine</b>, <b>Share my list</b> makes a link with your artists to send to a friend: opening it, they choose who to add. The link only holds artist codes, nothing personal. The link opens the website (not the Android app).",
+        "Open an event and tap <b>Postcard</b> for an image with name, date and photo to send in a chat or post in stories. If there is a photo, its author and license are written under it, as the license requires.",
       ],
     },
     {

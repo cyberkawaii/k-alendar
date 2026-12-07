@@ -2,6 +2,30 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.10.0",
+      "date": "2026-12-08",
+      "it": [
+        "Calendario che si aggiorna da solo: aggiungi un artista al calendario del telefono (iPhone o Google) una volta sola, e uscite, compleanni e anniversari arrivano da soli.",
+        "Promemoria a scelta: una settimana prima, il giorno prima e/o il giorno stesso (notifiche dell'app Android e file per il calendario).",
+        "Novità dall'ultima volta: in cima al calendario le uscite annunciate da quando hai aperto l'app, quelle che ora hanno il giorno e quelle che hanno cambiato data.",
+        "Condividi la mia lista: un link con i tuoi artisti da mandare a un'amica, che sceglie chi aggiungere.",
+        "Cartolina: un'immagine dell'evento con foto, nome e data, da mandare in chat o nelle storie.",
+        "Cerca per ascoltare: da ogni uscita, ricerca su Spotify, YouTube e Apple Music.",
+        "Uscite passate: l'archivio dell'ultimo anno, nel calendario e nella scheda di ogni artista.",
+        "App Android: widget con il conto alla rovescia per il prossimo evento dei tuoi artisti."
+      ],
+      "en": [
+        "Self-updating calendar: add an artist to your phone calendar (iPhone or Google) once, and releases, birthdays and anniversaries arrive by themselves.",
+        "Reminders your way: a week before, the day before and/or on the day (Android app notifications and the calendar file).",
+        "New since last time: at the top of the calendar, releases announced since you last opened the app, those that now have the day and those whose date changed.",
+        "Share my list: a link with your artists to send to a friend, who chooses who to add.",
+        "Postcard: an image of the event with photo, name and date, to send in a chat or post in stories.",
+        "Search to listen: from each release, a search on Spotify, YouTube and Apple Music.",
+        "Past releases: the archive of the past year, in the calendar and on each artist's page.",
+        "Android app: a widget with a countdown to your artists' next event."
+      ]
+    },
+    {
       "v": "0.9.0",
       "date": "2026-12-07",
       "it": [

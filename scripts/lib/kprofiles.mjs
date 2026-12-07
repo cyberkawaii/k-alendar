@@ -304,6 +304,8 @@ export function buildEvents(items, idx, { links = {}, today, monthName = (u) => 
 export function mergeWithPrevious(prev = [], fresh = [], { today, sourceOk }) {
   if (!sourceOk) return prev;
   const ids = new Set(fresh.map((e) => e.id));
-  const kept = prev.filter((e) => !ids.has(e.id) && e.id.startsWith('kp:') && e.date.length === 10 && e.date < today && e.status === 'confirmed');
+  // le uscite passate restano un anno (archivio dell'app), poi si tolgono
+  const yearAgo = `${Number(today.slice(0, 4)) - 1}${today.slice(4)}`;
+  const kept = prev.filter((e) => !ids.has(e.id) && e.id.startsWith('kp:') && e.date.length === 10 && e.date < today && e.date >= yearAgo && e.status === 'confirmed');
   return [...kept, ...fresh].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }

@@ -20,6 +20,8 @@ sleep 20
 sleep 15
 [ -n "$(pid)" ] || { echo "RESULT: the app closed by itself after opening"; report; exit 1; }
 adb exec-out screencap -p > screen.png
+# il widget "Prossimo evento" deve essere tra quelli che il telefono conosce (solo informazione)
+adb shell dumpsys appwidget | grep -q "KWidgetProvider" && echo "Widget: registered" || echo "Widget: NOT registered"
 echo "RESULT: OK, the app opens and stays open"
 report
 exit 0

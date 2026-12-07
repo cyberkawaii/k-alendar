@@ -2,6 +2,7 @@
 // Niente account, niente server, niente statistiche.
 
 import { pickColor, parseBackup, isArtistId, remapIds } from './core.js';
+import { ALARMS, cleanAlarms } from './reminders.js';
 
 const KEY = 'kalendar.v1';
 const listeners = new Set();
@@ -27,6 +28,13 @@ export function cleanState(data) {
   if (['releases', 'occasions'].includes(data.calKind)) out.calKind = data.calKind;
   if (typeof data.notify === 'boolean') out.notify = data.notify;
   if (typeof data.lastFact === 'string') out.lastFact = data.lastFact;
+  // novità: le uscite già viste (codice evento -> data), per dire cosa è cambiato dall'ultima volta
+  if (isObj(data.seen) && typeof data.seenAt === 'number') {
+    out.seen = {};
+    for (const [k, v] of Object.entries(data.seen).slice(0, 3000)) if (k.length < 200 && typeof v === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(v)) out.seen[k] = v;
+    out.seenAt = data.seenAt;
+  }
+  if (Array.isArray(data.alarms) && cleanAlarms(data.alarms).length) out.alarms = cleanAlarms(data.alarms);
   return out;
 }
 
@@ -119,6 +127,21 @@ export const store = {
   // promemoria sul telefono (solo app Android)
   setNotify(on) {
     state.notify = Boolean(on);
+    save();
+  },
+  // quando avvisare (giorni prima dell'evento); almeno uno resta acceso
+  alarms: () => state.alarms || [0],
+  toggleAlarm(n) {
+    if (!ALARMS.includes(n)) return;
+    const cur = store.alarms();
+    const next = cur.includes(n) ? cur.filter((x) => x !== n) : cleanAlarms([...cur, n]);
+    if (!next.length) return;
+    state.alarms = next;
+    save();
+  },
+  setSeen(map) {
+    state.seen = map;
+    state.seenAt = Date.now();
     save();
   },
   exportText() {
