@@ -3,13 +3,13 @@
 import { store } from './store.js';
 import { t, chooseLang, currentLang } from './i18n.js';
 import { GUIDE } from './guide.js';
-import { eventsInRange, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
+import { eventsInRange, inCalKind, visible, colorFor, monthGrid, todayIn, addDays, parseYmd, userTimeZone, staleSources } from './events.js';
 import { buildFacts, pickFact } from './facts.js';
 import { buildReminders, buildIcs, eventUtc } from './reminders.js';
 import { buildReport, shareText } from './reports.js';
 import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.6.0';
+export const APP_VERSION = '0.7.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -242,11 +242,14 @@ function eventRow(ev) {
 
 let lastEvents = new Map(); // chiave -> evento, per aprire la scheda
 
+const calKind = () => (store.get().calKind === 'occasions' ? 'occasions' : 'releases');
+
 function collect(from, to) {
   const { dated, undated } = eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events || [], from, to, tz: TZ });
   const hidden = store.get().hidden;
-  const d = dated.filter((e) => visible(e, hidden));
-  const u = undated.filter((e) => visible(e, hidden));
+  const kind = calKind();
+  const d = dated.filter((e) => visible(e, hidden) && inCalKind(e, kind));
+  const u = undated.filter((e) => visible(e, hidden) && inCalKind(e, kind));
   for (const e of [...d, ...u]) lastEvents.set(e.key, e);
   return { dated: d, undated: u };
 }
@@ -284,6 +287,10 @@ function renderCalendar() {
     ${title(t('cal.title'))}
     ${factCard()}
     ${stale.map((s) => `<div class="banner">⚠️ ${esc(t('cal.stale', { name: s.name, d: new Date(s.lastOk).toLocaleDateString(currentLang(), { dateStyle: 'long' }) }))}</div>`).join('')}
+    <div class="segmented cal-kind" role="group" aria-label="${esc(t('cal.kind'))}">
+      <button data-calkind="releases" aria-pressed="${calKind() === 'releases'}">🎵 ${esc(t('cal.releases'))}</button>
+      <button data-calkind="occasions" aria-pressed="${calKind() === 'occasions'}">🎂 ${esc(t('cal.occasions'))}</button>
+    </div>
     <div class="cal-bar">
       <div class="segmented" role="group">
         <button data-calview="month" aria-pressed="${v === 'month'}">${esc(t('cal.month'))}</button>
@@ -292,7 +299,7 @@ function renderCalendar() {
     </div>
     ${filterChips()}
     ${allHidden ? `<p class="empty">${esc(t('cal.allHidden'))}</p>` : '<div id="calbody"></div>'}
-    ${(eventsData.events || []).length ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}`;
+    ${(eventsData.events || []).length || calKind() === 'occasions' ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}`;
   if (allHidden) return;
   if (v === 'list') renderList(today);
   else renderMonth(today);
@@ -303,7 +310,7 @@ function renderList(today) {
   const { dated, undated } = collect(today, to);
   const body = view.querySelector('#calbody');
   if (!dated.length && !undated.length) {
-    body.innerHTML = `<div class="empty"><div class="empty-art">🗓️</div><p>${esc(t('cal.noEvents'))}</p></div>`;
+    body.innerHTML = `<div class="empty"><div class="empty-art">🗓️</div><p>${esc(t(calKind() === 'occasions' ? 'cal.noOccasions' : 'cal.noEvents'))}</p></div>`;
     return;
   }
   const byDay = new Map();
@@ -699,7 +706,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -722,6 +729,7 @@ document.addEventListener('click', (e) => {
     calState.y = null;
     renderMonth(todayIn(TZ));
   } else if (d.calview) store.setCalView(d.calview);
+  else if (d.calkind) store.setCalKind(d.calkind);
   else if (d.hide) store.toggleHidden(d.hide);
   else if ('showall' in d) store.showAll();
   else if ('nextfact' in d) {

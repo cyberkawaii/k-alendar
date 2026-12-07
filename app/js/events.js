@@ -189,6 +189,10 @@ export function eventsInRange({ catalog, followedIds, releases = [], from, to, t
   return { dated, undated };
 }
 
+// due viste del calendario: uscite (comeback, album, singoli, debutti) e ricorrenze (compleanni, anniversari)
+export const OCCASIONS = new Set(['birthday', 'debutAnniversary', 'releaseAnniversary']);
+export const inCalKind = (ev, kind) => (kind === 'occasions' ? OCCASIONS.has(ev.type) : !OCCASIONS.has(ev.type));
+
 // filtro per gruppo: un evento si vede se almeno uno degli artisti che lo portano non è nascosto
 export function visible(ev, hidden) {
   return !ev.via || !ev.via.length || ev.via.some((v) => !hidden[v]);

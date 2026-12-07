@@ -120,3 +120,12 @@ test('curiosità a caso, mai la stessa due volte di fila', () => {
   assert.equal(pickFact([{ id: 'a' }], 'a').id, 'a');
   assert.equal(pickFact([], null), null);
 });
+
+test('due viste: uscite e ricorrenze', async () => {
+  const { inCalKind } = await import('../app/js/events.js');
+  assert.ok(inCalKind({ type: 'release' }, 'releases'));
+  assert.ok(inCalKind({ type: 'debut' }, 'releases'));
+  assert.ok(!inCalKind({ type: 'birthday' }, 'releases'));
+  for (const type of ['birthday', 'debutAnniversary', 'releaseAnniversary']) assert.ok(inCalKind({ type }, 'occasions'));
+  assert.ok(!inCalKind({ type: 'release' }, 'occasions'));
+});

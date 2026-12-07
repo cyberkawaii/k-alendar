@@ -312,6 +312,8 @@ button.ph { border: 0; padding: 0; cursor: pointer; }
 
 .banner { background: color-mix(in srgb, #f59e0b 14%, var(--surface)); border: 1px solid color-mix(in srgb, #f59e0b 40%, var(--line)); border-radius: 14px; padding: 10px 14px; font-size: .88rem; margin: 10px 0; }
 
+.cal-kind { display: flex; width: 100%; margin: 4px 0 6px; }
+.cal-kind button { flex: 1; }
 .cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; }
 
 .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; scrollbar-width: none; }

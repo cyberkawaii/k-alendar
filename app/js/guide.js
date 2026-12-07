@@ -12,7 +12,7 @@ export const GUIDE = {
     {
       h: 'Il calendario',
       p: [
-        'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi) oppure <b>Prossimi 30 giorni</b>.',
+        'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi) oppure <b>Prossimi 30 giorni</b>. In alto scegli cosa vedere: <b>Uscite</b> (comeback, album, singoli, debutti) o <b>Ricorrenze</b> (compleanni e anniversari).',
         'Compaiono i compleanni dei membri attuali dei gruppi che segui (e delle persone che segui da sole) e gli anniversari di debutto. Gli anniversari si calcolano ogni anno; quello di debutto c’è solo per i gruppi di cui si conosce il giorno preciso.',
         'Comeback, debutti e uscite arrivano ogni giorno in automatico dalle liste mensili di <b>kprofiles.com</b> (usate con il loro permesso). Ognuno ha il link alla lista originale e uno stato: <b>confermato</b> (già uscito o in lista per quel giorno), <b>annunciato</b> o <b>rumor</b>. Se si sa solo il mese, l’evento va in “Giorno da confermare”; se si sa solo l’anno o il trimestre, non compare. Le uscite di un membro compaiono anche con il suo gruppo.',
         'Se due fonti danno date diverse vedi un avviso con tutte le date. Se una fonte non risponde, l’app tiene gli ultimi dati e scrive “fonte non aggiornata dal…”.',
@@ -83,7 +83,7 @@ export const GUIDE = {
     {
       h: 'The calendar',
       p: [
-        'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events) or <b>Next 30 days</b>.',
+        'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events) or <b>Next 30 days</b>. At the top choose what to see: <b>Releases</b> (comebacks, albums, singles, debuts) or <b>Occasions</b> (birthdays and anniversaries).',
         'You’ll see birthdays of current members of the groups you follow (and of people you follow on their own) and debut anniversaries. Anniversaries are worked out every year; the debut one only shows for groups whose exact debut day is known.',
         'Comebacks, debuts and releases arrive automatically every day from the monthly lists of <b>kprofiles.com</b> (used with their permission). Each links to the original list and has a status: <b>confirmed</b> (already out or listed for that day), <b>announced</b> or <b>rumor</b>. If only the month is known, the event goes under “Day to be confirmed”; if only the year or quarter is known, it isn’t shown. A member’s releases also show with their group.',
         'If two sources give different dates you’ll see a warning with all of them. If a source stops answering, the app keeps the latest data and says “source not updated since…”.',

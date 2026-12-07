@@ -67,6 +67,11 @@ export const store = {
     state.calView = v;
     save();
   },
+  // vista del calendario: 'releases' (uscite) o 'occasions' (compleanni e anniversari)
+  setCalKind(k) {
+    state.calKind = k;
+    save();
+  },
   // ricorda l'ultima curiosità senza avvisare lo schermo (non serve ridisegnare)
   setLastFact(id) {
     state.lastFact = id;
