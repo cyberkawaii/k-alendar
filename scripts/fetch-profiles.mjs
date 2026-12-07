@@ -36,6 +36,7 @@ const catalogPath = new URL('app/data/catalog.json', ROOT);
 const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
 const cache = await readJson('catalog/kprofiles-cache.json', {});
 const fresh = await readJson('catalog/kprofiles-new.json', { list: null, pages: {} });
+const moved = await readJson('catalog/moved.json', {});
 
 if (config.kprofiles?.enabled === false) {
   console.log('kprofiles spento: non applico i profili.');
@@ -254,6 +255,7 @@ if (NEW_LIMIT > 0 && fresh.list) {
   for (const c of Object.values(cache)) if (c?.url) claimed.add(c.url); // anche le pagine appena collegate
   // le schede fatte solo da kprofiles si rifanno da capo a ogni giro (così una pagina ora collegata a un
   // artista di Wikidata non lascia doppioni); le persone che un altro gruppo usa restano
+  const before = new Set(Object.keys(catalog.artists).concat(Object.keys(catalog.people)).filter((id) => id.startsWith('kp-')));
   const gone = new Set(Object.values(fresh.pages).map((c) => `kp-${c.base}`));
   for (const id of gone) delete catalog.artists[id];
   const used = new Set(Object.values(catalog.artists).flatMap((a) => (a.m || []).map((r) => r[0])));
@@ -266,10 +268,23 @@ if (NEW_LIMIT > 0 && fresh.list) {
     .filter(([url]) => listed.has(url) && !claimed.has(url))
     .map(([url, c]) => ({ url, ...c }));
   added = applyNewEntries(catalog, entries);
+  // codici spariti: dove sono finiti? (pagina ora di un artista di Wikidata, o solista riconosciuto
+  // come una persona già nel catalogo). Si ricorda in catalog/moved.json, così l'app sposta chi li seguiva
+  const owner = new Map(Object.entries(cache).filter(([, c]) => c?.url).map(([id, c]) => [c.url, id]));
+  for (const x of added) if (x.change === 'solo') owner.set(x.url, x.id);
+  for (const [url, c] of Object.entries(fresh.pages)) {
+    const old = `kp-${c.base}`;
+    if (!before.has(old) || catalog.artists[old] || catalog.people[old]) continue;
+    const to = owner.get(url);
+    if (to && to !== old) moved[old] = to;
+  }
 }
 await writeFile(new URL('catalog/kprofiles-new.json', ROOT), JSON.stringify(fresh));
 
 await writeFile(new URL('catalog/kprofiles-cache.json', ROOT), JSON.stringify(cache));
+// codici cambiati: solo verso schede che esistono
+catalog.moved = Object.fromEntries(Object.entries(moved).filter(([from, to]) => !catalog.artists[from] && !catalog.people[from] && (catalog.artists[to] || catalog.people[to])));
+await writeFile(new URL('catalog/moved.json', ROOT), JSON.stringify(moved, null, 1));
 await writeFile(catalogPath, JSON.stringify(catalog));
 await writeFile(new URL('catalog/kprofiles-conflicts.json', ROOT), JSON.stringify({ note: 'Dati di kprofiles diversi dal catalogo: si tiene il valore del catalogo. Da controllare a mano.', conflicts }, null, 1));
 await writeFile(new URL('catalog/kprofiles-lineup.json', ROOT), JSON.stringify({ note: 'Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).', lineup }, null, 1));

@@ -51,6 +51,9 @@ export function normalize(text = '') {
     .replace(/[\s\-_.·'’!?&()[\]:,/]+/g, '');
 }
 
+// ordine alfabetico (un solo Collator: molto più veloce di localeCompare ripetuto migliaia di volte)
+export const byNameOrder = new Intl.Collator('en', { sensitivity: 'base' }).compare;
+
 // Prepara il catalogo: chi fa parte di cosa, nomi da mostrare senza confondere gli omonimi.
 export function indexCatalog(catalog) {
   const groupsOf = new Map(); // persona -> [{ id, current }]
@@ -119,7 +122,7 @@ export function indexCatalog(catalog) {
     });
   }
   // prima i più conosciuti (presenti in più Wikipedia), poi in ordine alfabetico
-  entries.sort((x, y) => y.w - x.w || x.name.localeCompare(y.name, 'en', { sensitivity: 'base' }));
+  entries.sort((x, y) => y.w - x.w || byNameOrder(x.name, y.name));
 
   return { catalog, groupsOf, subunits, mainGroup, personLabel, entries };
 }
@@ -139,7 +142,7 @@ export function search(index, query, kind = 'all') {
     else if (q.length >= 2 && e.memberKeys.some((k) => k === q || k.startsWith(q))) score = 1;
     if (score) out.push({ ...e, score });
   }
-  return out.sort((a, b) => b.score - a.score || b.w - a.w || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  return out.sort((a, b) => b.score - a.score || b.w - a.w || byNameOrder(a.name, b.name));
 }
 
 // Artisti consigliati, calcolati solo sul telefono a partire da chi si segue già:
@@ -238,13 +241,35 @@ export function parseBackup(text) {
   }
   const follow = {};
   for (const [id, v] of Object.entries(data.follow)) {
-    if (!/^(Q\d+|kp-Q\d+-[a-z0-9]+)$/.test(id)) continue; // codici Wikidata o membri presi da kprofiles
+    if (!isArtistId(id)) continue;
     const c = v && typeof v.c === 'string' && /^#[0-9a-f]{6}$/i.test(v.c) ? v.c.toLowerCase() : undefined;
     follow[id] = c ? { c } : {};
   }
   const out = { follow };
   if (['auto', 'light', 'dark'].includes(data.theme)) out.theme = data.theme;
   if (['auto', 'it', 'en'].includes(data.lang)) out.lang = data.lang;
+  // preferenze del calendario (file salvati dalla versione 0.9.0)
+  if (['month', 'list'].includes(data.calView)) out.calView = data.calView;
+  if (['releases', 'occasions'].includes(data.calKind)) out.calKind = data.calKind;
+  if (data.hidden && typeof data.hidden === 'object' && !Array.isArray(data.hidden)) {
+    out.hidden = {};
+    for (const id of Object.keys(data.hidden)) if (follow[id]) out.hidden[id] = 1;
+  }
+  return out;
+}
+
+// codici degli artisti: Wikidata ("Q123") o kprofiles ("kp-nine-i", "kp-Q123-jewon")
+export const isArtistId = (id) => typeof id === 'string' && /^(Q\d+|kp-[a-z0-9]+(?:-[a-z0-9]+)*)$/i.test(id) && id.length <= 120;
+
+// codici cambiati: un artista che ora ha un altro codice (es. un gruppo preso da kprofiles che poi è
+// arrivato anche da Wikidata). moved = { vecchio: nuovo }; si seguono anche più passaggi.
+export function remapIds(ids, moved = {}) {
+  const out = {};
+  for (const id of ids) {
+    let to = id;
+    for (let i = 0; i < 5 && moved[to]; i++) to = moved[to];
+    if (to !== id) out[id] = to;
+  }
   return out;
 }
 

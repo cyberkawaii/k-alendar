@@ -1,25 +1,55 @@
 // Le scelte di chi usa l'app: restano solo su questo telefono o browser (localStorage).
 // Niente account, niente server, niente statistiche.
 
-import { pickColor, parseBackup } from './core.js';
+import { pickColor, parseBackup, isArtistId, remapIds } from './core.js';
 
 const KEY = 'kalendar.v1';
 const listeners = new Set();
 
+const DEFAULTS = { follow: {}, theme: 'auto', lang: 'auto', calView: 'month', hidden: {} };
+const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+
+// dati salvati controllati uno per uno: un valore rovinato si scarta, non blocca l'app
+export function cleanState(data) {
+  const out = { ...DEFAULTS, follow: {}, hidden: {} };
+  if (!isObj(data)) return out;
+  if (isObj(data.follow)) {
+    for (const [id, f] of Object.entries(data.follow)) {
+      if (!isArtistId(id)) continue;
+      const c = isObj(f) && typeof f.c === 'string' && /^#[0-9a-f]{6}$/i.test(f.c) ? f.c.toLowerCase() : null;
+      out.follow[id] = { c: c || pickColor(id, []), ...(isObj(f) && typeof f.at === 'number' ? { at: f.at } : {}) };
+    }
+  }
+  if (isObj(data.hidden)) for (const id of Object.keys(data.hidden)) if (out.follow[id]) out.hidden[id] = 1;
+  if (['auto', 'light', 'dark'].includes(data.theme)) out.theme = data.theme;
+  if (['auto', 'it', 'en'].includes(data.lang)) out.lang = data.lang;
+  if (['month', 'list'].includes(data.calView)) out.calView = data.calView;
+  if (['releases', 'occasions'].includes(data.calKind)) out.calKind = data.calKind;
+  if (typeof data.notify === 'boolean') out.notify = data.notify;
+  if (typeof data.lastFact === 'string') out.lastFact = data.lastFact;
+  return out;
+}
+
 function load() {
   try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && typeof data.follow === 'object') return { theme: 'auto', lang: 'auto', calView: 'month', hidden: {}, ...data };
+    return cleanState(JSON.parse(localStorage.getItem(KEY)));
   } catch {
-    /* dati rovinati: si riparte da zero */
+    return cleanState(null); // dati illeggibili: si riparte da zero
   }
-  return { follow: {}, theme: 'auto', lang: 'auto', calView: 'month', hidden: {} };
 }
 
 let state = load();
 
+function write() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    /* memoria piena o non disponibile: le scelte valgono finché l'app resta aperta */
+  }
+}
+
 function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  write();
   for (const fn of listeners) fn(state);
 }
 
@@ -33,9 +63,10 @@ export const store = {
   followedIds: () => Object.keys(state.follow),
   colorOf: (id) => state.follow[id]?.c || null,
   follow(id, official) {
-    if (state.follow[id]) return;
+    if (state.follow[id] || !isArtistId(id)) return;
     const used = Object.values(state.follow).map((f) => f.c);
-    state.follow[id] = { c: pickColor(id, used, official), at: Date.now() };
+    const ok = typeof official === 'string' && /^#[0-9a-f]{6}$/i.test(official) ? official.toLowerCase() : null;
+    state.follow[id] = { c: pickColor(id, used, ok), at: Date.now() };
     save();
   },
   unfollow(id) {
@@ -75,7 +106,7 @@ export const store = {
   // ricorda l'ultima curiosità senza avvisare lo schermo (non serve ridisegnare)
   setLastFact(id) {
     state.lastFact = id;
-    localStorage.setItem(KEY, JSON.stringify(state));
+    write();
   },
   setTheme(theme) {
     state.theme = theme;
@@ -93,7 +124,7 @@ export const store = {
   exportText() {
     const follow = {};
     for (const [id, f] of Object.entries(state.follow)) follow[id] = { c: f.c };
-    return JSON.stringify({ app: 'K-alendar', type: 'choices', v: 1, saved: new Date().toISOString(), follow, theme: state.theme, lang: state.lang }, null, 1);
+    return JSON.stringify({ app: 'K-alendar', type: 'choices', v: 2, saved: new Date().toISOString(), follow, theme: state.theme, lang: state.lang, calView: state.calView, calKind: state.calKind, hidden: state.hidden }, null, 1);
   },
   // sostituisce le scelte con quelle del file (dopo averle controllate)
   importText(text) {
@@ -103,8 +134,22 @@ export const store = {
       if (!f.c) f.c = pickColor(id, used);
       used.push(f.c);
     }
-    state = { ...state, ...data };
+    state = { ...state, hidden: {}, ...data };
     save();
     return Object.keys(data.follow).length;
+  },
+  // artisti che hanno cambiato codice: si seguono con quello nuovo, con lo stesso colore
+  remap(moved) {
+    const map = remapIds(Object.keys(state.follow), moved);
+    const pairs = Object.entries(map);
+    if (!pairs.length) return 0;
+    for (const [from, to] of pairs) {
+      if (!state.follow[to]) state.follow[to] = state.follow[from];
+      delete state.follow[from];
+      if (state.hidden[from]) state.hidden[to] = 1;
+      delete state.hidden[from];
+    }
+    save();
+    return pairs.length;
   },
 };

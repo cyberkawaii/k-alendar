@@ -2,6 +2,30 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.9.0",
+      "date": "2026-12-07",
+      "it": [
+        "«Carica da un file» ora carica tutti gli artisti, anche quelli presi da kprofiles (prima venivano scartati senza avviso). Il file salva anche le preferenze del calendario: vista, Uscite o Ricorrenze, artisti nascosti.",
+        "Se un artista che segui cambia codice nel catalogo, l'app lo sposta da sola sul nuovo, con lo stesso colore. Se un artista seguito non c'è più, in «I miei» compare in una sezione apposta, da cui si può togliere.",
+        "Dati salvati sul telefono rovinati: l'app non resta più bianca, scarta solo la parte rovinata.",
+        "Il tasto Indietro (del telefono o del browser) chiude la scheda aperta invece di uscire.",
+        "Quando inizi a seguire un gruppo, il suo colore è quello ufficiale, se si conosce.",
+        "Avvio più veloce: il catalogo si prepara in una frazione del tempo di prima.",
+        "App Android: senza connessione usa l'ultima copia dei dati scaricata, non quella (più vecchia) di quando l'app è stata costruita. Toccando un promemoria si apre la scheda dell'evento.",
+        "Robot: se kprofiles non risponde, si tiene il catalogo del giorno prima invece di pubblicarne uno senza gli artisti di kprofiles."
+      ],
+      "en": [
+        "“Load from a file” now loads every artist, including those from kprofiles (before, they were silently skipped). The file also keeps your calendar preferences: view, Releases or Occasions, hidden artists.",
+        "If an artist you follow gets a new code in the catalog, the app moves you to the new one, with the same color. If a followed artist is gone, it shows up in a separate section of “Mine”, where you can remove it.",
+        "Damaged data saved on the phone: the app no longer stays blank, it just drops the damaged part.",
+        "The Back button (phone or browser) closes the open page instead of leaving the app.",
+        "When you start following a group, its color is the official one, when known.",
+        "Faster start: the catalog gets ready in a fraction of the time.",
+        "Android app: offline, it uses the last data it downloaded, not the (older) copy from when the app was built. Tapping a reminder opens the event.",
+        "Robot: if kprofiles doesn't respond, yesterday's catalog is kept instead of publishing one without the kprofiles artists."
+      ]
+    },
+    {
       "v": "0.8.0",
       "date": "2026-12-07",
       "it": [

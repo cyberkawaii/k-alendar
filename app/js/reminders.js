@@ -27,7 +27,7 @@ export function buildReminders(dated, { tz, now = new Date(), label, max = 60 })
     seen.add(ev.key);
     const at = eventUtc(ev, tz) || zonedToUtc(ev.date, REMIND_HOUR, tz);
     if (at <= now) continue;
-    out.push({ id: notifId(ev.key), at, ...label(ev) });
+    out.push({ id: notifId(ev.key), key: ev.key, date: ev.date, at, ...label(ev) });
   }
   return out.sort((a, b) => a.at - b.at).slice(0, max);
 }

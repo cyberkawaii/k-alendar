@@ -58,6 +58,12 @@ jobs:
         continue-on-error: true
         run: node scripts/fetch-profiles.mjs
 
+      # kprofiles non è andato a buon fine: il catalogo appena rifatto da Wikidata sarebbe senza gli artisti
+      # e le correzioni di kprofiles. Si tiene quello del giorno prima (si riprova domani)
+      - name: Catalogo di ieri se kprofiles non va
+        if: steps.profiles.outcome == 'failure'
+        run: git checkout -- app/data/catalog.json catalog/
+
       # dopo i profili, così anche i membri aggiunti da kprofiles hanno la loro foto
       - name: Foto (Wikimedia Commons)
         id: photos

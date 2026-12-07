@@ -73,6 +73,8 @@ const STRINGS = {
     'mine.people': 'Persone',
     'mine.color': 'Cambia colore',
     'mine.remove': 'Togli',
+    'mine.lost': 'Non più nel catalogo',
+    'mine.lostHelp': 'Questi artisti che seguivi non sono più nel catalogo (forse hanno cambiato nome o scheda). Cercali di nuovo nel Catalogo e togli questi.',
 
     'cat.title': 'Catalogo',
     'cat.search': 'Cerca un gruppo, un solista o un membro…',
@@ -246,6 +248,8 @@ const STRINGS = {
     'mine.people': 'People',
     'mine.color': 'Change color',
     'mine.remove': 'Remove',
+    'mine.lost': 'No longer in the catalog',
+    'mine.lostHelp': 'These artists you followed are no longer in the catalog (maybe their name or page changed). Look them up again in the Catalog and remove these.',
 
     'cat.title': 'Catalog',
     'cat.search': 'Search a group, soloist or member…',

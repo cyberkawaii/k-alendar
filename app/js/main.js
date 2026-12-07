@@ -7,9 +7,9 @@ import { eventsInRange, inCalKind, visible, colorFor, monthGrid, todayIn, addDay
 import { buildFacts, pickFact } from './facts.js';
 import { buildReminders, buildIcs, eventUtc } from './reminders.js';
 import { buildReport, shareText } from './reports.js';
-import { indexCatalog, search, recommend, newerVersion, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
+import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.8.0';
+export const APP_VERSION = '0.9.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -185,7 +185,7 @@ function filterChips() {
   return `<div class="filter-row" role="group" aria-label="${esc(t('cal.filter'))}">
       <button class="fchip" data-showall aria-pressed="${!anyHidden}">${esc(t('cal.all'))}</button>
       ${ids
-        .sort((a, b) => artistName(a).localeCompare(artistName(b), 'en', { sensitivity: 'base' }))
+        .sort((a, b) => byNameOrder(artistName(a), artistName(b)))
         .map((id) => `<button class="fchip" data-hide="${id}" aria-pressed="${!hidden[id]}" style="--c:${store.colorOf(id)}">${ph(id, artistName(id), { size: 'xs', round: !isGroup(id) })}<span>${esc(artistName(id))}</span></button>`)
         .join('')}
     </div>`;
@@ -402,12 +402,19 @@ function openEvent(key) {
 function renderMine() {
   if (!needCatalog()) return;
   const ids = store.followedIds().filter((id) => index.catalog.artists[id] || index.catalog.people[id]);
+  // seguiti ma non più nel catalogo (codice cambiato o scheda tolta): si mostrano, così si possono togliere
+  const lost = store.followedIds().filter((id) => !index.catalog.artists[id] && !index.catalog.people[id]);
+  const lostBlock = lost.length
+    ? `<h3>${esc(t('mine.lost'))} · ${lost.length}</h3><p class="muted small">${esc(t('mine.lostHelp'))}</p><div class="mine-grid">${lost
+        .map((id) => `<div class="mine-card"><span class="ph ph-md no-photo">?</span><div class="row-main"><div class="row-title">${esc(id)}</div></div><button class="btn small danger" data-unfollow="${esc(id)}">${esc(t('mine.remove'))}</button></div>`)
+        .join('')}</div>`
+    : '';
   if (!ids.length) {
-    view.innerHTML = `${title(t('mine.title'))}
+    view.innerHTML = `${title(t('mine.title'))}${lostBlock}
       <div class="empty"><div class="empty-art">💜</div><p>${esc(t('mine.empty'))}</p><a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a></div>`;
     return;
   }
-  const byName = (a, b) => artistName(a).localeCompare(artistName(b), 'en', { sensitivity: 'base' });
+  const byName = (a, b) => byNameOrder(artistName(a), artistName(b));
   const groups = ids.filter(isGroup).sort(byName);
   const people = ids.filter((id) => !isGroup(id)).sort(byName);
   const card = (id) => `
@@ -423,7 +430,8 @@ function renderMine() {
     ${title(t('mine.title'))}
     <p class="muted small">${esc(t('mine.hint'))}</p>
     ${groups.length ? `<h3>${esc(t('mine.groups'))} · ${groups.length}</h3><div class="mine-grid">${groups.map(card).join('')}</div>` : ''}
-    ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-grid">${people.map(card).join('')}</div>` : ''}`;
+    ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-grid">${people.map(card).join('')}</div>` : ''}
+    ${lostBlock}`;
 }
 
 const catState = { query: '', kind: 'all', limit: 48 };
@@ -574,9 +582,20 @@ function renderSettings() {
 function openSheet(html) {
   const scroll = sheet.open ? sheet.scrollTop : 0;
   sheet.innerHTML = html;
-  if (!sheet.open) sheet.showModal();
+  if (!sheet.open) {
+    sheet.showModal();
+    // un passo nella cronologia: così il tasto Indietro (del telefono o del browser) chiude la scheda
+    history.pushState({ sheet: 1 }, '');
+  }
   sheet.scrollTop = scroll;
 }
+
+sheet.addEventListener('close', () => {
+  if (history.state?.sheet) history.back(); // scheda chiusa col bottone: si toglie il passo aggiunto
+});
+window.addEventListener('popstate', () => {
+  if (sheet.open) sheet.close();
+});
 
 function colorSection(id) {
   if (!store.isFollowed(id)) return '';
@@ -759,7 +778,7 @@ document.addEventListener('click', (e) => {
     store.setLastFact(currentFact.id);
     renderCalendar();
   } else if (d.follow) {
-    store.toggle(d.follow);
+    store.toggle(d.follow, index?.catalog.artists[d.follow]?.c);
     toast(`${artistName(d.follow)} · ${store.isFollowed(d.follow) ? t('toast.followed') : t('toast.unfollowed')}`);
   } else if (d.unfollow) store.unfollow(d.unfollow);
   else if (d.open) {
@@ -895,12 +914,35 @@ function syncReminders() {
       if (pending.notifications.length) await N.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
       if (!store.get().notify) return;
       const list = buildReminders(upcoming(60), { tz: TZ, label: (ev) => ({ title: evTitle(ev), body: evSub(ev) || formatPartialDate(ev.date, currentLang()) }) });
-      if (list.length) await N.schedule({ notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true } })) });
+      if (list.length) await N.schedule({ notifications: list.map((r) => ({ id: r.id, title: r.title, body: r.body, schedule: { at: r.at, allowWhileIdle: true }, extra: { key: r.key, date: r.date } })) });
     } catch (err) {
       console.error('Promemoria non impostati', err);
     }
   }, 500);
 }
+
+// tocco sulla notifica: si apre il calendario su quel giorno, con la scheda dell'evento
+let pendingOpen = null;
+function openFromReminder(extra) {
+  if (!extra?.key || !extra?.date) return;
+  if (!index) {
+    pendingOpen = extra;
+    return;
+  }
+  pendingOpen = null;
+  const p = parseYmd(extra.date);
+  Object.assign(calState, { y: p.y, m: p.m, selected: extra.date });
+  if (location.hash !== '#calendar') location.hash = 'calendar';
+  else render();
+  setTimeout(() => {
+    // anche se ora il calendario mostra l'altra vista (Uscite o Ricorrenze)
+    const { dated } = eventsInRange({ catalog: index.catalog, followedIds: store.followedIds(), releases: eventsData.events || [], from: addDays(extra.date, -1), to: addDays(extra.date, 1), tz: TZ });
+    const ev = dated.find((e) => e.key === extra.key);
+    if (ev) lastEvents.set(ev.key, ev);
+    openEvent(extra.key);
+  }, 50);
+}
+if (NATIVE) Notif()?.addListener?.('localNotificationActionPerformed', (a) => openFromReminder(a?.notification?.extra));
 
 function downloadIcs() {
   if (!index) return;
@@ -998,13 +1040,28 @@ window.addEventListener('hashchange', () => {
 // L'app Android contiene una copia dei dati del giorno in cui è stata costruita: per avere le novità
 // li legge dal sito (aggiornato ogni giorno dal robot) e, senza connessione, usa la copia interna.
 const SITE = 'https://cyberkawaii.github.io/k-alendar/';
+// L'ultima copia scaricata resta nella memoria dell'app: senza connessione si usa quella, non i dati
+// (più vecchi) del giorno in cui l'app è stata costruita.
 async function loadJson(url) {
   if (NATIVE) {
+    const FS = window.Capacitor?.Plugins?.Filesystem;
+    const path = `copia-${url.replace(/[^a-z0-9.]/gi, '-')}`;
     try {
       const res = await fetch(SITE + url, { cache: 'no-cache' });
-      if (res.ok) return await res.json();
+      if (res.ok) {
+        const text = await res.text();
+        const data = JSON.parse(text);
+        FS?.writeFile({ path, data: text, directory: 'DATA', encoding: 'utf8' }).catch(() => {});
+        return data;
+      }
     } catch {
-      /* senza connessione: copia interna */
+      /* senza connessione: ultima copia scaricata */
+    }
+    try {
+      const saved = await FS?.readFile({ path, directory: 'DATA', encoding: 'utf8' });
+      if (saved?.data) return JSON.parse(saved.data);
+    } catch {
+      /* nessuna copia: quella dentro l'app */
     }
   }
   const res = await fetch(url, { cache: 'no-cache' });
@@ -1031,13 +1088,18 @@ async function loadData() {
   const [cat, pics, evs] = await Promise.allSettled([loadJson('data/catalog.json'), loadJson('data/photos.json'), loadJson('data/events.json')]);
   if (pics.status === 'fulfilled') photos = pics.value.photos || {};
   if (evs.status === 'fulfilled') eventsData = { sources: {}, events: [], facts: [], ...evs.value };
-  if (cat.status === 'fulfilled') index = indexCatalog(cat.value);
+  if (cat.status === 'fulfilled') {
+    index = indexCatalog(cat.value);
+    const n = store.remap(cat.value.moved || {});
+    if (n) console.info(`${n} artisti seguiti ora hanno un nuovo codice`);
+  }
   else {
     console.error('Catalogo non caricato', cat.reason);
     catalogError = true;
   }
   render();
   syncReminders();
+  if (pendingOpen) openFromReminder(pendingOpen);
   setTimeout(checkUpdate, 3000);
 }
 
