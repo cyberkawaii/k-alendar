@@ -42,7 +42,6 @@ jobs:
         run: |
           npm ci
           node scripts/build-catalog.mjs
-          node scripts/fetch-photos.mjs
 
       - name: Catalogo settimanale
         id: weekly
@@ -52,13 +51,24 @@ jobs:
           if [ "$(date -u +%u)" = "7" ]; then
             npm ci
             node scripts/build-catalog.mjs
-            node scripts/fetch-photos.mjs
           fi
 
       - name: Profili (kprofiles)
         id: profiles
         continue-on-error: true
         run: node scripts/fetch-profiles.mjs
+
+      # dopo i profili, così anche i membri aggiunti da kprofiles hanno la loro foto
+      - name: Foto (Wikimedia Commons)
+        id: photos
+        if: ${{ inputs.catalog == true || github.event_name == 'schedule' }}
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.catalog }}" = "true" ] || [ "$(date -u +%u)" = "7" ]; then
+            [ -d node_modules/sharp ] || npm ci
+            node scripts/find-photos.mjs
+            node scripts/fetch-photos.mjs
+          fi
 
       - name: Uscite (kprofiles)
         id: events
@@ -86,7 +96,7 @@ jobs:
         run: gh workflow run pages.yml --ref main
 
       - name: Avviso se qualcosa non va
-        if: steps.events.outcome == 'failure' || steps.profiles.outcome == 'failure' || steps.catalog.outcome == 'failure' || steps.weekly.outcome == 'failure'
+        if: steps.events.outcome == 'failure' || steps.profiles.outcome == 'failure' || steps.catalog.outcome == 'failure' || steps.weekly.outcome == 'failure' || steps.photos.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

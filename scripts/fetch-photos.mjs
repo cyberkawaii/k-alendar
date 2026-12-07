@@ -68,9 +68,16 @@ async function main() {
   }
   await mkdir(IMG, { recursive: true });
 
-  const wanted = {}; // Qid -> nome del file su Commons
+  // foto trovate da find-photos.mjs per chi su Wikidata non ne ha (Wikipedia, categoria o ricerca di Commons)
+  let extra = {};
+  try {
+    extra = JSON.parse(await readFile(`${root}catalog/photos-extra.json`, 'utf8'));
+  } catch {
+    /* nessuna */
+  }
+  const wanted = {}; // codice -> nome del file su Commons
   for (const table of [catalog.artists, catalog.people]) {
-    for (const [id, x] of Object.entries(table)) if (x.img) wanted[id] = x.img;
+    for (const [id, x] of Object.entries(table)) if (x.img || extra[id]?.file) wanted[id] = extra[id]?.file || x.img; // la foto di Wikidata se c'è (find-photos cerca solo se manca o non è libera)
   }
 
   const photos = {};

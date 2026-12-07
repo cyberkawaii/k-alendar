@@ -18,7 +18,7 @@ const DAY = 24 * 3600 * 1000;
 const MAX_AGE = 30 * DAY;
 const MISSING_AGE = 7 * DAY;
 const PAUSE = 1200;
-const VERSION = 2; // cambia quando cambia quello che si salva di ogni pagina
+const VERSION = 4; // cambia quando cambia quello che si salva di ogni pagina
 const readJson = async (p, fb) => {
   try {
     return JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
@@ -109,7 +109,7 @@ const age = (c) => now - Date.parse(c.checked);
 const stale = (x) => {
   const c = cache[x.id];
   if (!c) return true;
-  if (x.kind === 'g' && c.v !== VERSION) return true;
+  if (x.kind === 'g' && c.url && c.v !== VERSION) return true; // pagina da rileggere col nuovo modo di leggerla
   return age(c) > (c.url ? MAX_AGE : MISSING_AGE);
 };
 const todo = [

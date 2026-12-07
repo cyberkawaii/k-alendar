@@ -645,7 +645,7 @@ function openGroup(id) {
   const parent = a.p && index.catalog.artists[a.p];
   const badges = [parent ? t('kind.subunit', { g: parent.n }) : t('kind.group')];
   if (current.length) badges.push(t('det.nMembers', { n: current.length }));
-  if (a.end) badges.push(t('det.disbandedBadge'));
+  if (a.end || a.disb) badges.push(t('det.disbandedBadge'));
   openSheet(`
     ${hero(id, a.n, { ko: a.ko, badges })}
     <div class="sheet-body" data-sheet="${id}">

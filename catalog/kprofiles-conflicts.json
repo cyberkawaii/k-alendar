@@ -2,124 +2,11 @@
  "note": "Dati di kprofiles diversi dal catalogo: si tiene il valore del catalogo. Da controllare a mano.",
  "conflicts": [
   {
-   "id": "Q30311766",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30313948",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30014912",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30311753",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30311663",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30243777",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30114466",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30311706",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30313912",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30311778",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q30311684",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q30311578",
-   "url": "https://kprofiles.com/wanna-one-members-profile/"
-  },
-  {
-   "id": "Q483683",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q171885",
-   "url": "https://kprofiles.com/2ne1-members-profile/"
-  },
-  {
-   "id": "Q494154",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q171885",
-   "url": "https://kprofiles.com/2ne1-members-profile/"
-  },
-  {
-   "id": "Q496170",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q171885",
-   "url": "https://kprofiles.com/2ne1-members-profile/"
-  },
-  {
-   "id": "Q483842",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q171885",
-   "url": "https://kprofiles.com/2ne1-members-profile/"
+   "id": "Q391429",
+   "field": "birthday",
+   "kept": "1989-10-11",
+   "other": "1984-02-09",
+   "url": "https://kprofiles.com/super-junior-members-profile/"
   },
   {
    "id": "Q484484",
@@ -128,13 +15,6 @@
    "other": "membro attuale secondo kprofiles",
    "group": "Q269836",
    "url": "https://kprofiles.com/shinee-members-profile/"
-  },
-  {
-   "id": "Q59793088",
-   "field": "debut",
-   "kept": "2018-07-09",
-   "other": "2018-10-24",
-   "url": "https://kprofiles.com/ateez-members-profile/"
   },
   {
    "id": "Q57318729",
@@ -225,37 +105,6 @@
    "url": "https://kprofiles.com/loona-members-profile/"
   },
   {
-   "id": "Q16183324",
-   "field": "member",
-   "kept": "uscito 2023-04-26",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q492035",
-   "url": "https://kprofiles.com/aoa-members-profile/"
-  },
-  {
-   "id": "Q16173210",
-   "field": "member",
-   "kept": "uscito 2022-10-20",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q492035",
-   "url": "https://kprofiles.com/aoa-members-profile/"
-  },
-  {
-   "id": "Q16767898",
-   "field": "member",
-   "kept": "uscito 2024-05-22",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q492035",
-   "url": "https://kprofiles.com/aoa-members-profile/"
-  },
-  {
-   "id": "Q57653434",
-   "field": "debut",
-   "kept": "2017-09-01",
-   "other": "2018",
-   "url": "https://kprofiles.com/boy-story-members-profile/"
-  },
-  {
    "id": "Q269595",
    "field": "debut",
    "kept": "2017-03-20",
@@ -277,22 +126,6 @@
    "url": "https://kprofiles.com/b-a-p-members-profile/"
   },
   {
-   "id": "Q3457830",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q284740",
-   "url": "https://kprofiles.com/miss-a-profile/"
-  },
-  {
-   "id": "Q464645",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q284740",
-   "url": "https://kprofiles.com/miss-a-profile/"
-  },
-  {
    "id": "Q20684822",
    "field": "debut",
    "kept": "2017-01-13",
@@ -305,61 +138,6 @@
    "kept": "2010-01-14",
    "other": "2009",
    "url": "https://kprofiles.com/cnblue-members-profile/"
-  },
-  {
-   "id": "Q27951585",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q225105",
-   "url": "https://kprofiles.com/nuest-members-profile/"
-  },
-  {
-   "id": "Q30014943",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q225105",
-   "url": "https://kprofiles.com/nuest-members-profile/"
-  },
-  {
-   "id": "Q30014972",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q225105",
-   "url": "https://kprofiles.com/nuest-members-profile/"
-  },
-  {
-   "id": "Q30014912",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q225105",
-   "url": "https://kprofiles.com/nuest-members-profile/"
-  },
-  {
-   "id": "Q16156921",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q225105",
-   "url": "https://kprofiles.com/nuest-members-profile/"
-  },
-  {
-   "id": "Q496501",
-   "field": "member",
-   "kept": "uscito 2015-08-07",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q344286",
-   "url": "https://kprofiles.com/fx-members-profile-updated/"
-  },
-  {
-   "id": "Q21964258",
-   "field": "debut",
-   "kept": "2021-05-12",
-   "other": "2016-02-25",
-   "url": "https://kprofiles.com/wjsn-the-black-members-profile/"
   },
   {
    "id": "Q21964258",
@@ -395,42 +173,6 @@
    "kept": "1996-11-18",
    "other": "1996-11-19",
    "url": "https://kprofiles.com/clc-members-profile/"
-  },
-  {
-   "id": "Q25842416",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q19626731",
-   "url": "https://kprofiles.com/clc-members-profile/"
-  },
-  {
-   "id": "Q28698283",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q19626731",
-   "url": "https://kprofiles.com/clc-members-profile/"
-  },
-  {
-   "id": "Q38572171",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q19626731",
-   "url": "https://kprofiles.com/clc-members-profile/"
-  },
-  {
-   "id": "Q26856852",
-   "field": "lineup",
-   "kept": [
-    "Q28790327",
-    "Q85884657"
-   ],
-   "other": [
-    "Dawon"
-   ],
-   "url": "https://kprofiles.com/sf9-members-profile/"
   },
   {
    "id": "Q7497227",
@@ -573,158 +315,6 @@
    "url": "https://kprofiles.com/bbgirls-members-profile/"
   },
   {
-   "id": "Q43431125",
-   "field": "member",
-   "kept": "uscito 2024-08-08",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q32860762",
-   "url": "https://kprofiles.com/weki-meki-members-profile/"
-  },
-  {
-   "id": "Q26710983",
-   "field": "member",
-   "kept": "uscito 2024-08-08",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q32860762",
-   "url": "https://kprofiles.com/weki-meki-members-profile/"
-  },
-  {
-   "id": "Q26710973",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q32860762",
-   "url": "https://kprofiles.com/weki-meki-members-profile/"
-  },
-  {
-   "id": "Q596923",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q181144",
-   "url": "https://kprofiles.com/orange-caramel-members-profile/"
-  },
-  {
-   "id": "Q491515",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q181144",
-   "url": "https://kprofiles.com/orange-caramel-members-profile/"
-  },
-  {
-   "id": "Q486196",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q181144",
-   "url": "https://kprofiles.com/orange-caramel-members-profile/"
-  },
-  {
-   "id": "Q491515",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q596923",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q492691",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q492767",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q486196",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q489006",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q5249793",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q486942",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q621380",
-   "field": "member",
-   "kept": "uscito 2009",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q7302004",
-   "field": "member",
-   "kept": "uscito 2011",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q488725",
-   "field": "member",
-   "kept": "uscito 2012",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q389067",
-   "url": "https://kprofiles.com/after-school-members-profile/"
-  },
-  {
-   "id": "Q16092017",
-   "field": "member",
-   "kept": "uscito 2015-12-09",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q492146",
-   "url": "https://kprofiles.com/dal-shabet-members-profile/"
-  },
-  {
-   "id": "Q20779702",
-   "field": "member",
-   "kept": "uscito 2015-12-09",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q492146",
-   "url": "https://kprofiles.com/dal-shabet-members-profile/"
-  },
-  {
    "id": "Q47002841",
    "field": "debut",
    "kept": "2016-08-25",
@@ -746,147 +336,11 @@
    "url": "https://kprofiles.com/dia-members-profile/"
   },
   {
-   "id": "Q26919611",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q28969139",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q65330332",
-   "field": "member",
-   "kept": "uscito 2022-09-17",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q30243794",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q30921468",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q24959134",
-   "field": "member",
-   "kept": "uscito 2022",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20733515",
-   "url": "https://kprofiles.com/dia-members-profile/"
-  },
-  {
-   "id": "Q60566726",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q59325270",
-   "url": "https://kprofiles.com/cherry-bullet-profile/"
-  },
-  {
-   "id": "Q60566799",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q59325270",
-   "url": "https://kprofiles.com/cherry-bullet-profile/"
-  },
-  {
-   "id": "Q60873744",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q59325270",
-   "url": "https://kprofiles.com/cherry-bullet-profile/"
-  },
-  {
-   "id": "Q60566856",
-   "field": "member",
-   "kept": "uscito 2024-04-22",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q59325270",
-   "url": "https://kprofiles.com/cherry-bullet-profile/"
-  },
-  {
-   "id": "Q450171",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q483135",
-   "url": "https://kprofiles.com/h-o-t-members-profile/"
-  },
-  {
-   "id": "Q482847",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q483135",
-   "url": "https://kprofiles.com/h-o-t-members-profile/"
-  },
-  {
    "id": "Q27989963",
    "field": "debut",
    "kept": "2017-07-19",
    "other": "2016-12-13",
    "url": "https://kprofiles.com/kard-members-profile/"
-  },
-  {
-   "id": "Q18325355",
-   "field": "member",
-   "kept": "uscito 2020",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q11588897",
-   "url": "https://kprofiles.com/ladies-code-members-profile/"
-  },
-  {
-   "id": "Q16083607",
-   "field": "member",
-   "kept": "uscito 2020",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q11588897",
-   "url": "https://kprofiles.com/ladies-code-members-profile/"
-  },
-  {
-   "id": "Q18325356",
-   "field": "member",
-   "kept": "uscito 2020",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q11588897",
-   "url": "https://kprofiles.com/ladies-code-members-profile/"
-  },
-  {
-   "id": "Q9300078",
-   "field": "member",
-   "kept": "uscito 2014-09-07",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q11588897",
-   "url": "https://kprofiles.com/ladies-code-members-profile/"
-  },
-  {
-   "id": "Q16173535",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q11588897",
-   "url": "https://kprofiles.com/ladies-code-members-profile/"
   },
   {
    "id": "Q491568",
@@ -913,98 +367,10 @@
    "url": "https://kprofiles.com/golden-child-members-profile/"
   },
   {
-   "id": "Q56691163",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q27953522",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q28698246",
-   "field": "member",
-   "kept": "uscito 2020",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q65832560",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q65054605",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q65059171",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q66737978",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q66377043",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q66368439",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
-   "id": "Q65926316",
-   "field": "member",
-   "kept": "uscito 2020-01-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65665588",
-   "url": "https://kprofiles.com/x1-member-profile/"
-  },
-  {
    "id": "Q65920506",
    "field": "birthday",
    "kept": "2005-04-29",
    "other": "2005-11-29",
-   "url": "https://kprofiles.com/rocket-punch-members-profile/"
-  },
-  {
-   "id": "Q5358943",
-   "field": "member",
-   "kept": "uscito 2024-05-24",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65771078",
    "url": "https://kprofiles.com/rocket-punch-members-profile/"
   },
   {
@@ -1063,54 +429,6 @@
    "url": "https://kprofiles.com/secret-number-members-profile/"
   },
   {
-   "id": "Q107559922",
-   "field": "member",
-   "kept": "uscito 2025",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q97780109",
-   "url": "https://kprofiles.com/purple-kiss-members-profile/"
-  },
-  {
-   "id": "Q16226493",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q488674",
-   "url": "https://kprofiles.com/hello-venus-members-profile/"
-  },
-  {
-   "id": "Q14493927",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q488674",
-   "url": "https://kprofiles.com/hello-venus-members-profile/"
-  },
-  {
-   "id": "Q19968737",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q488674",
-   "url": "https://kprofiles.com/hello-venus-members-profile/"
-  },
-  {
-   "id": "Q112020932",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q488674",
-   "url": "https://kprofiles.com/hello-venus-members-profile/"
-  },
-  {
-   "id": "Q15427708",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q488674",
-   "url": "https://kprofiles.com/hello-venus-members-profile/"
-  },
-  {
    "id": "Q56690776",
    "field": "member",
    "kept": "uscito 2023",
@@ -1166,38 +484,6 @@
    "url": "https://kprofiles.com/1tym-members-profile/"
   },
   {
-   "id": "Q93969533",
-   "field": "member",
-   "kept": "uscito 2025-02-26",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65046002",
-   "url": "https://kprofiles.com/weeekly-members-profile/"
-  },
-  {
-   "id": "Q498805",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491542",
-   "url": "https://kprofiles.com/s-e-s-members-profile/"
-  },
-  {
-   "id": "Q489952",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491542",
-   "url": "https://kprofiles.com/s-e-s-members-profile/"
-  },
-  {
-   "id": "Q626827",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491542",
-   "url": "https://kprofiles.com/s-e-s-members-profile/"
-  },
-  {
    "id": "Q626991",
    "field": "birthday",
    "kept": "1979-07-13",
@@ -1217,38 +503,6 @@
    "kept": "2000-02-21",
    "other": "2000-02-22",
    "url": "https://kprofiles.com/nature-members-profile/"
-  },
-  {
-   "id": "Q26260697",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q56501962",
-   "url": "https://kprofiles.com/nature-members-profile/"
-  },
-  {
-   "id": "Q34441900",
-   "field": "member",
-   "kept": "uscito 2021",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20684188",
-   "url": "https://kprofiles.com/hotshot-members-profile/"
-  },
-  {
-   "id": "Q30313948",
-   "field": "member",
-   "kept": "uscito 2021",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q20684188",
-   "url": "https://kprofiles.com/hotshot-members-profile/"
-  },
-  {
-   "id": "Q12600918",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q307482",
-   "url": "https://kprofiles.com/100-members-profile/"
   },
   {
    "id": "Q16766832",
@@ -1290,41 +544,18 @@
    "url": "https://kprofiles.com/verivery-members-profile/"
   },
   {
-   "id": "Q60577989",
-   "field": "lineup",
-   "kept": [
-    "Q112020782",
-    "Q112020784",
-    "Q119710511"
-   ],
-   "other": [
-    "Yeonho",
-    "Yongseung",
-    "Hoyoung",
-    "Minchan"
-   ],
+   "id": "Q112020784",
+   "field": "birthday",
+   "kept": "1998-08-10",
+   "other": "2009-01-30",
    "url": "https://kprofiles.com/verivery-members-profile/"
   },
   {
-   "id": "Q115099831",
-   "field": "not-on-page",
-   "kept": [
-    "Q126006327",
-    "Q123156641",
-    "Q125894490",
-    "Q127042391",
-    "Q127110800",
-    "Q123156640",
-    "Q69696796",
-    "Q127110827",
-    "Q127042398",
-    "Q123156639",
-    "Q127042388",
-    "Q126684254",
-    "Q124961755",
-    "Q127038396"
-   ],
-   "url": "https://kprofiles.com/triples-members-profile-and-facts/"
+   "id": "Q112020782",
+   "field": "birthday",
+   "kept": "1998-09-16",
+   "other": "1995-08-04",
+   "url": "https://kprofiles.com/verivery-members-profile/"
   },
   {
    "id": "Q127162707",
@@ -1373,51 +604,27 @@
    "url": "https://kprofiles.com/fin-k-l-members-profiles/"
   },
   {
-   "id": "Q117191573",
-   "field": "debut",
-   "kept": "2022-09-17",
-   "other": "2023",
-   "url": "https://kprofiles.com/xikers-members-profile/"
+   "id": "Q100587672",
+   "field": "birthday",
+   "kept": "1995-03-23",
+   "other": "1995-03-25",
+   "url": "https://kprofiles.com/blackswan-members-profile/"
   },
   {
-   "id": "Q48893612",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q121975741",
-   "url": "https://kprofiles.com/loossemble-members-profile/"
-  },
-  {
-   "id": "Q57317398",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q121975741",
-   "url": "https://kprofiles.com/loossemble-members-profile/"
-  },
-  {
-   "id": "Q58825825",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q121975741",
-   "url": "https://kprofiles.com/loossemble-members-profile/"
-  },
-  {
-   "id": "Q56824821",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q121975741",
-   "url": "https://kprofiles.com/loossemble-members-profile/"
-  },
-  {
-   "id": "Q71440403",
-   "field": "member",
-   "kept": "uscito 2018-02-26",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q12603717",
-   "url": "https://kprofiles.com/stellar-members-profile/"
+   "id": "Q97477974",
+   "field": "lineup",
+   "kept": [
+    "Q26845374"
+   ],
+   "other": [
+    "Nvee",
+    "Gabi",
+    "Sriya",
+    "Youngheun",
+    "Judy",
+    "Hyeme"
+   ],
+   "url": "https://kprofiles.com/blackswan-members-profile/"
   },
   {
    "id": "Q23022478",
@@ -1441,45 +648,6 @@
    "url": "https://kprofiles.com/vcha-members-profile/"
   },
   {
-   "id": "Q18328761",
-   "field": "debut",
-   "kept": "2023-03-29",
-   "other": "2014",
-   "url": "https://kprofiles.com/bigflo-members-profile/"
-  },
-  {
-   "id": "Q26710937",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q26425385",
-   "url": "https://kprofiles.com/i-b-i-members-profile/"
-  },
-  {
-   "id": "Q26260697",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q26425385",
-   "url": "https://kprofiles.com/i-b-i-members-profile/"
-  },
-  {
-   "id": "Q24859531",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q26425385",
-   "url": "https://kprofiles.com/i-b-i-members-profile/"
-  },
-  {
-   "id": "Q26710970",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q26425385",
-   "url": "https://kprofiles.com/i-b-i-members-profile/"
-  },
-  {
    "id": "Q21059493",
    "field": "member",
    "kept": "uscito 2018",
@@ -1495,49 +663,11 @@
    "url": "https://kprofiles.com/sistar19-members-profile/"
   },
   {
-   "id": "Q104434346",
-   "field": "member",
-   "kept": "uscito 2026",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q110920753",
-   "url": "https://kprofiles.com/tempest-members-profile/"
-  },
-  {
-   "id": "Q110920753",
-   "field": "lineup",
-   "kept": [
-    "Q97225586"
-   ],
-   "other": [
-    "Hyuk",
-    "Eunchan",
-    "Taerae"
-   ],
-   "url": "https://kprofiles.com/tempest-members-profile/"
-  },
-  {
-   "id": "Q541255",
-   "field": "member",
-   "kept": "uscito 2010",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q483706",
-   "url": "https://kprofiles.com/grace-profile-facts/"
-  },
-  {
-   "id": "Q461117",
-   "field": "member",
-   "kept": "uscito 2010",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q483706",
-   "url": "https://kprofiles.com/grace-profile-facts/"
-  },
-  {
-   "id": "Q2366171",
-   "field": "member",
-   "kept": "uscito 2010",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q483706",
-   "url": "https://kprofiles.com/grace-profile-facts/"
+   "id": "Q122575981",
+   "field": "debut",
+   "kept": "2024-02-21",
+   "other": "2023",
+   "url": "https://kprofiles.com/nct-wish-members-profile/"
   },
   {
    "id": "Q18389317",
@@ -1554,38 +684,6 @@
    "url": "https://kprofiles.com/f-ve-dolls-members-profile/"
   },
   {
-   "id": "Q16084047",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q486683",
-   "url": "https://kprofiles.com/f-ve-dolls-members-profile/"
-  },
-  {
-   "id": "Q66817858",
-   "field": "member",
-   "kept": "uscito 2014-04",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q486683",
-   "url": "https://kprofiles.com/f-ve-dolls-members-profile/"
-  },
-  {
-   "id": "Q486594",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q486683",
-   "url": "https://kprofiles.com/f-ve-dolls-members-profile/"
-  },
-  {
-   "id": "Q12618755",
-   "field": "member",
-   "kept": "uscito 2008-05",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q489102",
-   "url": "https://kprofiles.com/sg-wannabe-members-profile/"
-  },
-  {
    "id": "Q9021940",
    "field": "member",
    "kept": "uscito 2019",
@@ -1594,45 +692,18 @@
    "url": "https://kprofiles.com/15-members-profile/"
   },
   {
-   "id": "Q491777",
-   "field": "lineup",
-   "kept": [
-    "Q492065"
-   ],
-   "other": [
-    "Jimin"
-   ],
+   "id": "Q492065",
+   "field": "member",
+   "kept": "uscito 2019",
+   "other": "membro attuale secondo kprofiles",
+   "group": "Q491777",
    "url": "https://kprofiles.com/15-members-profile/"
-  },
-  {
-   "id": "Q34441900",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q39075630",
-   "url": "https://kprofiles.com/jbj-members-profile/"
-  },
-  {
-   "id": "Q42650401",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q39075630",
-   "url": "https://kprofiles.com/jbj-members-profile/"
   },
   {
    "id": "Q84311821",
    "field": "debut",
    "kept": "2020-02-04",
    "other": "2020-02-02",
-   "url": "https://kprofiles.com/cignature-members-profile/"
-  },
-  {
-   "id": "Q84324500",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q84311821",
    "url": "https://kprofiles.com/cignature-members-profile/"
   },
   {
@@ -1685,103 +756,6 @@
    "url": "https://kprofiles.com/madtown-members-profile/"
   },
   {
-   "id": "Q11142250",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q490873",
-   "url": "https://kprofiles.com/jewelry-members-profile-facts/"
-  },
-  {
-   "id": "Q12588130",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q490873",
-   "url": "https://kprofiles.com/jewelry-members-profile-facts/"
-  },
-  {
-   "id": "Q11094986",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q490873",
-   "url": "https://kprofiles.com/jewelry-members-profile-facts/"
-  },
-  {
-   "id": "Q490873",
-   "field": "lineup",
-   "kept": [
-    "Q16091962"
-   ],
-   "other": [
-    "Soo Yeon",
-    "Yujin"
-   ],
-   "url": "https://kprofiles.com/jewelry-members-profile-facts/"
-  },
-  {
-   "id": "Q8835339",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q6029767",
-   "url": "https://kprofiles.com/infinite-h-members-profile/"
-  },
-  {
-   "id": "Q27951527",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48938268",
-   "url": "https://kprofiles.com/unb-members-profile/"
-  },
-  {
-   "id": "Q51884158",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48938268",
-   "url": "https://kprofiles.com/unb-members-profile/"
-  },
-  {
-   "id": "Q113357150",
-   "field": "member",
-   "kept": "uscito 2019",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48938268",
-   "url": "https://kprofiles.com/unb-members-profile/"
-  },
-  {
-   "id": "Q66737978",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q105451317",
-   "url": "https://kprofiles.com/mirae-members-profile/"
-  },
-  {
-   "id": "Q140084942",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q105451317",
-   "url": "https://kprofiles.com/mirae-members-profile/"
-  },
-  {
-   "id": "Q105451317",
-   "field": "lineup",
-   "kept": [
-    "Q112023501"
-   ],
-   "other": [
-    "Lien",
-    "Dohyun",
-    "Khael"
-   ],
-   "url": "https://kprofiles.com/mirae-members-profile/"
-  },
-  {
    "id": "Q98096705",
    "field": "debut",
    "kept": "2021-02-24",
@@ -1796,44 +770,12 @@
    "url": "https://kprofiles.com/bae173-members-profile/"
   },
   {
-   "id": "Q12616377",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q487262",
-   "url": "https://kprofiles.com/traxx-members-profile/"
-  },
-  {
-   "id": "Q12588546",
-   "field": "member",
-   "kept": "uscito ?",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q487262",
-   "url": "https://kprofiles.com/traxx-members-profile/"
-  },
-  {
-   "id": "Q488106",
-   "field": "member",
-   "kept": "uscito 2006",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q487262",
-   "url": "https://kprofiles.com/traxx-members-profile/"
-  },
-  {
    "id": "Q16935427",
    "field": "not-on-page",
    "kept": [
     "Q18444674"
    ],
    "url": "https://kprofiles.com/5urprise-members-profile/"
-  },
-  {
-   "id": "Q57911410",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491944",
-   "url": "https://kprofiles.com/c-clown-members-profile/"
   },
   {
    "id": "Q16766917",
@@ -1843,18 +785,17 @@
    "url": "https://kprofiles.com/bigstar-members-profile/"
   },
   {
-   "id": "Q43111132",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q12070509",
-   "url": "https://kprofiles.com/tahiti-members-profile/"
-  },
-  {
    "id": "Q489010",
    "field": "birthday",
    "kept": "1982-02-02",
    "other": "1982-02-25",
+   "url": "https://kprofiles.com/baby-v-o-x-profile-facts/"
+  },
+  {
+   "id": "Q16166390",
+   "field": "birthday",
+   "kept": "1980-12-21",
+   "other": "1979-12-21",
    "url": "https://kprofiles.com/baby-v-o-x-profile-facts/"
   },
   {
@@ -1898,17 +839,6 @@
    "url": "https://kprofiles.com/baby-v-o-x-profile-facts/"
   },
   {
-   "id": "Q490213",
-   "field": "lineup",
-   "kept": [
-    "Q16166390"
-   ],
-   "other": [
-    "Yumi"
-   ],
-   "url": "https://kprofiles.com/baby-v-o-x-profile-facts/"
-  },
-  {
    "id": "Q30943809",
    "field": "birthday",
    "kept": "1990-08-20",
@@ -1920,14 +850,6 @@
    "field": "birthday",
    "kept": "1990-07-27",
    "other": "1990-07-17",
-   "url": "https://kprofiles.com/rania-members-profile/"
-  },
-  {
-   "id": "Q60778579",
-   "field": "member",
-   "kept": "uscito 2020-06",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491708",
    "url": "https://kprofiles.com/rania-members-profile/"
   },
   {
@@ -2013,30 +935,6 @@
    "url": "https://kprofiles.com/madein-members-profile/"
   },
   {
-   "id": "Q490397",
-   "field": "member",
-   "kept": "uscito 2009",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q489543",
-   "url": "https://kprofiles.com/seeya-the-original-group-members-profile/"
-  },
-  {
-   "id": "Q10855849",
-   "field": "member",
-   "kept": "uscito 2011",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q489543",
-   "url": "https://kprofiles.com/seeya-the-original-group-members-profile/"
-  },
-  {
-   "id": "Q11265912",
-   "field": "member",
-   "kept": "uscito 2011",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q489543",
-   "url": "https://kprofiles.com/seeya-the-original-group-members-profile/"
-  },
-  {
    "id": "Q43206739",
    "field": "debut",
    "kept": "2018-03-14",
@@ -2044,34 +942,17 @@
    "url": "https://kprofiles.com/forestella-members-profile/"
   },
   {
+   "id": "Q84324500",
+   "field": "birthday",
+   "kept": "1997-01-07",
+   "other": "1999-04-01",
+   "url": "https://kprofiles.com/good-day-members-profile/"
+  },
+  {
    "id": "Q69697295",
    "field": "birthday",
    "kept": "2006-09-26",
    "other": "2001-01-16",
-   "url": "https://kprofiles.com/busters-beta-members-profile/"
-  },
-  {
-   "id": "Q107109690",
-   "field": "member",
-   "kept": "uscito 2020-07-31",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48258503",
-   "url": "https://kprofiles.com/busters-beta-members-profile/"
-  },
-  {
-   "id": "Q69696796",
-   "field": "member",
-   "kept": "uscito 2020-07-31",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48258503",
-   "url": "https://kprofiles.com/busters-beta-members-profile/"
-  },
-  {
-   "id": "Q12582984",
-   "field": "member",
-   "kept": "uscito 2020-07-31",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q48258503",
    "url": "https://kprofiles.com/busters-beta-members-profile/"
   },
   {
@@ -2086,118 +967,11 @@
    "url": "https://kprofiles.com/koyote-kyt-members-profile/"
   },
   {
-   "id": "Q65051964",
-   "field": "debut",
-   "kept": "2018-11-21",
-   "other": "2019-04-24",
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
    "id": "Q111693208",
    "field": "birthday",
    "kept": "2001-12-06",
    "other": "2001-12-26",
    "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q111693473",
-   "field": "member",
-   "kept": "uscito 2026",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65051964",
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q111693475",
-   "field": "member",
-   "kept": "uscito 2026",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65051964",
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q111693208",
-   "field": "member",
-   "kept": "uscito 2026",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65051964",
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q111693458",
-   "field": "member",
-   "kept": "uscito 2026",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q65051964",
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q65051964",
-   "field": "lineup",
-   "kept": [
-    "Q116705085",
-    "Q111693306"
-   ],
-   "other": [
-    "Juone"
-   ],
-   "url": "https://kprofiles.com/dkz-members-profile/"
-  },
-  {
-   "id": "Q485174",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q12608302",
-   "url": "https://kprofiles.com/homme-profile/"
-  },
-  {
-   "id": "Q24859531",
-   "field": "member",
-   "kept": "uscito 2014",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q487535",
-   "url": "https://kprofiles.com/puretty-members-profile/"
-  },
-  {
-   "id": "Q21058681",
-   "field": "member",
-   "kept": "uscito 2014",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q487535",
-   "url": "https://kprofiles.com/puretty-members-profile/"
-  },
-  {
-   "id": "Q488034",
-   "field": "member",
-   "kept": "uscito 2006",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q489030",
-   "url": "https://kprofiles.com/sugar-members-profile/"
-  },
-  {
-   "id": "Q18379327",
-   "field": "member",
-   "kept": "uscito 2014",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q491953",
-   "url": "https://kprofiles.com/skarf-members-profile/"
-  },
-  {
-   "id": "Q16092089",
-   "field": "member",
-   "kept": "uscito 2017-06-22",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q24282630",
-   "url": "https://kprofiles.com/aoa-black-members-profile/"
-  },
-  {
-   "id": "Q16767745",
-   "field": "member",
-   "kept": "uscito 2016-10-15",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q24282630",
-   "url": "https://kprofiles.com/aoa-black-members-profile/"
   },
   {
    "id": "Q7808559",
@@ -2207,32 +981,10 @@
    "url": "https://kprofiles.com/tiny-g-members-profile/"
   },
   {
-   "id": "Q23895155",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q7808559",
-   "url": "https://kprofiles.com/tiny-g-members-profile/"
-  },
-  {
-   "id": "Q16080950",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q7808559",
-   "url": "https://kprofiles.com/tiny-g-members-profile/"
-  },
-  {
-   "id": "Q120016097",
-   "field": "lineup",
-   "kept": [
-    "Q116771591",
-    "Q120096237"
-   ],
-   "other": [
-    "Kyler",
-    "Jeromy"
-   ],
+   "id": "Q116771591",
+   "field": "birthday",
+   "kept": "2009-02-02",
+   "other": "2009-02-01",
    "url": "https://kprofiles.com/hori7on-members-profile/"
   },
   {
@@ -2241,13 +993,6 @@
    "kept": "2019-01-04",
    "other": "2017",
    "url": "https://kprofiles.com/m-o-n-t-members-profile/"
-  },
-  {
-   "id": "Q110959886",
-   "field": "debut",
-   "kept": "2022-03-15",
-   "other": "2022-04-04",
-   "url": "https://kprofiles.com/ily1-members-profile/"
   },
   {
    "id": "Q16181611",
@@ -2264,51 +1009,11 @@
    "url": "https://kprofiles.com/bdc-members-profile/"
   },
   {
-   "id": "Q541255",
-   "field": "member",
-   "kept": "uscito 2004",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q498749",
-   "url": "https://kprofiles.com/isak-n-jiyeon-members-profile/"
-  },
-  {
-   "id": "Q626349",
-   "field": "member",
-   "kept": "uscito 2004",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q498749",
-   "url": "https://kprofiles.com/isak-n-jiyeon-members-profile/"
-  },
-  {
-   "id": "Q67934969",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q41399213",
-   "url": "https://kprofiles.com/rainz-members-profile/"
-  },
-  {
-   "id": "Q97339381",
-   "field": "member",
-   "kept": "uscito 2018",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q41399213",
-   "url": "https://kprofiles.com/rainz-members-profile/"
-  },
-  {
    "id": "Q19940503",
    "field": "birthday",
    "kept": "1997-02-12",
    "other": "1997-01-12",
    "url": "https://kprofiles.com/blady-members-profile/"
-  },
-  {
-   "id": "Q111308973",
-   "field": "member",
-   "kept": "uscito 2024",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q60994549",
-   "url": "https://kprofiles.com/pink-fantasy-profile/"
   },
   {
    "id": "Q64785158",
@@ -2324,13 +1029,6 @@
    "other": "membro attuale secondo kprofiles",
    "group": "Q33644200",
    "url": "https://kprofiles.com/mxm-members-profile/"
-  },
-  {
-   "id": "Q132119456",
-   "field": "debut",
-   "kept": "2024-12-14",
-   "other": "2025",
-   "url": "https://kprofiles.com/nouera-members-profile/"
   },
   {
    "id": "Q12624181",
@@ -2352,6 +1050,13 @@
    "kept": "2003-04-03",
    "other": "2003-04-02",
    "url": "https://kprofiles.com/theeastlight-members-profile/"
+  },
+  {
+   "id": "Q84324500",
+   "field": "birthday",
+   "kept": "1999-04-01",
+   "other": "1997-01-07",
+   "url": "https://kprofiles.com/latency-members-profile/"
   },
   {
    "id": "Q52504841",
@@ -2376,14 +1081,10 @@
    "url": "https://kprofiles.com/brown-eyed-soul-members-profile/"
   },
   {
-   "id": "Q9050614",
-   "field": "lineup",
-   "kept": [
-    "Q12613109"
-   ],
-   "other": [
-    "Lee Hyuk"
-   ],
+   "id": "Q12613109",
+   "field": "birthday",
+   "kept": "1979-08-26",
+   "other": "1978-08-26",
    "url": "https://kprofiles.com/norazo-members-profile/"
   },
   {
@@ -2401,39 +1102,6 @@
    "url": "https://kprofiles.com/ledapple-members-profile/"
   },
   {
-   "id": "Q487363",
-   "field": "lineup",
-   "kept": [
-    "Q120260925",
-    "Q12586220",
-    "Q12607520"
-   ],
-   "other": [
-    "Jun",
-    "Kyo",
-    "Kei",
-    "Kwangyeon",
-    "Ryu"
-   ],
-   "url": "https://kprofiles.com/ledapple-members-profile/"
-  },
-  {
-   "id": "Q16080763",
-   "field": "member",
-   "kept": "uscito 2000",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q626033",
-   "url": "https://kprofiles.com/nrg-members-profile/"
-  },
-  {
-   "id": "Q61098087",
-   "field": "member",
-   "kept": "uscito 2016-12-14",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q22099765",
-   "url": "https://kprofiles.com/myb-members-profile/"
-  },
-  {
    "id": "Q112027745",
    "field": "birthday",
    "kept": "1992-04-16",
@@ -2448,20 +1116,11 @@
    "url": "https://kprofiles.com/click-b-members-profile/"
   },
   {
-   "id": "Q27953041",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q19855050",
-   "url": "https://kprofiles.com/1punch-members-profile/"
-  },
-  {
-   "id": "Q27953047",
-   "field": "member",
-   "kept": "uscito 2015",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q19855050",
-   "url": "https://kprofiles.com/1punch-members-profile/"
+   "id": "Q61827783",
+   "field": "birthday",
+   "kept": "1992-02-22",
+   "other": "1992-02-02",
+   "url": "https://kprofiles.com/n-train-members-profile/"
   },
   {
    "id": "Q28700240",
@@ -2469,13 +1128,6 @@
    "kept": "2015-07-20",
    "other": "2014",
    "url": "https://kprofiles.com/wanna-b-profile/"
-  },
-  {
-   "id": "Q125200753",
-   "field": "debut",
-   "kept": "2024-01-01",
-   "other": "2024-01-17",
-   "url": "https://kprofiles.com/dxmon-members-profile/"
   },
   {
    "id": "Q65054605",
@@ -2545,25 +1197,6 @@
    "url": "https://kprofiles.com/super-junior-l-s-s-members-profile/"
   },
   {
-   "id": "Q6826668",
-   "field": "lineup",
-   "kept": [
-    "Q16090149"
-   ],
-   "other": [
-    "Hyungjoon"
-   ],
-   "url": "https://kprofiles.com/taesaja-members-profile/"
-  },
-  {
-   "id": "Q16079908",
-   "field": "member",
-   "kept": "uscito 2013",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q5011177",
-   "url": "https://kprofiles.com/chi-chi-members-profile/"
-  },
-  {
    "id": "Q15125241",
    "field": "birthday",
    "kept": "1968-10-14",
@@ -2616,58 +1249,10 @@
    "url": "https://kprofiles.com/prisma-profile/"
   },
   {
-   "id": "Q26260697",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q25803678",
-   "url": "https://kprofiles.com/civa-members-profile/"
-  },
-  {
-   "id": "Q24859531",
-   "field": "member",
-   "kept": "uscito 2016",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q25803678",
-   "url": "https://kprofiles.com/civa-members-profile/"
-  },
-  {
-   "id": "Q483842",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q28409030",
-   "url": "https://kprofiles.com/unnies-members-profile/"
-  },
-  {
-   "id": "Q22910214",
-   "field": "member",
-   "kept": "uscito 2017",
-   "other": "membro attuale secondo kprofiles",
-   "group": "Q28409030",
-   "url": "https://kprofiles.com/unnies-members-profile/"
-  },
-  {
-   "id": "Q97224058",
-   "field": "lineup",
-   "kept": [
-    "Q107109160",
-    "Q107109351",
-    "Q107109477",
-    "Q107109558",
-    "Q107109855",
-    "Q107109858",
-    "Q107109871"
-   ],
-   "other": [
-    "Hojin",
-    "YUAN",
-    "Seungyong , formerly W.D",
-    "Hyeonmin",
-    "EOS",
-    "Myeong",
-    "SOON"
-   ],
+   "id": "Q107109350",
+   "field": "birthday",
+   "kept": "1999-05-20",
+   "other": "1994-04-25",
    "url": "https://kprofiles.com/ncus-members-profile/"
   },
   {
@@ -2692,38 +1277,6 @@
    "kept": "2023-08-03",
    "other": "2016",
    "url": "https://kprofiles.com/bbgirls-members-profile/"
-  },
-  {
-   "id": "Q125200749",
-   "field": "debut",
-   "kept": "2023-10-25",
-   "other": "2023-12-24",
-   "url": "https://kprofiles.com/dv-ol-members-profile/"
-  },
-  {
-   "id": "Q19609866",
-   "field": "lineup",
-   "kept": [
-    "Q17302045",
-    "Q485511"
-   ],
-   "other": [
-    "Yeot",
-    "Kari"
-   ],
-   "url": "https://kprofiles.com/chamsonyeo-members-profile/"
-  },
-  {
-   "id": "Q110903271",
-   "field": "lineup",
-   "kept": [
-    "Q110903276"
-   ],
-   "other": [
-    "LeNa",
-    "Sana"
-   ],
-   "url": "https://kprofiles.com/6mix-members-profile/"
   }
  ]
 }

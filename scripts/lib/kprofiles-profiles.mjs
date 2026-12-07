@@ -3,7 +3,7 @@
 // la nota in fondo a ogni pagina: niente copia-incolla dei testi, ma le informazioni si possono
 // usare mettendo il link). Funzioni pure: niente rete qui.
 
-import { normalize } from '../../app/js/core.js';
+import { normalize, romanize, hasHangul } from '../../app/js/core.js';
 import { pageLines, decodeEntities } from './kprofiles.mjs';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -26,6 +26,8 @@ const LEFT_RE = /\b(left|leave|leaving|departure|departed|withdr[ae]w|withdrawal
 export function parseProfile(html) {
   const lines = pageLines(html);
   const out = { title: null, ko: null, count: null, debut: null, fandom: null, color: null, members: [] };
+  // kprofiles mette i gruppi sciolti nella categoria "Disbanded" (anche se ne elenca i membri senza dirlo)
+  out.disbanded = /"articleSection":\[[^\]]*"Disbanded"/.test(html);
   const titleAt = lines.findIndex((l) => /Profiles?\b.*:\s*$/i.test(l) && l.length < 120);
   const start = Math.max(0, titleAt);
   out.title = titleAt >= 0 ? lines[titleAt] : null;
@@ -38,8 +40,13 @@ export function parseProfile(html) {
       .trim() || null;
   const intro = lines.slice(start, start + 6).join(' ');
   out.ko = hangul((intro.match(/\(([^)]*)\)/) || [])[1])[0] || null; // nome coreano del gruppo, es. "(싸이커스)"
-  const deb = intro.match(/debut(?:ed)?\b[^.]*?\bon\s+([A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/);
-  if (deb) out.debut = parseLongDate(deb[1]);
+  // debutto: "They debuted on October 24, 2018". Non la canzone pre-debutto; se ci sono più debutti
+  // (in Cina e poi in Corea, in Giappone e poi in Corea) vale il primo, il più vecchio
+  for (const deb of intro.matchAll(/(?<!pre-)\b(?:debuted|made (?:their|its|her|his)(?: [A-Za-z-]+)? debut)\b([^.]*?)\bon\s+([A-Z][a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/g)) {
+    if (/unit|solo|actor|actress|drama/i.test(deb[1])) continue;
+    const d = parseLongDate(deb[2]);
+    if (d && (!out.debut || d < out.debut)) out.debut = d;
+  }
   const cnt = intro.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)[-\s]member\b/i);
   if (cnt) out.count = Number(cnt[1]) || NUMBERS[cnt[1].toLowerCase()] || null;
 
@@ -81,7 +88,7 @@ export function parseProfile(html) {
 export function cleanStage(s) {
   return String(s || '')
     .replace(/\(.*?\)|\[.*?\]/g, '')
-    .split(/\s+\/\s+/)[0]
+    .split(/\s+\/\s+|\s*,\s*formerly\b/i)[0]
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -116,6 +123,21 @@ export function titleMatches(title, name, groupNames = [], isGroup = false) {
   return groupNames.some((g) => normalize(m[2]).includes(normalize(g)));
 }
 
+// "호영" e "Hoyoung", "민찬" e "Minchan": stesse lettere a parte le varianti comuni (eo/o, ou/o, oo/u)
+// (e g/k, d/t, b/p, r/l, che si scrivono in tutti e due i modi: "강민" → "Gangmin" o "Kangmin")
+const loose = (x) =>
+  normalize(x)
+    .replace(/eo|ou|oo/g, (m) => ({ eo: 'o', ou: 'o', oo: 'u' })[m])
+    .replace(/[gdbr]/g, (m) => ({ g: 'k', d: 't', b: 'p', r: 'l' })[m])
+    .replace(/[^a-z]/g, '');
+function romanMatch(ko, stage) {
+  const k = ko.replace(/\s/g, '');
+  const want = loose(stage);
+  if (want.length < 3) return false;
+  const given = k.length === 3 ? loose(romanize(k.slice(1))) : null; // nome senza cognome
+  return loose(romanize(k)) === want || given === want;
+}
+
 // membri della pagina → persone del catalogo (solo dentro quel gruppo, solo se certo)
 export function matchMembers(page, catalog, gid) {
   const ids = (catalog.artists[gid]?.m || []).map((m) => m[0]);
@@ -127,6 +149,12 @@ export function matchMembers(page, catalog, gid) {
       (p) => [p.n, ...(p.al || [])].some((n) => n && normalize(n) === key),
       (p) => p.ko && pm.ko.includes(p.ko),
       (p) => [p.n, p.full].some((n) => n && n.includes(' ') && normalize(n.split(/\s+/).slice(1).join(' ')) === key),
+      // nome vero: "Dawon" con Birth Name "Lee Sang Hyuk" ↔ scheda "Lee Sang-hyuk"
+      (p) => pm.full && [p.n, p.full, ...(p.al || [])].some((n) => n && normalize(n) === normalize(pm.full)),
+      // nome all'occidentale: "Jeromy Batac" ↔ "Jeromy"
+      (p) => /^[A-Za-z]+\s+[A-Za-z]+$/.test(p.n || '') && normalize(p.n.split(/\s+/)[0]) === key,
+      // nome solo in coreano: "호영" ↔ "Hoyoung" (romanizzazione a grandi linee)
+      (p) => [p.n, p.ko].some((n) => n && hasHangul(n) && romanMatch(n, pm.stage)),
       (p) => pm.birth && pm.birth.length === 10 && p.b === pm.birth, // stesso giorno di nascita, nello stesso gruppo
     ];
     let found = null;
@@ -134,6 +162,12 @@ export function matchMembers(page, catalog, gid) {
       const c = ids.filter((id) => !used.has(id) && catalog.people[id] && ok(catalog.people[id]));
       if (c.length === 1) {
         found = c[0];
+        break;
+      }
+      // più schede ma tutte con lo stesso compleanno: è la stessa persona doppia su Wikidata,
+      // si usa la più conosciuta (l'altra viene tolta come doppione)
+      if (c.length > 1 && c.every((id) => prec(catalog.people[id].b) === 10 && catalog.people[id].b === catalog.people[c[0]].b)) {
+        found = c.sort((x, y) => (catalog.people[y].w || 0) - (catalog.people[x].w || 0))[0];
         break;
       }
       if (c.length > 1) break;
@@ -172,6 +206,8 @@ export function verifyGroup(page, catalog, gid, matched) {
 // la pagina è coerente con sé stessa? ("is a 5-member group" e 5 membri attuali elencati)
 export function pageConsistent(page) {
   const current = page.members.filter((m) => !m.former).length;
+  // pagina letta male: più di 3 nomi coreani per una persona vuol dire voci di membri diversi attaccate
+  if (page.members.some((m) => m.ko.length > 3)) return false;
   return current > 0 && (page.count === null || page.count === current);
 }
 
@@ -274,7 +310,8 @@ function applyGroup(catalog, gid, url, page, { conflicts, lineup, people, names 
 
   // formazione: solo se la pagina è coerente con sé stessa
   if (!pageConsistent(page)) return;
-  if (a.end) return; // gruppo sciolto: kprofiles elenca i membri senza dire che è finita
+  if (page.disbanded && !a.end) a.disb = 1; // sciolto secondo kprofiles (Wikidata non ha la data)
+  if (a.end || page.disbanded) return; // gruppo sciolto: kprofiles elenca i membri senza dire che è finita
   const known = new Set(matched.map((m) => m.page));
   for (const { id, page: pm } of matched) {
     const row = a.m.find((r) => r[0] === id);
@@ -292,15 +329,29 @@ function applyGroup(catalog, gid, url, page, { conflicts, lineup, people, names 
   const matchedIds = new Set(matched.map((m) => m.id));
   // doppioni di Wikidata (due schede per la stessa persona, es. "Jungwon" e "Yang Jungwon"):
   // stesso giorno di nascita e stesso nome di un membro già riconosciuto → si toglie il doppione
+  const pageOf = new Map(matched.map((m) => [m.id, m.page]));
   const twinOf = (pid) => {
     const p = catalog.people[pid];
-    if (!p || prec(p.b) !== 10) return null;
+    if (!p) return null;
+    // la scheda in più porta il nome vero o il nome coreano di un membro riconosciuto
+    // ("Lee Sang-hyuk" = Dawon degli SF9, "강민" = Kangmin dei VERIVERY), anche con un compleanno diverso
+    const mine = [p.n, p.full, p.ko, ...(p.al || [])].filter(Boolean);
+    const byName = [...matchedIds].find((mid) => {
+      const pm = pageOf.get(mid);
+      const q = catalog.people[mid];
+      const sameBirth = !p.b || !q.b || p.b === q.b; // col nome vero serve anche lo stesso compleanno
+      return mine.some((n) => (sameBirth && pm.full && normalize(n) === normalize(pm.full)) || (hasHangul(n) && pm.ko.includes(n.replace(/\s/g, ''))));
+    });
+    if (byName) return byName;
+    if (prec(p.b) !== 10) return null;
     const names = [p.n, ...(p.al || [])].map(normalize).filter((x) => x.length >= 3);
     return [...matchedIds].find((mid) => {
       const q = catalog.people[mid];
       if (q.b !== p.b) return false;
       const qn = [q.n, ...(q.al || [])].map(normalize).filter((x) => x.length >= 3);
-      return names.some((x) => qn.some((y) => x.includes(y) || y.includes(x)));
+      if (names.some((x) => qn.some((y) => x.includes(y) || y.includes(x)))) return true;
+      // una scheda col nome in coreano e una in lettere latine ("강민" e "Kangmin")
+      return [p.n, p.ko].some((k) => k && hasHangul(k) && [q.n, ...(q.al || [])].some((n) => n && !hasHangul(n) && romanMatch(k, n)));
     });
   };
   for (const r of a.m.filter((r) => !matchedIds.has(r[0]))) {

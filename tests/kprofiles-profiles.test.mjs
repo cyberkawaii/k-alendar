@@ -169,3 +169,19 @@ test('pagina di un altro gruppo omonimo: membri diversi → non si usa', () => {
   assert.equal(matched.length, 0);
   assert.ok(!verifyGroup(p, cat, 'G1', matched));
 });
+
+test('debutto: non la canzone pre-debutto né il debutto in Giappone; gruppo sciolto dalla categoria', () => {
+  const html = `<script>{"articleSection":["Disbanded","Kpop Boy Groups"]}</script><div class="entry-content"><p>Z Members Profile:</p><p>Z (제트), known pre-debut as Z Kids, is a 2-member boy group. They released the pre-debut song, Hi on July 9, 2018. They made their Japanese debut on May 1, 2019. They made their Korean debut on October 24, 2018..</p><p>Stage Name: Hoyoung<br/>Birthday: January 1st, 2000</p><p>Stage Name: Dawon<br/>Birth Name: Lee Sang Hyuk (이상혁)<br/>Birthday: July 26th, 1994</p></div>`;
+  const p = parseProfile(html);
+  assert.equal(p.debut, '2018-10-24', 'il debutto in Giappone (dopo) non conta');
+  assert.equal(p.disbanded, true);
+  assert.equal(parseProfile(html.replace('"Disbanded",', '')).disbanded, false);
+  // nomi scritti in modo diverso: solo in coreano, nome vero invece del nome d'arte
+  const cat = { artists: { Z: { n: 'Z', m: [['A'], ['B']] } }, people: { A: { n: '호영' }, B: { n: 'Lee Sang-hyuk' } } };
+  assert.deepEqual(matchMembers(p, cat, 'Z').map((m) => m.id), ['A', 'B']);
+  // sciolto: la formazione non si tocca, il gruppo è segnato come sciolto
+  const cat2 = { artists: { Z: { n: 'Z', m: [['A', null, '2019'], ['B', null, '2019']] } }, people: { A: { n: 'Hoyoung' }, B: { n: 'Dawon' } } };
+  const { conflicts } = applyProfiles(cat2, { Z: { url: 'https://example.org/z', page: p } });
+  assert.equal(cat2.artists.Z.disb, 1);
+  assert.deepEqual(conflicts.filter((c) => c.field === 'member'), []);
+});
