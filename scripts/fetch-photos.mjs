@@ -5,6 +5,7 @@
 // Uso:  node scripts/fetch-photos.mjs   (dopo build-catalog.mjs)
 
 import { readFile, writeFile, mkdir, readdir, unlink } from 'node:fs/promises';
+import { sleep } from './lib/util.mjs';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -16,7 +17,6 @@ const PHOTOS = `${root}app/data/photos.json`;
 const IMG = `${root}app/img/`;
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
 const WIDTH = 960; // una delle misure standard di Wikimedia (poi la rimpiccioliamo noi)
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url) {
   for (let i = 0; i < 3; i++) {

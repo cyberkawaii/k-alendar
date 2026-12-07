@@ -5,6 +5,7 @@
 // Una data si usa solo se Wikidata non ce l'ha, o ce l'ha meno precisa e compatibile.
 
 import { compatible } from './catalog-build.mjs';
+import { sleep } from './util.mjs';
 
 const TEMPLATE =
   /\{\{\s*(birth[ _]date[ _]and[ _]age|birth[ _]date|bda|dob|출생일과[ _]나이|출생일|생년월일과[ _]나이|생년월일)\s*\|([^{}]*)\}\}/i;
@@ -39,7 +40,6 @@ export function better(current, found) {
 }
 
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url) {
   for (let i = 0; i < 3; i++) {

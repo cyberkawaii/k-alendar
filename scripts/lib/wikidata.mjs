@@ -3,12 +3,15 @@
 // - un User-Agent che dica chi siamo;
 // - poche richieste, una alla volta, con una pausa tra l'una e l'altra.
 
+import { sleep, chunks } from './util.mjs';
+
+export { chunks };
+
 const ENDPOINT = 'https://query.wikidata.org/sparql';
 const USER_AGENT = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
 const PAUSE_MS = 1200;
 
 let last = 0;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function sparql(query, { retries = 4 } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -58,10 +61,5 @@ function flatten(row) {
   return out;
 }
 
-export function chunks(list, size) {
-  const out = [];
-  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
-  return out;
-}
 
 export const values = (ids) => ids.map((id) => `wd:${id}`).join(' ');

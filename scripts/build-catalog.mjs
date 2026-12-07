@@ -3,6 +3,7 @@
 // Scrive app/data/catalog.json e catalog/report.json (avvisi, senza dati personali di nessuno).
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { readJson } from './lib/util.mjs';
 import { fileURLToPath } from 'node:url';
 import { sparql, chunks, values } from './lib/wikidata.mjs';
 import { buildCatalog, looksIncomplete } from './lib/catalog-build.mjs';
@@ -15,13 +16,6 @@ const OVERRIDES = `${root}catalog/overrides.json`;
 
 const KPOP = 'wd:Q213665';
 
-async function readJson(path) {
-  try {
-    return JSON.parse(await readFile(path, 'utf8'));
-  } catch {
-    return null;
-  }
-}
 
 async function main() {
   const overrides = (await readJson(OVERRIDES)) || {};

@@ -9,6 +9,7 @@
 //   cambi di formazione in catalog/kprofiles-lineup.json (da controllare a mano se serve)
 // - interruttore: catalog/sources.json → "kprofiles": { "enabled": false }
 import { readFile, writeFile } from 'node:fs/promises';
+import { readJson as readJsonFile, sleep } from './lib/util.mjs';
 import { parseProfile, titleMatches, matchMembers, verifyGroup, applyProfiles, profileSlug, slugCandidates, applyNewEntries, isKpopPage, memberOf } from './lib/kprofiles-profiles.mjs';
 import { normalize } from '../app/js/core.js';
 
@@ -22,14 +23,7 @@ const NEW_LIMIT = Number(process.env.NEW_LIMIT ?? 300); // pagine nuove (artisti
 const NEW_AGE = 60 * DAY;
 const PAUSE = 1200;
 const VERSION = 5; // cambia quando cambia quello che si salva di ogni pagina
-const readJson = async (p, fb) => {
-  try {
-    return JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
-  } catch {
-    return fb;
-  }
-};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const readJson = (p, fb) => readJsonFile(new URL(p, ROOT), fb);
 
 const config = await readJson('catalog/sources.json', {});
 const catalogPath = new URL('app/data/catalog.json', ROOT);

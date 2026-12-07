@@ -76,6 +76,9 @@ function followButton(id) {
 const fmt = (d) => formatPartialDate(d, currentLang());
 const precisionNote = (d) => (!d ? '' : d.length === 4 ? t('det.yearOnly') : d.length === 7 ? t('det.monthOnly') : '');
 
+// Un artista o una persona del catalogo, dal codice.
+const itemOf = (id) => index.catalog.artists[id] || index.catalog.people[id];
+const fmtStamp = (d) => new Date(d).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' });
 const artistName = (id) => index.catalog.artists[id]?.n || index.personLabel(id);
 const isGroup = (id) => Boolean(index.catalog.artists[id]);
 
@@ -178,7 +181,7 @@ function factCard() {
 }
 
 function filterChips() {
-  const ids = store.followedIds().filter((id) => index.catalog.artists[id] || index.catalog.people[id]);
+  const ids = store.followedIds().filter((id) => itemOf(id));
   if (ids.length < 2) return '';
   const hidden = store.get().hidden;
   const anyHidden = ids.some((id) => hidden[id]);
@@ -229,7 +232,7 @@ function eventRow(ev) {
   const hidden = store.get().hidden;
   const color = colorFor(ev, (id) => store.colorOf(id), hidden) || 'var(--accent)';
   const main = evMainId(ev);
-  const known = main && (index.catalog.artists[main] || index.catalog.people[main]);
+  const known = main && itemOf(main);
   return `<button class="ev" data-event="${esc(ev.key)}" style="--c:${color}">
       ${known ? ph(main, artistName(main), { size: 'sm', round: !isGroup(main) }) : `<span class="ph ph-sm">${EV_ICON[ev.type] || '•'}</span>`}
       <span class="ev-main">
@@ -375,7 +378,7 @@ function openEvent(key) {
   const ev = lastEvents.get(key);
   if (!ev) return;
   const main = evMainId(ev);
-  const known = main && (index.catalog.artists[main] || index.catalog.people[main]);
+  const known = main && itemOf(main);
   const when = ev.month ? fmt(ev.month) : fmt(ev.date);
   const timeLine = ev.localTime
     ? `${t('ev.timeLocal', { t: ev.localTime })}${ev.time && ev.tz ? ` · ${t('ev.timeOrig', { t: ev.time, place: ev.tz.split('/').pop().replace(/_/g, ' ') })}` : ''}`
@@ -401,9 +404,9 @@ function openEvent(key) {
 
 function renderMine() {
   if (!needCatalog()) return;
-  const ids = store.followedIds().filter((id) => index.catalog.artists[id] || index.catalog.people[id]);
+  const ids = store.followedIds().filter((id) => itemOf(id));
   // seguiti ma non più nel catalogo (codice cambiato o scheda tolta): si mostrano, così si possono togliere
-  const lost = store.followedIds().filter((id) => !index.catalog.artists[id] && !index.catalog.people[id]);
+  const lost = store.followedIds().filter((id) => !itemOf(id));
   const lostBlock = lost.length
     ? `<h3>${esc(t('mine.lost'))} · ${lost.length}</h3><p class="muted small">${esc(t('mine.lostHelp'))}</p><div class="mine-grid">${lost
         .map((id) => `<div class="mine-card"><span class="ph ph-md no-photo">?</span><div class="row-main"><div class="row-title">${esc(id)}</div></div><button class="btn small danger" data-unfollow="${esc(id)}">${esc(t('mine.remove'))}</button></div>`)
@@ -565,10 +568,10 @@ function renderSettings() {
     </div>
     <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('set.data'))}</span>
-        ${generated ? `<span>${esc(t('set.catalogDate', { d: new Date(generated).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' }) }))}</span>` : ''}
+        ${generated ? `<span>${esc(t('set.catalogDate', { d: fmtStamp(generated) }))}</span>` : ''}
         <span class="muted small">${esc(t('set.catalogSource'))}</span>
         <span class="muted small">${esc(t('set.kprofiles'))} <a href="https://kprofiles.com/comebacks/" target="_blank" rel="noopener">kprofiles.com/comebacks ↗</a></span>
-        ${eventsData.generated ? `<span class="muted small">${esc(t('set.eventsDate', { d: new Date(eventsData.generated).toLocaleString(currentLang(), { dateStyle: 'long', timeStyle: 'short' }) }))}</span>` : ''}
+        ${eventsData.generated ? `<span class="muted small">${esc(t('set.eventsDate', { d: fmtStamp(eventsData.generated) }))}</span>` : ''}
         <span class="muted small">${esc(t('set.photos'))}</span>
         <span class="muted small">${esc(t('set.privacy'))}</span>
         <span class="muted small">${esc(t('set.version', { v: APP_VERSION }))}</span>
@@ -643,7 +646,7 @@ function fact(label, value, note = '') {
 const dateFact = (label, d) => (d ? fact(label, esc(fmt(d)), precisionNote(d)) : '');
 
 function openDetail(id) {
-  reportTarget = { kind: 'artist', name: artistName(id), id, sources: [(index.catalog.artists[id] || index.catalog.people[id])?.kp || (index.catalog.artists[id] || index.catalog.people[id])?.mkp].filter(Boolean) };
+  reportTarget = { kind: 'artist', name: artistName(id), id, sources: [itemOf(id)?.kp || itemOf(id)?.mkp].filter(Boolean) };
   if (isGroup(id)) openGroup(id);
   else if (index.catalog.people[id]) openPerson(id);
 }

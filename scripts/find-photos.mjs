@@ -10,6 +10,7 @@
 // Uso: node scripts/find-photos.mjs      (LIMIT=n per cercarne al massimo n)
 
 import { readFile, writeFile } from 'node:fs/promises';
+import { readJson, sleep, chunks } from './lib/util.mjs';
 import { fileURLToPath } from 'node:url';
 import { normalize, hasHangul } from '../app/js/core.js';
 import { isFreeLicense } from './lib/commons.mjs';
@@ -21,14 +22,6 @@ const EXTRA = `${root}catalog/photos-extra.json`;
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.5 (K-pop calendar photo finder; open source)';
 const LIMIT = Number(process.env.LIMIT || 5000);
 const RETRY = 30 * 24 * 3600 * 1000;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const readJson = async (p, fb) => {
-  try {
-    return JSON.parse(await readFile(p, 'utf8'));
-  } catch {
-    return fb;
-  }
-};
 
 async function getJson(url) {
   let why = '';
@@ -49,7 +42,6 @@ async function getJson(url) {
   }
   throw new Error(`non risponde (${why}): ${url.slice(0, 120)}`);
 }
-const chunks = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
 
 // ---------- regole (esportate per le prove)
 

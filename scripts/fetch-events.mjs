@@ -5,18 +5,12 @@
 // - se la fonte non risponde, tiene i dati di ieri (l'app mostrerà "fonte non aggiornata dal…")
 // - interruttore: catalog/sources.json → "kprofiles": { "enabled": false } spegne la fonte
 import { readFile, writeFile } from 'node:fs/promises';
+import { readJson as readJsonFile, sleep } from './lib/util.mjs';
 import { monthPageUrl, parseMonthPage, nameIndex, buildEvents, mergeWithPrevious } from './lib/kprofiles.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.3 (calendario comeback, una visita al giorno)';
-const readJson = async (p, fallback) => {
-  try {
-    return JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
-  } catch {
-    return fallback;
-  }
-};
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const readJson = (p, fallback) => readJsonFile(new URL(p, ROOT), fallback);
 const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const config = await readJson('catalog/sources.json', {});
