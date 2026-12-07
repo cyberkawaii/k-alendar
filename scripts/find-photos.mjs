@@ -84,6 +84,15 @@ export function titleFits(title, who) {
   return names.some((n) => nameInTitle(n, title) && (hasHangul(n) || n.replace(/\s/g, '').length >= 5));
 }
 
+// la foto è proprio di questo artista? Una voce di Wikipedia che rimanda al gruppo dà la foto del gruppo
+// intero: se il nome del file porta il nome del gruppo (o del gruppo principale di un sotto-gruppo)
+// e non quello dell'artista, non è la sua foto
+export function ownPhoto(title, who) {
+  const others = (who.others || []).filter(Boolean);
+  if (!others.some((n) => nameInTitle(n, title))) return true;
+  return who.names.filter(Boolean).some((n) => !others.some((o) => normalize(o) === normalize(n)) && nameInTitle(n, title));
+}
+
 // ---------- ricerca
 
 async function main() {
@@ -96,10 +105,11 @@ async function main() {
   for (const [gid, a] of Object.entries(catalog.artists)) for (const r of a.m || []) groupsOf.set(r[0], [...(groupsOf.get(r[0]) || []), a]);
   const who = (id) => {
     const a = catalog.artists[id];
-    if (a) return { id, kind: 'group', names: [a.n, ...(a.al || []), a.ko], extra: [] };
+    const parent = a?.p ? catalog.artists[a.p] : null;
+    if (a) return { id, kind: 'group', names: [a.n, ...(a.al || []), a.ko], extra: [], others: parent ? [parent.n, ...(parent.al || []), parent.ko] : [] };
     const p = catalog.people[id];
     const groups = groupsOf.get(id) || [];
-    return { id, kind: 'person', names: [p.n, ...(p.al || []), p.ko, p.full], extra: [...groups.flatMap((g) => [g.n, ...(g.al || []), g.ko]), p.ko, p.full].filter(Boolean) };
+    return { id, kind: 'person', names: [p.n, ...(p.al || []), p.ko, p.full], extra: [...groups.flatMap((g) => [g.n, ...(g.al || []), g.ko]), p.ko, p.full].filter(Boolean), others: groups.flatMap((g) => [g.n, ...(g.al || []), g.ko]) };
   };
 
   const todo = [...Object.keys(catalog.artists), ...Object.keys(catalog.people)]
@@ -111,6 +121,7 @@ async function main() {
   const cands = new Map(todo.map((id) => [id, []])); // id → [{ file, how }]
   const add = (id, file, how) => {
     const f = file.replace(/^File:/, '');
+    if (!ownPhoto(f, who(id))) return;
     if (!cands.get(id).some((c) => c.file === f)) cands.get(id).push({ file: f, how });
   };
 
@@ -194,7 +205,8 @@ async function main() {
 
   // 3. ricerca su Commons, con controllo severo del nome. STOP_AT=02:52 → si ferma a quell'ora (dopo aver salvato)
   const stopAt = process.env.STOP_AT ? (() => { const [h, m] = process.env.STOP_AT.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return d.getTime(); })() : Infinity;
-  const toSearch = todo.filter((id) => !extra[id] || extra[id].checked !== checked);
+  // spenta di base: con nomi comuni ("Unicorn", "BAIKAL") trova foto di tutt'altro. COMMONS_SEARCH=1 per provarla
+  const toSearch = process.env.COMMONS_SEARCH === '1' ? todo.filter((id) => !extra[id] || extra[id].checked !== checked) : [];
   let n = 0;
   let batch = [];
   let stopped = false;

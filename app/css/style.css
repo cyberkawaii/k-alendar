@@ -377,3 +377,14 @@ h3.is-today { color: var(--accent); }
 
 /* pallino del colore ufficiale */
 .dot { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; vertical-align: -0.05em; border: 1px solid var(--line, rgba(127,127,127,.4)); }
+
+/* consigliati: una riga che scorre di lato */
+.rec-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 42%); gap: 12px; overflow-x: auto; padding: 2px 20px 10px; margin: 0 -20px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rec-row::-webkit-scrollbar { display: none; }
+.rec-row .tile { scroll-snap-align: start; }
+@media (min-width: 700px) { .rec-row { grid-auto-columns: 180px; } }
+
+/* novità nell'avviso di aggiornamento */
+.news { margin: 6px 0 0; padding-left: 20px; line-height: 1.5; }
+.news li + li { margin-top: 6px; }
+.btn.ghost { background: transparent; box-shadow: none; border: 1.5px solid var(--line); color: var(--text); }

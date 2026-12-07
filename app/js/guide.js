@@ -46,10 +46,10 @@ export const GUIDE = {
     {
       h: 'Da dove vengono i dati',
       p: [
-        'Gruppi, membri, compleanni e debutti vengono da <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, un archivio libero collegato a Wikipedia. Alcuni errori sono corretti a mano, sempre con un link alla fonte.',
+        'Gruppi, solisti, membri, compleanni e debutti vengono soprattutto dai profili di <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles</a> (ogni scheda ha il link al suo profilo), e poi da <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, un archivio libero collegato a Wikipedia. Alcuni errori sono corretti a mano, sempre con un link alla fonte.',
         'Regola fissa: se non c’è una fonte, il dato non c’è. Se si conosce solo l’anno o il mese, K-alendar mostra solo quello e non inventa il giorno.',
         'Per questo alcuni gruppi non hanno ancora la data di debutto precisa: si completerà man mano.',
-        'Quando su Wikidata manca una data di nascita, K-alendar la cerca anche su Wikipedia e MusicBrainz, sempre nella pagina di quella persona. Se non la trova, nella scheda c’è scritto “data non ancora disponibile”.',
+        'Quando manca una data di nascita, K-alendar la cerca anche su Wikipedia e MusicBrainz, sempre nella pagina di quella persona. Se non la trova, nella scheda c’è scritto “data non ancora disponibile”.',
         'La fonte principale per gruppi e membri è <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles.com</a>, aggiornata molto in fretta: formazione (chi è entrato e chi è uscito), nomi come li scrivono i fan, compleanni, debutto, fandom e colore ufficiale. In fondo alla scheda c’è il link al profilo. Una pagina si usa solo se i suoi membri corrispondono a quelli del gruppo giusto, così gli omonimi non si confondono.',
         'Se kprofiles e Wikidata danno date diverse, vale quella di kprofiles e compare un avviso con l’altra. Wikidata resta per le foto, per i gruppi che kprofiles non ha e come riserva.',
         'Pochi nomi esistono solo in coreano: sotto compare una traslitterazione automatica (per esempio “Miyao”), che serve solo a leggerli e a cercarli.',
@@ -117,10 +117,10 @@ export const GUIDE = {
     {
       h: 'Where the data comes from',
       p: [
-        'Groups, members, birthdays and debuts come from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, a free database linked to Wikipedia. Some mistakes are fixed by hand, always with a link to the source.',
+        'Groups, soloists, members, birthdays and debuts come mainly from the <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles</a> profiles (every page links to its profile), and then from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, a free database linked to Wikipedia. Some mistakes are fixed by hand, always with a link to the source.',
         'Fixed rule: no source, no data. If only the year or month is known, K-alendar shows just that and never makes up the day.',
         'That’s why some groups don’t have an exact debut date yet: it will be filled in over time.',
-        'When Wikidata lacks a birth date, K-alendar also looks on Wikipedia and MusicBrainz, always on that person’s own page. If none is found, the page says “date not available yet”.',
+        'When a birth date is missing, K-alendar also looks on Wikipedia and MusicBrainz, always on that person’s own page. If none is found, the page says “date not available yet”.',
         'The main source for groups and members is <a href="https://kprofiles.com" target="_blank" rel="noopener">kprofiles.com</a>, which is updated very quickly: lineups (who joined and who left), names as fans write them, birthdays, debut, fandom and official color. The profile link is at the bottom of each page. A page is used only if its members match the right group, so namesakes never get mixed up.',
         'If kprofiles and Wikidata give different dates, the kprofiles one is used and a warning shows the other. Wikidata stays for photos, for groups kprofiles doesn’t have, and as a fallback.',
         'A few names exist only in Korean: an automatic romanization is shown below them (e.g. “Miyao”), just to help read and search them.',

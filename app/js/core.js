@@ -142,6 +142,71 @@ export function search(index, query, kind = 'all') {
   return out.sort((a, b) => b.score - a.score || b.w - a.w || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 }
 
+// Artisti consigliati, calcolati solo sul telefono a partire da chi si segue già:
+// 1. sotto-unità e gruppo principale di un gruppo seguito; 2. gruppi con membri in comune;
+// 3. membri di un gruppo seguito con una carriera da solisti; poi i più conosciuti (in attività).
+// Ritorna [{ id, why, via }]: why = 'unit' | 'shared' | 'solo' | 'popular'
+export function recommend(index, followedIds, max = 12) {
+  const { catalog, groupsOf, subunits } = index;
+  const followed = new Set(followedIds);
+  const per = new Map(); // artista seguito → i suoi consigliati, in ordine
+  const add = (id, why, via) => {
+    if (followed.has(id) || !(catalog.artists[id] || catalog.people[id])) return;
+    const list = per.get(via) || [];
+    if (!list.some((x) => x.id === id)) list.push({ id, why, via });
+    per.set(via, list);
+  };
+  const active = (id) => {
+    const a = catalog.artists[id];
+    return !a || (!a.end && !a.disb);
+  };
+  const fame = (id) => (catalog.artists[id] || catalog.people[id]).w || 0;
+  const byFame = (ids) => [...ids].sort((x, y) => (active(y) ? 1 : 0) - (active(x) ? 1 : 0) || fame(y) - fame(x));
+  const groups = followedIds.filter((id) => catalog.artists[id]);
+  for (const gid of groups) {
+    const a = catalog.artists[gid];
+    for (const s of byFame([...(subunits.get(gid) || []), ...(a.p ? [a.p] : [])])) add(s, 'unit', gid);
+  }
+  for (const gid of groups) {
+    const others = new Set();
+    for (const r of catalog.artists[gid].m || []) for (const g of groupsOf.get(r[0]) || []) if (g.id !== gid && catalog.artists[g.id].p !== gid && catalog.artists[gid].p !== g.id) others.add(g.id);
+    for (const o of byFame(others)) add(o, 'shared', gid);
+  }
+  for (const gid of groups) {
+    const solos = (catalog.artists[gid].m || []).filter((r) => !r[2] && catalog.people[r[0]]?.solo).map((r) => r[0]);
+    for (const p of byFame(solos)) add(p, 'solo', gid);
+  }
+  // a turno un consigliato per ogni artista seguito, al massimo 2 a testa e due terzi del totale;
+  // il resto ai più conosciuti
+  for (const [via, list] of per) per.set(via, [...list].sort((x, y) => (active(y.id) ? 1 : 0) - (active(x.id) ? 1 : 0))); // prima chi è in attività
+  const quota = followedIds.length ? Math.ceil((max * 2) / 3) : 0;
+  const res = new Map();
+  for (let round = 0; round < 2 && res.size < quota; round++) {
+    for (const via of per.keys()) {
+      if (res.size >= quota) break;
+      const next = per.get(via).find((x) => !res.has(x.id));
+      if (next) res.set(next.id, next);
+    }
+  }
+  for (const e of index.entries) {
+    if (res.size >= max) break;
+    if (e.kind === 'group' && active(e.id) && !followed.has(e.id) && !res.has(e.id)) res.set(e.id, { id: e.id, why: 'popular', via: null });
+  }
+  return [...res.values()].slice(0, max);
+}
+
+// "0.10.0" è più nuova di "0.9.2"?
+export function newerVersion(a, b) {
+  const pa = String(a || '').split('.').map(Number);
+  const pb = String(b || '').split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
 // Date con precisione variabile: "2000-03-20", "2000-03", "2000"
 export function formatPartialDate(date, lang = 'it') {
   if (!date) return '';

@@ -7,9 +7,9 @@ import { eventsInRange, inCalKind, visible, colorFor, monthGrid, todayIn, addDay
 import { buildFacts, pickFact } from './facts.js';
 import { buildReminders, buildIcs, eventUtc } from './reminders.js';
 import { buildReport, shareText } from './reports.js';
-import { indexCatalog, search, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
+import { indexCatalog, search, recommend, newerVersion, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize } from './core.js';
 
-export const APP_VERSION = '0.7.0';
+export const APP_VERSION = '0.8.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -443,6 +443,7 @@ function renderCatalog() {
         .join('')}
       <span class="count" id="count"></span>
     </div>
+    <div id="recs"></div>
     <div class="grid" id="results"></div>
     <div id="more"></div>`;
   const q = view.querySelector('#q');
@@ -467,7 +468,27 @@ function tile(id, name, sub, person) {
     </div>`;
 }
 
+// consigliati: solo quando non si sta cercando niente
+function renderRecs() {
+  const box = view.querySelector('#recs');
+  if (!box) return;
+  if (catState.query.trim() || catState.kind !== 'all') {
+    box.innerHTML = '';
+    return;
+  }
+  const recs = recommend(index, store.followedIds(), 12);
+  if (!recs.length) {
+    box.innerHTML = '';
+    return;
+  }
+  const why = (r) => (r.why === 'popular' ? t('rec.popular') : t(`rec.${r.why}`, { g: artistName(r.via) }));
+  box.innerHTML = `<h3>${esc(t(store.followedIds().length ? 'rec.title' : 'rec.titleNew'))}</h3>
+    <div class="rec-row">${recs.map((r) => tile(r.id, artistName(r.id), why(r), !index.catalog.artists[r.id])).join('')}</div>
+    <h3>${esc(t('rec.all'))}</h3>`;
+}
+
 function renderResults() {
+  renderRecs();
   const results = search(index, catState.query, catState.kind);
   const shown = results.slice(0, catState.limit);
   view.querySelector('#count').textContent = t('cat.count', { n: results.length });
@@ -706,7 +727,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -758,6 +779,11 @@ document.addEventListener('click', (e) => {
   else if (d.set === 'notify') setNotify(d.value === 'on');
   else if ('ics' in d) downloadIcs();
   else if ('report' in d) sendReport(d.report);
+  else if ('update' in d) applyUpdate();
+  else if (d.skipupdate) {
+    localStorage.setItem(SKIP_KEY, d.skipupdate);
+    sheet.close();
+  }
   else if ('export' in d) exportChoices();
   else if ('import' in d) view.querySelector('#importFile').click();
   else if (d.swatch) store.setColor(d.swatch, d.value);
@@ -777,10 +803,26 @@ document.addEventListener('change', (e) => {
 });
 
 function exportChoices() {
-  const blob = new Blob([store.exportText()], { type: 'application/json' });
+  saveFile(`k-alendar-${new Date().toISOString().slice(0, 10)}.json`, store.exportText(), 'application/json');
+}
+
+// salva un file: sul sito lo scarica; nell'app Android (dove scaricare non fa nulla) lo scrive nella
+// memoria dell'app e apre il menu Condividi del telefono, da cui si sceglie dove salvarlo
+async function saveFile(name, text, type) {
+  const P = window.Capacitor?.Plugins;
+  if (NATIVE && P?.Filesystem && P?.Share) {
+    try {
+      const { uri } = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+      await P.Share.share({ title: name, files: [uri] });
+    } catch (err) {
+      if (!/cancel/i.test(String(err?.message || err))) toast(t('set.saveFail'));
+    }
+    return;
+  }
+  const blob = new Blob([text], { type });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `k-alendar-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
@@ -867,15 +909,61 @@ function downloadIcs() {
     toast(t('set.icsEmpty'));
     return;
   }
-  const blob = new Blob([buildIcs(items, { name: 'K-alendar' })], { type: 'text/calendar' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'k-alendar.ics';
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  saveFile('k-alendar.ics', buildIcs(items, { name: 'K-alendar' }), 'text/calendar');
 }
+
+// ---------- avviso di aggiornamento
+// Sito: si confronta la versione con app/changelog.json sul sito. App Android: con l'ultima versione
+// pubblicata su GitHub (così l'avviso arriva solo quando l'APK c'è davvero). "Più tardi" la nasconde
+// fino alla versione dopo.
+
+const RELEASES = 'https://github.com/cyberkawaii/k-alendar/releases/latest';
+const SKIP_KEY = 'kalendar.skipUpdate';
+let lastUpdateCheck = 0;
+
+async function checkUpdate() {
+  if (Date.now() - lastUpdateCheck < 30 * 60 * 1000 || !navigator.onLine) return;
+  lastUpdateCheck = Date.now();
+  try {
+    const log = await (await fetch(`${NATIVE ? SITE : ''}changelog.json`, { cache: 'no-store' })).json();
+    let latest = log.versions[0].v;
+    if (NATIVE) {
+      // versione dell'ultimo APK: nelle note della versione c'è "app-version: 0.8.0"
+      const rel = await (await fetch('https://api.github.com/repos/cyberkawaii/k-alendar/releases/latest', { cache: 'no-store' })).json();
+      latest = (String(rel.body || '').match(/app-version:\s*([\d.]+)/) || [])[1];
+      if (!latest) return;
+    }
+    if (!newerVersion(latest, APP_VERSION) || localStorage.getItem(SKIP_KEY) === latest || sheet.open) return;
+    const news = log.versions.filter((x) => newerVersion(x.v, APP_VERSION) && !newerVersion(x.v, latest));
+    const lang = currentLang() === 'it' ? 'it' : 'en';
+    openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
+      <div class="sheet-body">
+        <h2 style="margin:0 0 6px;font-size:1.3rem">✨ ${esc(t('upd.title', { v: latest }))}</h2>
+        <p class="muted small">${esc(t(NATIVE ? 'upd.appHelp' : 'upd.siteHelp'))}</p>
+        ${news.map((x) => `<h3>${esc(t('upd.version', { v: x.v }))}</h3><ul class="news">${(x[lang] || x.en).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}
+        <div class="btn-row" style="margin-top:18px">
+          ${NATIVE ? `<a class="btn" href="${RELEASES}" target="_blank" rel="noopener">${esc(t('upd.download'))}</a>` : `<button class="btn" data-update>${esc(t('upd.reload'))}</button>`}
+          <button class="btn ghost" data-skipupdate="${esc(latest)}">${esc(t('upd.later'))}</button>
+        </div>
+      </div>`);
+  } catch {
+    /* senza connessione o GitHub non risponde: si riprova più tardi */
+  }
+}
+
+async function applyUpdate() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    await reg?.update();
+  } catch {
+    /* niente */
+  }
+  location.reload();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkUpdate();
+});
 
 // ---------- tema, lingua e avvio
 
@@ -950,6 +1038,7 @@ async function loadData() {
   }
   render();
   syncReminders();
+  setTimeout(checkUpdate, 3000);
 }
 
 applyTheme(store.get().theme);

@@ -1,0 +1,119 @@
+{
+  "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
+  "versions": [
+    {
+      "v": "0.8.0",
+      "date": "2026-12-07",
+      "it": [
+        "Molti più artisti: il robot aggiunge da solo i gruppi, i duo, i sotto-gruppi e i solisti K-pop attivi che hanno un profilo su kprofiles ma mancavano nel catalogo (per esempio NINE.i, EXO-KASE, QQQ, Yoon Seobin), con i membri e il link al profilo.",
+        "App Android: «Salva in un file» ora funziona. Apre il menu Condividi del telefono, da cui scegli dove salvare il file (File, Drive…).",
+        "Membri mancanti in alcuni gruppi (per esempio LNGSHOT, ALPHA DRIVE ONE): ora la pagina kprofiles viene trovata anche quando il suo indirizzo usa un vecchio nome, e i nomi con «ONE» non confondono più il conteggio dei membri.",
+        "Compleanni letti anche dalle pagine kprofiles che scrivono «Birthdate» invece di «Birthday».",
+        "Artisti consigliati: nel Catalogo, sopra l'elenco, una riga «Consigliati per te» con sotto-unità, gruppi con membri in comune e solisti legati agli artisti che segui; se non segui ancora nessuno, i più conosciuti. Il calcolo avviene solo sul tuo telefono.",
+        "Avviso di aggiornamento: quando esce una nuova versione del sito o dell'app compare un riquadro con le novità e il bottone per aggiornare.",
+        "Più foto: per gli artisti che non ne avevano, il robot cerca una foto libera anche nelle voci di Wikipedia e nelle categorie di Wikimedia Commons, controllando che sia proprio di quell'artista e non del gruppo intero; sempre con autore e licenza nella scheda.",
+        "Descrizioni complete delle novità su GitHub, per ogni versione."
+      ],
+      "en": [
+        "Many more artists: the robot adds by itself the active K-pop groups, duos, sub-units and soloists that have a kprofiles profile but were missing from the catalog (for example NINE.i, EXO-KASE, QQQ, Yoon Seobin), with members and a link to the profile.",
+        "Android app: “Save to a file” now works. It opens your phone's share menu, where you pick where to save the file (Files, Drive…).",
+        "Missing members in some groups (for example LNGSHOT, ALPHA DRIVE ONE): the kprofiles page is now found even when its address uses an old name, and names with “ONE” no longer confuse the member count.",
+        "Birthdays also read from kprofiles pages that say “Birthdate” instead of “Birthday”.",
+        "Recommended artists: in the Catalog, above the list, a “Recommended for you” row with subunits, groups sharing members and soloists related to the artists you follow; if you don't follow anyone yet, the best known ones. Worked out only on your phone.",
+        "Update notice: when a new version of the website or the app is out, a box shows what's new and a button to update.",
+        "More photos: for artists without one, the robot also looks for a free photo in Wikipedia articles and Wikimedia Commons categories, checking that it really shows that artist and not the whole group; always with author and license on the artist page.",
+        "Full descriptions of what's new on GitHub, for every version."
+      ]
+    },
+    {
+      "v": "0.7.0",
+      "date": "2026-12-07",
+      "it": [
+        "Calendario in due viste: «Uscite» (comeback, album, singoli, debutti) e «Ricorrenze» (compleanni e anniversari). Si sceglie in alto e l'app ricorda la scelta.",
+        "Gruppi sciolti riconosciuti (con il bollino «Sciolto»), anche quando Wikidata non ha la data di scioglimento.",
+        "Date di debutto più giuste: non più la data della canzone pre-debutto; per i gruppi che hanno debuttato prima all'estero vale il primo debutto.",
+        "Tolte le schede doppie di alcune persone (per esempio Dawon degli SF9, Kangmin dei VERIVERY)."
+      ],
+      "en": [
+        "Calendar in two views: “Releases” (comebacks, albums, singles, debuts) and “Occasions” (birthdays and anniversaries). Pick one at the top; the app remembers it.",
+        "Disbanded groups recognized (with a “Disbanded” badge), even when Wikidata has no end date.",
+        "More accurate debut dates: no longer the date of a pre-debut song; for groups that debuted abroad first, the first debut counts.",
+        "Removed duplicate entries for some people (for example SF9's Dawon, VERIVERY's Kangmin)."
+      ]
+    },
+    {
+      "v": "0.6.0",
+      "date": "2026-12-07",
+      "it": [
+        "Segnalazioni: «Segnala un errore» in ogni evento e artista, «Segnala un evento mancante» nelle Impostazioni. L'app prepara un messaggio (evento o artista, fonte, versione: nessun tuo dato) e apre la condivisione del telefono, così scegli tu a chi mandarlo."
+      ],
+      "en": [
+        "Reports: “Report a mistake” on every event and artist, “Report a missing event” in Settings. The app writes a message (event or artist, source, version: none of your data) and opens your phone's share menu, so you choose who gets it."
+      ]
+    },
+    {
+      "v": "0.5.0",
+      "date": "2026-12-07",
+      "it": [
+        "App per Android: si installa dalla pagina Releases di GitHub, legge i dati nuovi dal sito ogni giorno e funziona anche senza connessione.",
+        "Promemoria: nell'app Android una notifica il giorno di ogni evento (alle 9, o all'ora dell'uscita); sul sito e su iPhone il bottone «Aggiungi al calendario» scarica un file con gli eventi dei prossimi 12 mesi.",
+        "Bottone «Curiosità su kprofiles» nella scheda di ogni artista."
+      ],
+      "en": [
+        "Android app: install it from the GitHub Releases page; it reads fresh data from the website every day and also works offline.",
+        "Reminders: in the Android app, a notification on the day of each event (at 9 am, or at release time); on the website and iPhone, “Add to calendar” downloads a file with the next 12 months of events.",
+        "“Fun facts on kprofiles” button on every artist page."
+      ]
+    },
+    {
+      "v": "0.4.0",
+      "date": "2026-12-06",
+      "it": [
+        "Profili di kprofiles come fonte principale: formazioni aggiornate (membri entrati e usciti), nomi d'arte come li usano i fan, nome del fandom, colore ufficiale e date più precise, con il link al profilo.",
+        "Quando due fonti non sono d'accordo su una data, la scheda mostra anche l'altra data con il suo link."
+      ],
+      "en": [
+        "kprofiles profiles as the main source: up-to-date lineups (members who joined and left), stage names as fans use them, fandom name, official color and more precise dates, with a link to the profile.",
+        "When two sources disagree on a date, the page also shows the other date with its link."
+      ]
+    },
+    {
+      "v": "0.3.0",
+      "date": "2026-12-06",
+      "it": [
+        "Robot giornaliero: ogni giorno legge le liste mensili di comeback, debutti e uscite di kprofiles (usate con il loro permesso, con credito e link) e aggiorna il calendario.",
+        "Se una fonte si ferma, i dati restano e l'app avvisa da quando non è aggiornata."
+      ],
+      "en": [
+        "Daily robot: every day it reads kprofiles' monthly lists of comebacks, debuts and releases (used with their permission, with credit and a link) and updates the calendar.",
+        "If a source stops, the data stays and the app says since when it hasn't been updated."
+      ]
+    },
+    {
+      "v": "0.2.0",
+      "date": "2026-12-06",
+      "it": [
+        "Calendario mese per mese e lista dei prossimi 30 giorni, con il filtro per artista e i colori dei gruppi.",
+        "Compleanni dei membri e anniversari di debutto, orari nel tuo fuso orario.",
+        "Funziona anche senza connessione. Tema scuro OLED con accento viola."
+      ],
+      "en": [
+        "Month-by-month calendar and next-30-days list, with an artist filter and group colors.",
+        "Members' birthdays and debut anniversaries, times in your own time zone.",
+        "Works offline too. OLED dark theme with a violet accent."
+      ]
+    },
+    {
+      "v": "0.1.0",
+      "date": "2026-12-06",
+      "it": [
+        "Catalogo di gruppi, solisti e membri (da Wikidata), con ricerca anche per nome coreano e foto libere.",
+        "Scegli gli artisti che segui e i loro colori; le scelte restano solo sul tuo telefono, con la possibilità di salvarle in un file."
+      ],
+      "en": [
+        "Catalog of groups, soloists and members (from Wikidata), with search also by Korean name and free photos.",
+        "Pick the artists you follow and their colors; your choices stay only on your phone, and you can save them to a file."
+      ]
+    }
+  ]
+}

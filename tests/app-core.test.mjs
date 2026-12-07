@@ -73,3 +73,40 @@ test('salvataggi: si accettano solo file di K-alendar, puliti', () => {
   assert.throws(() => parseBackup('{"follow":{}}'), /not-backup/);
   assert.throws(() => parseBackup('{"app":"K-alendar","follow":[]}'), /not-backup/);
 });
+
+test('consigliati: prima i legati a chi segui, poi i più conosciuti in attività', async () => {
+  const { indexCatalog, recommend } = await import('../app/js/core.js');
+  const catalog = {
+    artists: {
+      G: { n: 'Main', w: 50, m: [['P1'], ['P2']] },
+      U: { n: 'Unit', w: 5, p: 'G', m: [['P1']] },
+      O: { n: 'Other', w: 10, m: [['P2'], ['P9']] },
+      B: { n: 'Big', w: 99, m: [['P5']] },
+      D: { n: 'Disbanded', w: 98, end: '2019', m: [] },
+    },
+    people: { P1: { n: 'Uno', solo: 1, w: 3 }, P2: { n: 'Due' }, P5: { n: 'Cinque' }, P9: { n: 'Nove' } },
+  };
+  const idx = indexCatalog(catalog);
+  const r = recommend(idx, ['G'], 6);
+  assert.deepEqual(r.map((x) => `${x.id}:${x.why}`), ['U:unit', 'O:shared', 'B:popular'], 'al massimo 2 per artista seguito');
+  assert.deepEqual(recommend(idx, [], 2).map((x) => x.id), ['B', 'G'], 'senza artisti seguiti: i più conosciuti, non quelli sciolti');
+});
+
+test('versioni: quale è più nuova', async () => {
+  const { newerVersion } = await import('../app/js/core.js');
+  assert.ok(newerVersion('0.10.0', '0.9.2'));
+  assert.ok(newerVersion('1.0', '0.99.99'));
+  assert.ok(!newerVersion('0.8.0', '0.8.0'));
+  assert.ok(!newerVersion('0.7.9', '0.8.0'));
+  assert.ok(!newerVersion(undefined, '0.8.0'));
+});
+
+test('elenco delle novità: in ordine, dalla più nuova, con testo in italiano e inglese', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { newerVersion } = await import('../app/js/core.js');
+  const log = JSON.parse(readFileSync(new URL('../app/changelog.json', import.meta.url)));
+  const main = readFileSync(new URL('../app/js/main.js', import.meta.url), 'utf8');
+  assert.equal(log.versions[0].v, main.match(/APP_VERSION = '([\d.]+)'/)[1], 'la prima novità è la versione dell’app');
+  for (let i = 1; i < log.versions.length; i++) assert.ok(newerVersion(log.versions[i - 1].v, log.versions[i].v));
+  for (const x of log.versions) assert.ok(x.it.length && x.it.length === x.en.length, x.v);
+});

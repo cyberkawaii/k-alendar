@@ -9,7 +9,8 @@
 //   cambi di formazione in catalog/kprofiles-lineup.json (da controllare a mano se serve)
 // - interruttore: catalog/sources.json → "kprofiles": { "enabled": false }
 import { readFile, writeFile } from 'node:fs/promises';
-import { parseProfile, titleMatches, matchMembers, verifyGroup, applyProfiles, profileSlug, slugCandidates } from './lib/kprofiles-profiles.mjs';
+import { parseProfile, titleMatches, matchMembers, verifyGroup, applyProfiles, profileSlug, slugCandidates, applyNewEntries, isKpopPage, memberOf } from './lib/kprofiles-profiles.mjs';
+import { normalize } from '../app/js/core.js';
 
 const ROOT = new URL('../', import.meta.url);
 const UA = process.env.KALENDAR_UA || 'K-alendar/0.4 (calendario comeback, poche visite al giorno)';
@@ -17,8 +18,10 @@ const LIMIT = Number(process.env.LIMIT || 250);
 const DAY = 24 * 3600 * 1000;
 const MAX_AGE = 30 * DAY;
 const MISSING_AGE = 7 * DAY;
+const NEW_LIMIT = Number(process.env.NEW_LIMIT ?? 300); // pagine nuove (artisti che Wikidata non ha) lette per giro
+const NEW_AGE = 60 * DAY;
 const PAUSE = 1200;
-const VERSION = 4; // cambia quando cambia quello che si salva di ogni pagina
+const VERSION = 5; // cambia quando cambia quello che si salva di ogni pagina
 const readJson = async (p, fb) => {
   try {
     return JSON.parse(await readFile(new URL(p, ROOT), 'utf8'));
@@ -32,6 +35,7 @@ const config = await readJson('catalog/sources.json', {});
 const catalogPath = new URL('app/data/catalog.json', ROOT);
 const catalog = JSON.parse(await readFile(catalogPath, 'utf8'));
 const cache = await readJson('catalog/kprofiles-cache.json', {});
+const fresh = await readJson('catalog/kprofiles-new.json', { list: null, pages: {} });
 
 if (config.kprofiles?.enabled === false) {
   console.log('kprofiles spento: non applico i profili.');
@@ -83,7 +87,25 @@ async function checkGroup(gid) {
     if (!verifyGroup(page, catalog, gid, matchMembers(page, catalog, gid))) continue;
     return { v: VERSION, url: r.url, page };
   }
-  return { v: VERSION, url: null };
+  return { v: VERSION, url: null, memberPages: await memberPages(a) };
+}
+
+// nessuna pagina di gruppo: pagine dei membri il cui indirizzo finisce col nome del gruppo
+// ("woojin-lngshot-profile-and-facts") e il cui titolo lo dice ("Woojin (LNGSHOT) Profile")
+const slugKey = (t) => normalize(String(t || '').replace(/&/g, ' and ')).replace(/[^a-z0-9]/g, '');
+async function memberPages(a) {
+  const names = [a.n, ...(a.al || [])];
+  const keys = names.map(slugKey).filter((k) => k.length >= 3);
+  const flat = (s) => s.base.replace(/-/g, '');
+  const cands = SLUGS.filter((s) => !s.group && keys.some((k) => flat(s).endsWith(k) && flat(s) !== k)).slice(0, 15);
+  const out = [];
+  for (const c of cands) {
+    const page = parseProfile(await (await get(c.url)).text());
+    const role = memberOf(page.pageTitle, names);
+    if (!role || page.members.length !== 1) continue;
+    out.push({ url: c.url, role, member: page.members[0] });
+  }
+  return out.length ? out : undefined;
 }
 
 async function checkPerson(pid) {
@@ -113,7 +135,7 @@ const stale = (x) => {
   return age(c) > (c.url ? MAX_AGE : MISSING_AGE);
 };
 const todo = [
-  ...Object.keys(catalog.artists).map((id) => ({ id, kind: 'g', w: catalog.artists[id].w || 0 })),
+  ...Object.keys(catalog.artists).filter((id) => !catalog.artists[id].kpOnly).map((id) => ({ id, kind: 'g', w: catalog.artists[id].w || 0 })),
   ...Object.entries(catalog.people)
     .filter(([id, p]) => p.solo && !p.kpOnly && !groupNames(id).length)
     .map(([id, p]) => ({ id, kind: 'p', w: p.w || 0 })),
@@ -144,7 +166,108 @@ for (const [i, x] of todo.entries()) {
   }
 }
 
+// ---- artisti che ha solo kprofiles: gruppi, duo, sotto-gruppi e solisti K-pop delle sue categorie
+// L'elenco si chiede per categoria (poche richieste, una volta a settimana); si leggono solo le pagine
+// che non sono già di un artista del catalogo, al massimo NEW_LIMIT per giro.
+const CATS = { g: [12, 28, 741, 244, 207157], p: [249] }; // boy, girl, co-ed, duo, unit · solisti
+const SKIP = [6660, 145717, 14330, 175364, 16739]; // sciolti, pre-debutto, bambini, temporanei, trainee
+async function listCategory(kind) {
+  const out = [];
+  for (let page = 1; page < 60; page++) {
+    const res = await fetch(`https://kprofiles.com/wp-json/wp/v2/posts?categories=${CATS[kind].join(',')}&categories_exclude=${SKIP.join(',')}&per_page=100&page=${page}&_fields=link`, { headers: { 'User-Agent': UA } });
+    await sleep(PAUSE);
+    if (res.status === 400) break; // pagine finite
+    if (!res.ok) throw new Error(`HTTP ${res.status} elenco ${kind}`);
+    const rows = await res.json();
+    for (const r of rows) {
+      const s = profileSlug(r.link);
+      if (s && s.group === (kind === 'g')) out.push({ url: s.url, base: s.base, kind });
+    }
+    if (rows.length < 100) break;
+  }
+  return out;
+}
+let claimed = new Set();
+if (NEW_LIMIT > 0) {
+  try {
+    if (!fresh.list || now - Date.parse(fresh.list.checked) > 7 * DAY) {
+      fresh.list = { checked: new Date().toISOString(), items: [...(await listCategory('g')), ...(await listCategory('p'))] };
+      console.log(`Elenco kprofiles: ${fresh.list.items.length} pagine di artisti K-pop.`);
+    }
+    claimed = new Set([...Object.values(cache).map((c) => c?.url), ...Object.values(catalog.artists).filter((a) => !a.kpOnly).map((a) => a.kp), ...Object.values(catalog.people).filter((p) => !p.kpOnly).map((p) => p.kp)].filter(Boolean));
+    const due = fresh.list.items
+      .filter((x) => !claimed.has(x.url))
+      .filter((x) => !fresh.pages[x.url] || fresh.pages[x.url].v !== VERSION || now - Date.parse(fresh.pages[x.url].checked) > NEW_AGE)
+      .slice(0, NEW_LIMIT);
+    console.log(`Pagine nuove da leggere: ${due.length}.`);
+    let n = 0;
+    for (const x of due) {
+      try {
+        const page = parseProfile(await (await get(x.url)).text());
+        // si salva solo quello che serve (niente testi)
+        fresh.pages[x.url] = { v: VERSION, checked: new Date().toISOString(), base: x.base, kind: x.kind, page: isKpopPage(page, x.kind) ? page : null };
+      } catch (err) {
+        errors++;
+        console.error(`  ${x.url}: ${err.message}`);
+        if (errors > 20) break;
+      }
+      if (++n % 50 === 0) {
+        console.log(`  ${n}/${due.length} pagine nuove lette`);
+        await writeFile(new URL('catalog/kprofiles-new.json', ROOT), JSON.stringify(fresh));
+      }
+    }
+  } catch (err) {
+    console.error(`Artisti nuovi da kprofiles: ${err.message}`);
+    process.exitCode = 2;
+  }
+}
+
+// pagine di gruppo dell'elenco per categorie che portano il nome di un gruppo del catalogo rimasto
+// senza pagina (l'indirizzo usa un vecchio nome, es. LNGSHOT → "more-vision-boys-members-profile"):
+// si usano per quel gruppo, se i membri combaciano
+{
+  const byName = new Map();
+  for (const [id, a] of Object.entries(catalog.artists)) {
+    if (a.kpOnly || cache[id]?.url) continue;
+    for (const n of [a.n, ...(a.al || [])]) {
+      const k = normalize(n || '');
+      if (k.length >= 2) byName.set(k, byName.has(k) && byName.get(k) !== id ? null : id);
+    }
+  }
+  for (const [url, c] of Object.entries(fresh.pages || {})) {
+    if (c.kind !== 'g' || !c.page?.name) continue;
+    const gid = byName.get(normalize(c.page.name.replace(/\s+Members?$/i, '')));
+    if (!gid || cache[gid]?.url) continue;
+    // stesso nome: basta che i membri riconosciuti abbiano lo stesso compleanno (LNGSHOT: Wikidata conosce solo Ryul)
+    const matched = matchMembers(c.page, catalog, gid);
+    const sameBirth = matched.length && matched.every(({ id, page: pm }) => !pm.birth || !catalog.people[id].b || pm.birth.startsWith(catalog.people[id].b));
+    if (!sameBirth && !verifyGroup(c.page, catalog, gid, matched)) continue;
+    cache[gid] = { v: VERSION, url, page: c.page, checked: c.checked };
+    console.log(`  ${catalog.artists[gid].n}: pagina trovata dall'elenco per categorie (${url})`);
+  }
+}
+
 const { conflicts, lineup } = applyProfiles(catalog, cache);
+
+let added = [];
+if (NEW_LIMIT > 0 && fresh.list) {
+  for (const c of Object.values(cache)) if (c?.url) claimed.add(c.url); // anche le pagine appena collegate
+  // le schede fatte solo da kprofiles si rifanno da capo a ogni giro (così una pagina ora collegata a un
+  // artista di Wikidata non lascia doppioni); le persone che un altro gruppo usa restano
+  const gone = new Set(Object.values(fresh.pages).map((c) => `kp-${c.base}`));
+  for (const id of gone) delete catalog.artists[id];
+  const used = new Set(Object.values(catalog.artists).flatMap((a) => (a.m || []).map((r) => r[0])));
+  for (const [pid, p] of Object.entries(catalog.people)) {
+    if (!p.kpOnly || used.has(pid)) continue;
+    if (gone.has(pid) || [...gone].some((g) => pid.startsWith(`${g}-`))) delete catalog.people[pid];
+  }
+  const listed = new Set(fresh.list.items.map((x) => x.url));
+  const entries = Object.entries(fresh.pages)
+    .filter(([url]) => listed.has(url) && !claimed.has(url))
+    .map(([url, c]) => ({ url, ...c }));
+  added = applyNewEntries(catalog, entries);
+}
+await writeFile(new URL('catalog/kprofiles-new.json', ROOT), JSON.stringify(fresh));
 
 await writeFile(new URL('catalog/kprofiles-cache.json', ROOT), JSON.stringify(cache));
 await writeFile(catalogPath, JSON.stringify(catalog));
@@ -152,4 +275,6 @@ await writeFile(new URL('catalog/kprofiles-conflicts.json', ROOT), JSON.stringif
 await writeFile(new URL('catalog/kprofiles-lineup.json', ROOT), JSON.stringify({ note: 'Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).', lineup }, null, 1));
 const withUrl = Object.values(cache).filter((c) => c.url).length;
 console.log(`Fatto: ${todo.length} controllati ora (${found} trovati), ${withUrl} profili in tutto, ${lineup.length} cambi di formazione, ${conflicts.length} conflitti.`);
+const count = (c) => added.filter((x) => x.change === c).length;
+console.log(`Solo su kprofiles: ${count('new-group')} gruppi e ${count('new-solo')} solisti aggiunti, ${count('solo')} membri segnati anche come solisti.`);
 if (errors > 20) process.exitCode = 2;

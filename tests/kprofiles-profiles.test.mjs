@@ -1,7 +1,7 @@
 // Prove con una pagina profilo inventata nello stile di kprofiles.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseProfile, parseLongDate, colorCode, titleMatches, matchMembers, verifyGroup, applyProfiles } from '../scripts/lib/kprofiles-profiles.mjs';
+import { parseProfile, parseLongDate, colorCode, titleMatches, matchMembers, verifyGroup, applyProfiles, applyNewEntries, isKpopPage, memberOf } from '../scripts/lib/kprofiles-profiles.mjs';
 
 const page = `<style>.entry-content{x:1}</style><div class="entry-content"><p>Add CommentStarlight Members Profile and Facts:</p>
 <p>Starlight (스타라이트) is a 3-member girl group. They debuted on April 2nd, 2019, with “Nova”.</p>
@@ -184,4 +184,37 @@ test('debutto: non la canzone pre-debutto né il debutto in Giappone; gruppo sci
   const { conflicts } = applyProfiles(cat2, { Z: { url: 'https://example.org/z', page: p } });
   assert.equal(cat2.artists.Z.disb, 1);
   assert.deepEqual(conflicts.filter((c) => c.field === 'member'), []);
+});
+
+test('artisti che ha solo kprofiles: sotto-gruppo con membri già noti, gruppo nuovo, solista', () => {
+  const unit = parseProfile(`<script>{"articleSection":["Kpop Boy Groups","Units"]}</script><div class="entry-content"><p>Duo (Moon Sub-Unit) Members Profile:</p><p>Duo is a 2-member unit of Moon.</p><p>Stage Name: Aro (아로)<br/>Birth Name: Kim Aro (김아로)<br/>Birthdate: May 1, 2000</p><p>Stage Name: Bin (빈)<br/>Birthday: June 2, 2001</p></div>`);
+  assert.equal(unit.members[0].birth, '2000-05-01', '"Birthdate" come "Birthday"');
+  const solo = parseProfile(`<script>{"articleSection":["Korean Actors","Kpop Solo Singers"]}</script><div class="entry-content"><p>Stage Name: Sol (솔)<br/>Birthday: March 3, 1999</p></div>`);
+  const gone = parseProfile(`<script>{"articleSection":["Disbanded","Kpop Girl Groups"]}</script><div class="entry-content"><p>Old Members Profile:</p><p>Stage Name: X<br/>Birthday: March 3, 1990</p></div>`);
+  assert.equal(isKpopPage(unit, 'g'), true);
+  assert.equal(isKpopPage(solo, 'p'), true);
+  assert.equal(isKpopPage(gone, 'g'), false, 'sciolto: non si aggiunge');
+  const cat = { artists: { M: { n: 'Moon', m: [['A']] } }, people: { A: { n: 'Aro', ko: '김아로', b: '2000-05-01' } } };
+  const added = applyNewEntries(cat, [
+    { url: 'u1', base: 'duo-moon-sub-unit', kind: 'g', page: unit },
+    { url: 'u2', base: 'sol', kind: 'p', page: solo },
+    { url: 'u3', base: 'old', kind: 'g', page: gone },
+    { url: 'u4', base: 'moon', kind: 'g', page: { ...unit, name: 'Moon' } },
+  ]);
+  assert.deepEqual(added.map((x) => x.id), ['kp-duo-moon-sub-unit', 'kp-sol'], 'nome uguale a un gruppo del catalogo: niente doppione');
+  const g = cat.artists['kp-duo-moon-sub-unit'];
+  assert.equal(g.p, 'M', 'gruppo principale dal titolo');
+  assert.deepEqual(g.m.map((r) => r[0]), ['A', 'kp-duo-moon-sub-unit-bin'], 'persona già nota riusata');
+  assert.equal(cat.people['kp-sol'].solo, 1);
+  assert.equal(cat.people['kp-sol'].b, '1999-03-03');
+});
+
+test('"ALPHA DRIVE ONE Member Profiles" non è un gruppo da 1; pagine dei membri col gruppo nel titolo', () => {
+  const p = parseProfile(`<title>ALPHA DRIVE ONE Members Profile (Updated!) - Kpop Profiles</title><div class="entry-content"><p>ALPHA DRIVE ONE Member Profiles:</p><p>Stage Name: Leo (리오)<br/>Birthday: August 22, 2002</p><p>Stage Name: Arno (아르노)<br/>Birthday: July 7, 2002</p></div>`);
+  assert.equal(p.count, null);
+  assert.equal(p.pageTitle, 'ALPHA DRIVE ONE Members Profile');
+  assert.equal(parseProfile('<div class="entry-content"><p>X Profile:</p><p>X is an eight-member boy group.</p></div>').count, 8);
+  assert.equal(memberOf('Woojin (LNGSHOT) Profile and Facts', ['Lngshot']), 'current');
+  assert.equal(memberOf('Jisung (QQQ) / Love (Former OnlyOneOf) Profile and Facts', ['OnlyOneOf']), 'former');
+  assert.equal(memberOf('Woojin (LNGSHOT) Profile and Facts', ['ONE']), null);
 });

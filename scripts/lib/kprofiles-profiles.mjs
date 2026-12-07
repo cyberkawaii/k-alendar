@@ -28,6 +28,11 @@ export function parseProfile(html) {
   const out = { title: null, ko: null, count: null, debut: null, fandom: null, color: null, members: [] };
   // kprofiles mette i gruppi sciolti nella categoria "Disbanded" (anche se ne elenca i membri senza dirlo)
   out.disbanded = /"articleSection":\[[^\]]*"Disbanded"/.test(html);
+  // categorie della pagina ("Kpop Boy Groups", "Units"…): servono per riconoscere i gruppi K-pop
+  const sec = html.match(/"articleSection":\[([^\]]*)\]/);
+  const pt = html.match(/<title>([^<]*)<\/title>/i);
+  out.pageTitle = pt ? decodeEntities(pt[1]).replace(/\s*\(Updated!?\)|\s*-\s*Kpop Profiles\s*$/gi, '').trim() : null;
+  out.sections = sec ? [...sec[1].matchAll(/"([^"]*)"/g)].map((m) => decodeEntities(m[1])) : [];
   const titleAt = lines.findIndex((l) => /Profiles?\b.*:\s*$/i.test(l) && l.length < 120);
   const start = Math.max(0, titleAt);
   out.title = titleAt >= 0 ? lines[titleAt] : null;
@@ -47,7 +52,8 @@ export function parseProfile(html) {
     const d = parseLongDate(deb[2]);
     if (d && (!out.debut || d < out.debut)) out.debut = d;
   }
-  const cnt = intro.match(/\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)[-\s]member\b/i);
+  // "is a 5-member group", "an eight-member": serve "a"/"an" davanti, altrimenti "ALPHA DRIVE ONE Member Profiles" sarebbe un gruppo da 1
+  const cnt = intro.match(/\ban?\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen)[-\s]member\b/i);
   if (cnt) out.count = Number(cnt[1]) || NUMBERS[cnt[1].toLowerCase()] || null;
 
   let cur = null;
@@ -79,7 +85,7 @@ export function parseProfile(html) {
     } else if (cur && (m = l.match(/^Korean Name:\s*(.+)$/i))) cur.ko.push(...hangul(m[1]));
     else if (cur && cur.former && !cur.left && /^[–-]/.test(l) && LEFT_RE.test(l)) cur.left = parseLongDate(l);
     // il compleanno a volte è attaccato ad altre voci sulla stessa riga ("Position: …Birthday: …")
-    if (cur && !cur.birth && (m = l.match(/Birthday:\s*(.+)$/i))) cur.birth = parseLongDate(m[1]);
+    if (cur && !cur.birth && (m = l.match(/Birth\s*(?:day|date):\s*(.+)$/i))) cur.birth = parseLongDate(m[1]);
   }
   return out;
 }
@@ -259,6 +265,7 @@ export function applyProfiles(catalog, cache) {
   const people = personIndex(catalog);
   const names = new Map(); // persona → { name, size }: vince la pagina con più membri (il gruppo principale)
   for (const [id, c] of Object.entries(cache)) {
+    if (!c?.url && c?.memberPages && catalog.artists[id]) applyMemberPages(catalog, id, c.memberPages, { conflicts, lineup, people });
     if (!c?.url) continue;
     const a = catalog.artists[id];
     if (a && c.page) applyGroup(catalog, id, c.url, c.page, { conflicts, lineup, people, names });
@@ -423,4 +430,178 @@ export function slugCandidates(slugs, names, { group, extra = [] }) {
     if (score) out.push({ ...s, score });
   }
   return out.sort((a, b) => b.score - a.score || a.base.length - b.base.length).slice(0, 4);
+}
+
+// ---------------------------------------------------------------- artisti che ha solo kprofiles
+
+// la pagina è di un artista K-pop? (categorie della pagina, es. "Kpop Boy Groups", "Kpop Solo Singers")
+export function isKpopPage(page, kind) {
+  const s = page.sections || [];
+  if (s.some((x) => /disbanded|pre-?debut|trainee|kid groups|temporary/i.test(x))) return false;
+  return kind === 'p' ? s.some((x) => /kpop solo/i.test(x)) : s.some((x) => /kpop|^units$/i.test(x));
+}
+
+const keyOf = (s) => normalize(s).replace(/[^a-z0-9가-힣]/g, '');
+
+// gruppo principale di un sotto-gruppo: "EXO-KASE (EXO) Members Profile" oppure l'indirizzo
+// "qqq-onlyoneof-sub-unit-members-profile". Solo se il nome porta a un solo artista del catalogo.
+function parentOf(catalog, page, base, selfId) {
+  const names = new Map();
+  for (const [id, a] of Object.entries(catalog.artists)) {
+    if (id === selfId) continue;
+    for (const n of [a.n, ...(a.al || [])]) {
+      const k = keyOf(n);
+      if (k.length >= 2) names.set(k, names.has(k) && names.get(k) !== id ? null : id);
+    }
+  }
+  const tries = [];
+  const paren = (page.title || '').match(/\(([^)]+)\)/);
+  if (paren) tries.push(paren[1].replace(/\b(sub-?unit|unit|of)\b/gi, ''));
+  const rest = base.replace(new RegExp('^' + slugify(page.name || '').replace(/[^a-z0-9]/g, '').split('').join('-?') + '(?=-|$)'), '').replace(/^-/, '');
+  if (rest !== base) tries.push(rest.replace(/-?(sub-?unit|unit)$/, '').replace(/-/g, ' '));
+  for (const t of tries) {
+    const id = names.get(keyOf(t));
+    if (id) return id;
+  }
+  return null;
+}
+
+// persona già nel catalogo? stesso giorno di nascita e stesso nome coreano (d'arte o vero)
+function findPerson(people, pm, catalog) {
+  if (pm.birth?.length !== 10) return null;
+  for (const ko of pm.ko) {
+    const id = people.get(`${pm.birth}|${ko.replace(/\s/g, '')}`);
+    if (id) return id;
+  }
+  if (!catalog) return null;
+  // senza nome coreano nel catalogo: stesso giorno di nascita e almeno un nome in comune
+  // (d'arte, vero, altro nome, o il coreano letto in lettere latine), con una sola persona possibile
+  if (!people.byBirth) {
+    people.byBirth = new Map();
+    for (const [id, p] of Object.entries(catalog.people)) if (prec(p.b) === 10) people.byBirth.set(p.b, [...(people.byBirth.get(p.b) || []), id]);
+  }
+  const mine = [pm.stage, pm.full, ...pm.ko].filter(Boolean).map(keyOf).filter((k) => k.length >= 2);
+  const hits = (people.byBirth.get(pm.birth) || []).filter((id) => {
+    const p = catalog.people[id];
+    const theirs = [p.n, p.full, p.ko, ...(p.al || [])].filter(Boolean);
+    if (theirs.map(keyOf).some((k) => mine.includes(k))) return true;
+    return pm.ko.some((k) => theirs.some((n) => !hasHangul(n) && romanMatch(k, n)));
+  });
+  return hits.length === 1 ? hits[0] : null;
+}
+
+function newPerson(catalog, pid, pm, url) {
+  if (!catalog.people[pid]) catalog.people[pid] = { kpOnly: 1 };
+  const p = catalog.people[pid];
+  Object.assign(p, { n: pm.stage, kp: url });
+  if (pm.ko[0]) p.ko = pm.ko[0];
+  if (pm.full && normalize(pm.full) !== normalize(pm.stage)) p.full = pm.full.replace(/\s*,.*$/, '');
+  if (pm.birth) Object.assign(p, { b: pm.birth, bsrc: src(url) });
+  return p;
+}
+
+// aggiunge al catalogo gruppi e solisti che Wikidata non ha. entries: [{ url, base, kind, page }]
+// Ritorna l'elenco di quello che è stato aggiunto o riconosciuto, da controllare se serve.
+export function applyNewEntries(catalog, entries) {
+  const people = personIndex(catalog);
+  const added = [];
+  const byName = new Map();
+  for (const [id, a] of Object.entries(catalog.artists)) if (!a.kpOnly) for (const n of [a.n, ...(a.al || [])]) byName.set(keyOf(n), id);
+  for (const e of entries) {
+    const page = e.page;
+    if (!page || !isKpopPage(page, e.kind)) continue;
+    for (const pm of page.members) pm.stage = cleanStage(pm.stage);
+    if (e.kind === 'p') {
+      const pm = page.members[0];
+      if (!pm?.stage) continue;
+      const old = findPerson(people, pm, catalog);
+      if (old) {
+        const p = catalog.people[old];
+        if (!p.solo) added.push({ id: old, change: 'solo', url: e.url });
+        p.solo = 1;
+        if (!p.kp) p.kp = e.url;
+        continue;
+      }
+      const pid = `kp-${e.base}`;
+      const p = newPerson(catalog, pid, pm, e.url);
+      p.solo = 1;
+      if (page.fandom) p.fan = page.fandom;
+      added.push({ id: pid, change: 'new-solo', url: e.url });
+      continue;
+    }
+    // gruppi: nome e membri dalla pagina; un gruppo con lo stesso nome di uno del catalogo non si
+    // aggiunge (sarebbe un doppione scritto in un altro modo)
+    const name = (page.name || '').replace(/\s+Members?$/i, '');
+    if (!name || byName.has(keyOf(name)) || !pageConsistent(page)) continue;
+    const gid = `kp-${e.base}`;
+    const ko = page.ko && !page.members.some((m) => m.ko.includes(page.ko)) ? page.ko : null;
+    const a = (catalog.artists[gid] = { n: name, ...(ko ? { ko } : {}), kp: e.url, kpOnly: 1, m: [] });
+    if (page.debut) Object.assign(a, { d: page.debut, dsrc: src(e.url) });
+    if (page.fandom) a.fan = page.fandom;
+    if (page.color) {
+      a.colorName = page.color;
+      const code = colorCode(page.color);
+      if (code) a.c = code;
+    }
+    for (const pm of page.members) {
+      if (!pm.stage) continue;
+      let pid = findPerson(people, pm, catalog);
+      if (!pid) {
+        pid = `${gid}-${normalize(pm.stage).replace(/[^a-z0-9]/g, '') || a.m.length}`;
+        newPerson(catalog, pid, pm, e.url);
+      }
+      if (a.m.some((r) => r[0] === pid)) continue;
+      a.m.push(pm.former ? [pid, null, pm.left || '?'] : [pid]);
+    }
+    // gruppo principale: dal titolo o dall'indirizzo; altrimenti l'unico gruppo che ha tutti i membri attuali (BSS → SEVENTEEN)
+    let parent = parentOf(catalog, page, e.base, gid);
+    const cur = a.m.filter((r) => !r[2]).map((r) => r[0]);
+    if (!parent && cur.length >= 2) {
+      const homes = Object.entries(catalog.artists).filter(([id, x]) => id !== gid && !x.kpOnly && cur.every((pid) => (x.m || []).some((r) => r[0] === pid)));
+      if (homes.length === 1) parent = homes[0][0];
+    }
+    if (parent) a.p = parent;
+    added.push({ id: gid, change: 'new-group', url: e.url });
+  }
+  return added;
+}
+
+// ---------------------------------------------------------------- gruppi senza pagina di gruppo
+
+// la pagina di una persona dice che fa parte del gruppo? "Woojin (LNGSHOT) Profile" → 'current',
+// "Jisung (QQQ) / Love (Former OnlyOneOf) Profile" → 'former' per OnlyOneOf
+export function memberOf(pageTitle, names) {
+  const keys = names.map(keyOf).filter((k) => k.length >= 2);
+  for (const m of String(pageTitle || '').matchAll(/\(([^)]+)\)/g)) {
+    const former = /^\s*(former|ex[-\s])/i.test(m[1]);
+    const k = keyOf(m[1].replace(/^\s*(former|ex[-\s])\s*/i, ''));
+    if (keys.includes(k)) return former ? 'former' : 'current';
+  }
+  return null;
+}
+
+// gruppo che su kprofiles ha solo le pagine dei membri (gruppi appena nati, es. LNGSHOT):
+// si aggiungono i membri che mancano, con il link alla loro pagina. Non si toglie mai nessuno.
+function applyMemberPages(catalog, gid, pages, { conflicts, lineup, people }) {
+  const a = catalog.artists[gid];
+  if (!a.m) a.m = [];
+  for (const mp of pages) {
+    if (!mp.member) continue;
+    const pm = { ...mp.member, stage: cleanStage(mp.member.stage), former: mp.role === 'former' };
+    const matched = matchMembers({ members: [pm], count: null }, catalog, gid);
+    if (matched.length) {
+      setBirth(catalog.people[matched[0].id], pm.birth, mp.url, conflicts, matched[0].id);
+      continue;
+    }
+    let pid = findPerson(people, pm, catalog);
+    if (pid) setBirth(catalog.people[pid], pm.birth, mp.url, conflicts, pid);
+    else {
+      pid = `kp-${gid}-${normalize(pm.stage).replace(/[^a-z0-9]/g, '') || a.m.length}`;
+      newPerson(catalog, pid, pm, mp.url);
+    }
+    if (a.m.some((r) => r[0] === pid)) continue;
+    a.m.push(pm.former ? [pid, null, '?'] : [pid]);
+    a.mkp = mp.url;
+    lineup.push({ group: gid, person: pid, change: pm.former ? 'added-former' : 'joined', url: mp.url });
+  }
 }

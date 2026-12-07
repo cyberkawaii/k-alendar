@@ -39,6 +39,9 @@ jobs:
       - name: Signing key (from the repository secrets)
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/kalendar.keystore"
 
+      - name: App version (from app/js/main.js)
+        run: echo "APP_VERSION=$(grep -oP "APP_VERSION = '\K[0-9.]+" app/js/main.js)" >> "$GITHUB_ENV"
+
       - name: Build the APK
         working-directory: android
         env:
@@ -83,12 +86,11 @@ jobs:
       - name: Publish the APK
         env:
           GH_TOKEN: ${{ github.token }}
-          V: 1.0.${{ github.run_number }}
+          TAG: v1.0.${{ github.run_number }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "K-alendar-$V.apk"
-          LAST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
-          LOG=$(git log --no-merges --format='- %s' ${LAST:+"$LAST..HEAD"} -- app/js app/css app/index.html android 2>/dev/null | grep -v '^- Robot' | head -30 || true)
-          { echo "## Novità · What's new"; echo; echo "${LOG:-- Stessa app, ricostruita · Same app, rebuilt}"; echo; echo '---'; echo
-            echo "Tocca **K-alendar-$V.apk** qui sotto per scaricarlo, poi aprilo per installarlo: si installa sopra la versione vecchia e tiene le tue scelte."; echo
-            echo "Tap **K-alendar-$V.apk** below to download it, then open it to install: it installs over the old one and keeps your choices."; } > notes.md
-          gh release create "v$V" "K-alendar-$V.apk" --title "K-alendar $V" --notes-file notes.md
+          APK="K-alendar-$APP_VERSION.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK"
+          # note: le novità da app/changelog.json uscite dopo l'APK precedente
+          PREV=$(gh release view --json body --jq .body 2>/dev/null | grep -oP 'app-version: \K[0-9.]+' || true)
+          node scripts/release-notes.mjs "$APP_VERSION" "$APK" "$PREV" > notes.md
+          gh release create "$TAG" "$APK" --title "K-alendar $APP_VERSION" --notes-file notes.md
