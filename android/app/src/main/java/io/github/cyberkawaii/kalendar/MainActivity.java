@@ -14,7 +14,7 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
 
         // tasto Indietro del telefono: prima si chiude la scheda aperta (artista, evento...),
-        // l'app si chiude solo se non c'è niente da chiudere
+        // l'app si chiude solo se non c'Ã¨ niente da chiudere
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
