@@ -10,7 +10,7 @@ import { buildReport, shareText } from './reports.js';
 import { eventTitle, eventSub, EV_ICON } from './labels.js';
 import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize, isArtistId } from './core.js';
 
-export const APP_VERSION = '0.10.0';
+export const APP_VERSION = '0.10.1';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -1285,7 +1285,7 @@ function syncWidget() {
   const W = window.Capacitor?.Plugins?.KWidget;
   if (!W) return;
   const items = upcoming(120)
-    .slice(0, 30)
+    .slice(0, 80)
     .map((ev) => ({ t: `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), d: ev.date, h: ev.localTime || '' }));
   W.update({ items: JSON.stringify(items), lang: currentLang() }).catch(() => {});
 }

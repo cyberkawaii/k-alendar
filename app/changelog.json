@@ -2,6 +2,16 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.10.1",
+      "date": "2026-12-08",
+      "it": [
+        "Widget Android: mostra tutti gli eventi del giorno e, se lo allunghi, i giorni con eventi di tutta la settimana."
+      ],
+      "en": [
+        "Android widget: shows every event of the day and, if you make it taller, the days with events for the whole week."
+      ]
+    },
+    {
       "v": "0.10.0",
       "date": "2026-12-08",
       "it": [
