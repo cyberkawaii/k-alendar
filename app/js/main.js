@@ -674,6 +674,12 @@ sheet.addEventListener('close', () => {
 window.addEventListener('popstate', () => {
   if (sheet.open) sheet.close();
 });
+// tasto Indietro dell'app Android (lo chiama MainActivity): true = c'era una scheda da chiudere
+window.kBack = () => {
+  if (!sheet.open) return false;
+  sheet.close();
+  return true;
+};
 
 function colorSection(id) {
   if (!store.isFollowed(id)) return '';

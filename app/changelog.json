@@ -5,10 +5,12 @@
       "v": "0.10.1",
       "date": "2026-12-08",
       "it": [
-        "Widget Android: mostra tutti gli eventi del giorno e, se lo allunghi, i giorni con eventi di tutta la settimana."
+        "Widget Android: mostra tutti gli eventi del giorno e, se lo allunghi, i giorni con eventi di tutta la settimana.",
+        "Tasto Indietro del telefono: chiude la scheda aperta (artista, evento) invece di chiudere l'app."
       ],
       "en": [
-        "Android widget: shows every event of the day and, if you make it taller, the days with events for the whole week."
+        "Android widget: shows every event of the day and, if you make it taller, the days with events for the whole week.",
+        "Phone Back button: closes the open sheet (artist, event) instead of closing the app."
       ]
     },
     {
