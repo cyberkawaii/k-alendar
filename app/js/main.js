@@ -10,7 +10,7 @@ import { buildReport, shareText } from './reports.js';
 import { eventTitle, eventSub, EV_ICON } from './labels.js';
 import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize, isArtistId } from './core.js';
 
-export const APP_VERSION = '0.10.1';
+export const APP_VERSION = '0.10.2';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');

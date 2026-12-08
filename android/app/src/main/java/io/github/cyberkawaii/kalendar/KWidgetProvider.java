@@ -70,8 +70,11 @@ public class KWidgetProvider extends AppWidgetProvider {
         for (int id : ids) {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_kalendar);
             // quante righe della settimana entrano: dipende dall'altezza del widget
-            int h = mgr.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-            int rows = Math.max(0, Math.min(DAY_ROWS.length, (h - 150) / 20));
+            Bundle opts = mgr.getAppWidgetOptions(id);
+            int h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            int w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int rows = Math.max(0, (h - 150) / 18); // righe di testo disponibili per la settimana
+            int perLine = Math.max(20, (w - 28) / 7); // caratteri che stanno in una riga (circa)
             for (int r : DAY_ROWS) v.setViewVisibility(r, View.GONE);
             v.setViewVisibility(R.id.w_week, View.GONE);
             v.setViewVisibility(R.id.w_next, View.GONE);
@@ -103,12 +106,13 @@ public class KWidgetProvider extends AppWidgetProvider {
                     v.setTextViewText(R.id.w_title, title.toString());
                     v.setTextViewText(R.id.w_date, d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)));
 
+                    if (first.size() > 1) rows -= 1; // in alto il titolo occupa due righe
                     if (rows > 0) {
                         // la settimana: i giorni con eventi da oggi a 6 giorni da oggi, escluso quello già in alto
                         DateTimeFormatter dayFmt = DateTimeFormatter.ofPattern("EEE d", locale);
                         int n = 0;
                         for (Map.Entry<LocalDate, List<JSONObject>> e : byDay.entrySet()) {
-                            if (e.getKey().isAfter(weekEnd) || n >= rows) break;
+                            if (e.getKey().isAfter(weekEnd) || n >= DAY_ROWS.length || rows <= 0) break;
                             if (e.getKey().equals(d)) continue;
                             StringBuilder line = new StringBuilder();
                             for (JSONObject o : e.getValue()) {
@@ -117,7 +121,13 @@ public class KWidgetProvider extends AppWidgetProvider {
                             }
                             String day = e.getKey().format(dayFmt);
                             day = day.substring(0, 1).toUpperCase(locale) + day.substring(1);
-                            v.setTextViewText(DAY_ROWS[n], day + "  " + line);
+                            String text = day + "  " + line;
+                            // il giorno va a capo se non ci sta: si usano le righe che restano
+                            int need = (text.length() + perLine - 1) / perLine;
+                            int use = Math.min(need, rows);
+                            rows -= use;
+                            v.setTextViewText(DAY_ROWS[n], text);
+                            v.setInt(DAY_ROWS[n], "setMaxLines", Math.max(1, use));
                             v.setViewVisibility(DAY_ROWS[n], View.VISIBLE);
                             n++;
                         }
