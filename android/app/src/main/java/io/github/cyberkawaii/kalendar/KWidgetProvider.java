@@ -73,8 +73,8 @@ public class KWidgetProvider extends AppWidgetProvider {
             Bundle opts = mgr.getAppWidgetOptions(id);
             int h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
             int w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-            int rows = Math.max(0, (h - 150) / 18); // righe di testo disponibili per la settimana
-            int perLine = Math.max(20, (w - 28) / 7); // caratteri che stanno in una riga (circa)
+            int rows = Math.max(0, (h - 150) / 17); // righe di testo disponibili per la settimana
+            int perLine = Math.max(20, (w - 28) * 10 / 58); // caratteri che stanno in una riga (circa 5,8dp l'uno)
             for (int r : DAY_ROWS) v.setViewVisibility(r, View.GONE);
             v.setViewVisibility(R.id.w_week, View.GONE);
             v.setViewVisibility(R.id.w_next, View.GONE);
@@ -124,10 +124,9 @@ public class KWidgetProvider extends AppWidgetProvider {
                             String text = day + "  " + line;
                             // il giorno va a capo se non ci sta: si usano le righe che restano
                             int need = (text.length() + perLine - 1) / perLine;
-                            int use = Math.min(need, rows);
-                            rows -= use;
+                            rows -= Math.min(need, 3);
                             v.setTextViewText(DAY_ROWS[n], text);
-                            v.setInt(DAY_ROWS[n], "setMaxLines", Math.max(1, use));
+                            v.setInt(DAY_ROWS[n], "setMaxLines", 3); // al massimo 3 righe per giorno
                             v.setViewVisibility(DAY_ROWS[n], View.VISIBLE);
                             n++;
                         }
