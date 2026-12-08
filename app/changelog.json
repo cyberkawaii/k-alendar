@@ -2,6 +2,18 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.11.0",
+      "date": "2026-12-08",
+      "it": [
+        "Widget a modo tuo: in Impostazioni → Widget scegli tra 9 stili di colore (anche il colore dell'artista del prossimo evento), la trasparenza, la grandezza del testo, gli angoli e se mostrare la scritta K-alendar. C'è un'anteprima.",
+        "Nel widget i giorni della settimana sono in grassetto, così si distinguono dagli eventi."
+      ],
+      "en": [
+        "Your own widget: in Settings → Widget choose between 9 colour styles (including the colour of the next event's artist), transparency, text size, corners and whether to show the K-alendar label. There's a preview.",
+        "In the widget the days of the week are in bold, so they stand out from the events."
+      ]
+    },
+    {
       "v": "0.10.3",
       "date": "2026-12-08",
       "it": [

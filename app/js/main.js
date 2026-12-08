@@ -8,9 +8,10 @@ import { buildFacts, pickFact } from './facts.js';
 import { buildReminders, buildIcs, eventUtc, ALARMS } from './reminders.js';
 import { buildReport, shareText } from './reports.js';
 import { eventTitle, eventSub, EV_ICON } from './labels.js';
+import { WIDGET_STYLES, WIDGET_OPTIONS, widgetColors, SIZE_SCALE, RADIUS_DP } from './widget-style.js';
 import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize, isArtistId } from './core.js';
 
-export const APP_VERSION = '0.10.3';
+export const APP_VERSION = '0.11.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -625,6 +626,7 @@ function renderSettings() {
         <div class="btn-row"><button class="btn" data-subscribe>📅 ${esc(t('sub.open'))}</button></div>
       </div>
     </div>
+    ${NATIVE || location.hostname === 'localhost' ? widgetCard() : ''}
     <div class="card">
       <div class="setting"><span class="setting-label">${esc(t('rep.setTitle'))}</span>
         <span class="muted small">${esc(t('rep.setHelp'))}</span>
@@ -887,7 +889,7 @@ function openColorPicker(id) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate],[data-subscribe],[data-copyfeed],[data-alarm],[data-newsok],[data-sharelist],[data-addall],[data-past],[data-postcard]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate],[data-subscribe],[data-copyfeed],[data-alarm],[data-wset],[data-newsok],[data-sharelist],[data-addall],[data-past],[data-postcard]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -941,6 +943,7 @@ document.addEventListener('click', (e) => {
   else if ('subscribe' in d) openSubscribe(d.subscribe ? [d.subscribe] : null);
   else if (d.copyfeed) copyFeed(d.copyfeed);
   else if (d.alarm) store.toggleAlarm(Number(d.alarm));
+  else if (d.wset) store.setWidget(d.wset, d.wset === 'alpha' ? Number(d.value) : d.value);
   else if ('newsok' in d) markNewsSeen();
   else if ('sharelist' in d) shareList();
   else if (d.addall) addAll(d.addall);
@@ -1290,10 +1293,69 @@ function syncReminders() {
 function syncWidget() {
   const W = window.Capacitor?.Plugins?.KWidget;
   if (!W) return;
+  const hidden = store.get().hidden;
   const items = upcoming(120)
     .slice(0, 80)
-    .map((ev) => ({ t: `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), d: ev.date, h: ev.localTime || '' }));
-  W.update({ items: JSON.stringify(items), lang: currentLang() }).catch(() => {});
+    .map((ev) => ({ t: `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), d: ev.date, h: ev.localTime || '', c: colorFor(ev, (id) => store.colorOf(id), hidden) || '' }));
+  // aspetto scelto in Impostazioni; per lo stile "artista" i colori li calcola il widget dal primo evento
+  const w = store.widget();
+  const st = WIDGET_STYLES[w.style];
+  const style = { bg: st ? st.bg : null, text: st ? st.text : null, alpha: w.alpha, scale: SIZE_SCALE[w.size], radius: RADIUS_DP[w.radius], head: w.head === 'on' };
+  W.update({ items: JSON.stringify(items), lang: currentLang(), style: JSON.stringify(style) }).catch(() => {});
+}
+
+// Impostazioni → Widget: stili, trasparenza, testo, angoli, con un'anteprima
+function widgetCard() {
+  const w = store.widget();
+  const next = index ? upcoming(60)[0] : null; // dati non ancora caricati: anteprima senza evento
+  const artistColor = next ? colorFor(next, (id) => store.colorOf(id), store.get().hidden) : null;
+  const wseg = (key, labels) =>
+    `<div class="segmented" role="group">${WIDGET_OPTIONS[key]
+      .map((v, i) => `<button data-wset="${key}" data-value="${v}" aria-pressed="${w[key] === v}">${esc(labels[i])}</button>`)
+      .join('')}</div>`;
+  const swatches = Object.keys(WIDGET_STYLES)
+    .map((k) => {
+      const c = widgetColors({ style: k }, artistColor || '#a855f7');
+      return `<button class="swatch wstyle" data-wset="style" data-value="${k}" aria-pressed="${w.style === k}" aria-label="${esc(t(`wid.s.${k}`))}" title="${esc(t(`wid.s.${k}`))}" style="background:linear-gradient(135deg,${c.bg.join(',')});color:${c.text}">${k === 'artist' ? '♪' : ''}</button>`;
+    })
+    .join('');
+  return `<div class="card">
+      <div class="setting"><span class="setting-label">${esc(t('wid.title'))}</span>
+        <span class="muted small">${esc(t('wid.help'))}</span>
+        ${widgetPreview(w, widgetColors(w, artistColor), next)}
+      </div>
+      <div class="setting"><span class="setting-label">${esc(t('wid.style'))}: <span class="muted">${esc(t(`wid.s.${w.style}`))}</span></span>
+        <div class="swatches">${swatches}</div></div>
+      <div class="setting"><span class="setting-label">${esc(t('wid.alpha'))}</span>${wseg('alpha', WIDGET_OPTIONS.alpha.map((a) => t(`wid.a${a}`)))}</div>
+      <div class="setting"><span class="setting-label">${esc(t('wid.size'))}</span>${wseg('size', WIDGET_OPTIONS.size.map((x) => t(`wid.size${x}`)))}</div>
+      <div class="setting"><span class="setting-label">${esc(t('wid.radius'))}</span>${wseg('radius', WIDGET_OPTIONS.radius.map((x) => t(`wid.r${x}`)))}</div>
+      <div class="setting"><span class="setting-label">${esc(t('wid.head'))}</span>${wseg('head', [t('wid.show'), t('wid.hide')])}</div>
+    </div>`;
+}
+
+// anteprima del widget (più piccola del vero), sopra uno sfondo a righe per far vedere la trasparenza
+function widgetPreview(w, col, ev) {
+  const a = Math.round((w.alpha / 100) * 255).toString(16).padStart(2, '0');
+  const bg = `linear-gradient(135deg,${col.bg.map((c) => c + a).join(',')})`;
+  let count = '♪';
+  let unit = '';
+  if (ev) {
+    const p = parseYmd(ev.date);
+    const days = Math.round((Date.UTC(p.y, p.m - 1, p.d) - Date.parse(`${todayIn(TZ)}T00:00:00Z`)) / 86400000);
+    if (days <= 0) count = t('wid.today');
+    else if (days === 1) count = t('wid.tomorrow');
+    else [count, unit] = [String(days), t('wid.days')];
+  }
+  const title = ev ? `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim() : t('wid.empty');
+  const date = ev ? formatPartialDate(ev.date, currentLang()) : '';
+  return `<div class="wprev-wall" aria-label="${esc(t('wid.preview'))}">
+      <div class="wprev" style="background:${bg};color:${col.text};border-radius:${Math.round(RADIUS_DP[w.radius] * 0.8)}px;--ws:${SIZE_SCALE[w.size]}">
+        ${w.head === 'on' ? '<div class="wp-head">K-alendar</div>' : ''}
+        <div class="wp-count">${esc(count)}${unit ? ` <small>${esc(unit)}</small>` : ''}</div>
+        <div class="wp-title">${esc(title)}</div>
+        ${date ? `<div class="wp-date">${esc(date)}</div>` : ''}
+      </div>
+    </div>`;
 }
 
 // tocco sulla notifica: si apre il calendario su quel giorno, con la scheda dell'evento

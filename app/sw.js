@@ -2,7 +2,7 @@
 // - con la connessione si scarica sempre la versione più nuova di app e dati, e se ne tiene una copia;
 // - senza connessione si usa l'ultima copia salvata.
 
-const VERSION = 'k-alendar-0.11.3';
+const VERSION = 'k-alendar-0.11.4';
 const SHELL = [
   './',
   'index.html',
@@ -16,7 +16,7 @@ const SHELL = [
   'js/reminders.js',
   'js/reports.js',
   'js/facts.js',
-  'js/labels.js',
+  'js/labels.js', 'js/widget-style.js',
   'icon.svg',
   'manifest.webmanifest',
 ];

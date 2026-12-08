@@ -3,6 +3,7 @@
 
 import { pickColor, parseBackup, isArtistId, remapIds } from './core.js';
 import { ALARMS, cleanAlarms } from './reminders.js';
+import { cleanWidget, WIDGET_DEFAULT } from './widget-style.js';
 
 const KEY = 'kalendar.v1';
 const listeners = new Set();
@@ -35,6 +36,7 @@ export function cleanState(data) {
     out.seenAt = data.seenAt;
   }
   if (Array.isArray(data.alarms) && cleanAlarms(data.alarms).length) out.alarms = cleanAlarms(data.alarms);
+  if (isObj(data.widget)) out.widget = cleanWidget(data.widget);
   return out;
 }
 
@@ -137,6 +139,14 @@ export const store = {
     const next = cur.includes(n) ? cur.filter((x) => x !== n) : cleanAlarms([...cur, n]);
     if (!next.length) return;
     state.alarms = next;
+    save();
+  },
+  // aspetto del widget (app Android)
+  widget: () => state.widget || WIDGET_DEFAULT,
+  setWidget(key, value) {
+    const next = cleanWidget({ ...store.widget(), [key]: value });
+    if (next[key] !== value) return;
+    state.widget = next;
     save();
   },
   setSeen(map) {

@@ -5,6 +5,19 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
+import android.util.TypedValue;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -31,6 +44,9 @@ public class KWidgetProvider extends AppWidgetProvider {
     static final String PREFS = "kalendar_widget";
     static final String KEY_ITEMS = "items";
     static final String KEY_LANG = "lang";
+    static final String KEY_STYLE = "style";
+    // colori di partenza (viola-rosa dell'app), se non è stato scelto niente
+    static final String[] DEFAULT_BG = { "#7C3AED", "#C026D3", "#EC4899" };
     static final int[] DAY_ROWS = { R.id.w_d0, R.id.w_d1, R.id.w_d2, R.id.w_d3, R.id.w_d4, R.id.w_d5, R.id.w_d6 };
 
     @Override
@@ -48,8 +64,48 @@ public class KWidgetProvider extends AppWidgetProvider {
         return time.isEmpty() ? o.optString("t", "") : o.optString("t", "") + " " + time;
     }
 
+    static int withAlpha(int color, float a) {
+        return Color.argb(Math.round(Color.alpha(color) * a), Color.red(color), Color.green(color), Color.blue(color));
+    }
+
+    static int shade(int c, float f) {
+        return Color.rgb(Math.round(Color.red(c) * f), Math.round(Color.green(c) * f), Math.round(Color.blue(c) * f));
+    }
+
+    static boolean isLight(int c) {
+        return (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255 > 0.55;
+    }
+
+    // sfondo disegnato a mano: sfumatura nei colori scelti, trasparenza e angoli come in Impostazioni
+    static Bitmap background(Context ctx, int wDp, int hDp, int[] colors, float alpha, float radiusDp) {
+        float dens = ctx.getResources().getDisplayMetrics().density;
+        float scale = dens;
+        if (wDp * scale > 1100) scale = 1100f / wDp; // immagine non troppo grande (il widget ha un limite di memoria)
+        int bw = Math.max(1, Math.round(wDp * scale));
+        int bh = Math.max(1, Math.round(hDp * scale));
+        Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        int[] cols = new int[colors.length];
+        for (int i = 0; i < colors.length; i++) cols[i] = withAlpha(colors[i], alpha);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setShader(new LinearGradient(0, 0, bw, bh, cols, null, Shader.TileMode.CLAMP));
+        float r = radiusDp * scale;
+        c.drawRoundRect(new RectF(0, 0, bw, bh), r, r, paint);
+        return bmp;
+    }
+
     static void render(Context ctx, AppWidgetManager mgr, int[] ids) {
         boolean it = "it".equals(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LANG, "en"));
+        JSONObject style;
+        try {
+            style = new JSONObject(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_STYLE, "{}"));
+        } catch (Exception e) {
+            style = new JSONObject();
+        }
+        float alpha = (float) Math.max(0.2, Math.min(1, style.optDouble("alpha", 100) / 100));
+        float sc = (float) Math.max(0.7, Math.min(1.4, style.optDouble("scale", 1)));
+        float radius = (float) Math.max(0, Math.min(48, style.optDouble("radius", 24)));
+        boolean showHead = style.optBoolean("head", true);
         Locale locale = it ? Locale.ITALIAN : Locale.ENGLISH;
         LocalDate today = LocalDate.now();
         LocalDate weekEnd = today.plusDays(6);
@@ -67,14 +123,62 @@ public class KWidgetProvider extends AppWidgetProvider {
             byDay.clear();
         }
 
+        int[] bg = new int[3];
+        int text;
+        try {
+            JSONArray arr = style.optJSONArray("bg");
+            if (arr != null && arr.length() == 3) {
+                for (int i = 0; i < 3; i++) bg[i] = Color.parseColor(arr.getString(i));
+                text = Color.parseColor(style.optString("text", "#FFFFFF"));
+            } else {
+                // stile "artista": il colore dell'artista del prossimo evento, scurito verso il basso
+                String ac = "";
+                if (!byDay.isEmpty()) for (JSONObject o : byDay.firstEntry().getValue()) {
+                    ac = o.optString("c", "");
+                    if (!ac.isEmpty()) break;
+                }
+                if (style.isNull("bg") && style.has("bg") && ac.matches("#[0-9a-fA-F]{6}")) {
+                    int base = Color.parseColor(ac);
+                    bg = new int[] { base, shade(base, 0.85f), shade(base, 0.7f) };
+                    text = isLight(bg[1]) ? Color.parseColor("#1F1B2E") : Color.WHITE;
+                } else {
+                    for (int i = 0; i < 3; i++) bg[i] = Color.parseColor(DEFAULT_BG[i]);
+                    text = Color.WHITE;
+                }
+            }
+        } catch (Exception e) {
+            for (int i = 0; i < 3; i++) bg[i] = Color.parseColor(DEFAULT_BG[i]);
+            text = Color.WHITE;
+        }
+        int sub = withAlpha(text, 0.85f);
+        int soft = withAlpha(text, 0.75f);
+
         for (int id : ids) {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_kalendar);
+            // colori, grandezza del testo e scritta in alto, come scelti in Impostazioni → Widget
+            int[][] texts = { { R.id.w_head, 12 }, { R.id.w_count, 32 }, { R.id.w_unit, 14 }, { R.id.w_title, 15 }, { R.id.w_date, 12 }, { R.id.w_next, 11 }, { R.id.w_week, 11 } };
+            for (int[] tx : texts) v.setTextViewTextSize(tx[0], TypedValue.COMPLEX_UNIT_SP, tx[1] * sc);
+            for (int r : DAY_ROWS) {
+                v.setTextViewTextSize(r, TypedValue.COMPLEX_UNIT_SP, 12 * sc);
+                v.setTextColor(r, text);
+            }
+            v.setTextColor(R.id.w_count, text);
+            v.setTextColor(R.id.w_title, text);
+            v.setTextColor(R.id.w_head, sub);
+            v.setTextColor(R.id.w_unit, sub);
+            v.setTextColor(R.id.w_date, sub);
+            v.setTextColor(R.id.w_next, soft);
+            v.setTextColor(R.id.w_week, soft);
+            v.setViewVisibility(R.id.w_head, showHead ? View.VISIBLE : View.GONE);
             // quante righe della settimana entrano: dipende dall'altezza del widget
             Bundle opts = mgr.getAppWidgetOptions(id);
             int h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
             int w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-            int rows = Math.max(0, (h - 150) / 17); // righe di testo disponibili per la settimana
-            int perLine = Math.max(20, (w - 28) * 10 / 58); // caratteri che stanno in una riga (circa 5,8dp l'uno)
+            // righe di testo disponibili per la settimana (la parte in alto è più bassa senza la scritta "K-alendar")
+            int top = Math.round((showHead ? 150 : 132) * sc);
+            int rows = Math.max(0, Math.round((h - top) / (17 * sc)));
+            int perLine = Math.max(20, Math.round((w - 28) * 10 / (58 * sc))); // caratteri che stanno in una riga (circa 5,8dp l'uno)
+            v.setImageViewBitmap(R.id.w_bg, background(ctx, w > 0 ? w : 250, h > 0 ? h : 180, bg, alpha, radius));
             for (int r : DAY_ROWS) v.setViewVisibility(r, View.GONE);
             v.setViewVisibility(R.id.w_week, View.GONE);
             v.setViewVisibility(R.id.w_next, View.GONE);
@@ -121,11 +225,17 @@ public class KWidgetProvider extends AppWidgetProvider {
                             }
                             String day = e.getKey().format(dayFmt);
                             day = day.substring(0, 1).toUpperCase(locale) + day.substring(1);
-                            String text = day + "  " + line;
+                            // il giorno in grassetto e pieno, gli eventi un po' più leggeri: si distinguono a colpo d'occhio
+                            SpannableStringBuilder row = new SpannableStringBuilder(day);
+                            row.setSpan(new StyleSpan(Typeface.BOLD), 0, day.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            row.append("  ");
+                            int from = row.length();
+                            row.append(line);
+                            row.setSpan(new ForegroundColorSpan(sub), from, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                             // il giorno va a capo se non ci sta: si usano le righe che restano
-                            int need = (text.length() + perLine - 1) / perLine;
+                            int need = (row.length() + perLine - 1) / perLine;
                             rows -= Math.min(need, 3);
-                            v.setTextViewText(DAY_ROWS[n], text);
+                            v.setTextViewText(DAY_ROWS[n], row);
                             v.setInt(DAY_ROWS[n], "setMaxLines", 3); // al massimo 3 righe per giorno
                             v.setViewVisibility(DAY_ROWS[n], View.VISIBLE);
                             n++;

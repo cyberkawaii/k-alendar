@@ -49,7 +49,7 @@ export const GUIDE = {
       p: [
         "In <b>Impostazioni → Quando avvisare</b> scegli se avere l’avviso una settimana prima, il giorno prima e/o il giorno stesso. Vale per le notifiche dell’app Android e per il file <b>Aggiungi al calendario</b>.",
         "<b>Calendario che si aggiorna da solo</b> (in Impostazioni, in I miei o nella scheda di un artista): aggiungi un artista al calendario del telefono una volta sola e le novità arrivano da sole. Su iPhone tocca <b>iPhone / Apple</b>; su Android tocca <b>Google</b>. Il calendario ricontrolla ogni qualche ora (Google a volte solo una volta al giorno).",
-        "App Android: puoi mettere sulla schermata del telefono il widget <b>K-alendar</b> con il conto alla rovescia per il prossimo evento. Tieni premuto su uno spazio vuoto della schermata → Widget → K-alendar. Se lo allunghi verso il basso, mostra anche i giorni con eventi di tutta la settimana.",
+        "App Android: puoi mettere sulla schermata del telefono il widget <b>K-alendar</b> con il conto alla rovescia per il prossimo evento. Tieni premuto su uno spazio vuoto della schermata → Widget → K-alendar. Se lo allunghi verso il basso, mostra anche i giorni con eventi di tutta la settimana. Colori, trasparenza, grandezza del testo e angoli li scegli in Impostazioni → Widget.",
       ],
     },
     {
@@ -143,7 +143,7 @@ export const GUIDE = {
       p: [
         "In <b>Settings → When to remind</b> choose a reminder a week before, the day before and/or on the day. It applies to the Android app notifications and to the <b>Add to calendar</b> file.",
         "<b>Self-updating calendar</b> (in Settings, in Mine or on an artist’s page): add an artist to your phone calendar once and news arrives by itself. On iPhone tap <b>iPhone / Apple</b>; on Android tap <b>Google</b>. The calendar checks again every few hours (Google sometimes only once a day).",
-        "Android app: you can put the <b>K-alendar</b> widget on your home screen, with a countdown to the next event. Long-press an empty spot on the home screen → Widgets → K-alendar. Make it taller to also see the days with events for the whole week.",
+        "Android app: you can put the <b>K-alendar</b> widget on your home screen, with a countdown to the next event. Long-press an empty spot on the home screen → Widgets → K-alendar. Make it taller to also see the days with events for the whole week. Choose colours, transparency, text size and corners in Settings → Widget.",
       ],
     },
     {
