@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T10:58:25.264Z",
+ "generated": "2026-12-17T16:07:59.732Z",
  "note": "Nomi delle fonti non collegati con certezza al catalogo. Per collegarli: catalog/links.json → \"Nome\": \"Q-id\" (oppure null per ignorarlo).",
  "names": [
   {
