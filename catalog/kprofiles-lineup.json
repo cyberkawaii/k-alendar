@@ -1,4 +1,17 @@
 {
  "note": "Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).",
- "lineup": []
+ "lineup": [
+  {
+   "group": "Q96418352",
+   "person": "kp-Q96418352-romin",
+   "change": "added-former",
+   "url": "https://kprofiles.com/romin-elast-profile/"
+  },
+  {
+   "group": "Q112861213",
+   "person": "kp-dk-kim-dokyun-blank2y",
+   "change": "joined",
+   "url": "https://kprofiles.com/dk-kim-dokyun-blank2y-profile/"
+  }
+ ]
 }
