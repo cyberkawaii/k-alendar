@@ -12,12 +12,12 @@ export const GUIDE = {
     {
       h: 'Il calendario',
       p: [
-        'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi) oppure <b>Prossimi 30 giorni</b>. In alto scegli cosa vedere: <b>Uscite</b> (comeback, album, singoli, debutti) o <b>Ricorrenze</b> (compleanni e anniversari).',
+        'In <b>Calendario</b> scegli <b>Mese</b> (tocca un giorno per vedere i suoi eventi e i prossimi appuntamenti del mese) oppure <b>30 giorni</b>. Sotto il titolo scegli cosa vedere: <b>Uscite</b> (comeback, album, singoli, debutti) o <b>Ricorrenze</b> (compleanni e anniversari).',
         'Compaiono i compleanni dei membri attuali dei gruppi che segui (e delle persone che segui da sole) e gli anniversari di debutto. Gli anniversari si calcolano ogni anno; quello di debutto c’è solo per i gruppi di cui si conosce il giorno preciso.',
         'Comeback, debutti e uscite arrivano ogni giorno in automatico dalle liste mensili di <b>kprofiles.com</b> (usate con il loro permesso). Ognuno ha il link alla lista originale e uno stato: <b>confermato</b> (già uscito o in lista per quel giorno), <b>annunciato</b> o <b>rumor</b>. Se si sa solo il mese, l’evento va in “Giorno da confermare”; se si sa solo l’anno o il trimestre, non compare. Le uscite di un membro compaiono anche con il suo gruppo.',
         'Se due fonti danno date diverse vedi un avviso con tutte le date. Se una fonte non risponde, l’app tiene gli ultimi dati e scrive “fonte non aggiornata dal…”.',
         'Gli orari (spesso quelli coreani) sono già convertiti nel fuso orario del tuo telefono.',
-        'Per vedere solo alcuni artisti, tocca i loro nomi nella riga sotto: quelli spenti sono nascosti. <b>Tutti</b> li riaccende.',
+        'Per vedere solo alcuni artisti, apri il pulsante filtro in alto a destra e tocca i loro nomi: quelli spenti sono nascosti. <b>Tutti</b> li riaccende.',
       ],
     },
     {
@@ -26,7 +26,7 @@ export const GUIDE = {
         'Apri <b>Catalogo</b> e cerca un gruppo, un solista o anche il nome di un membro: se scrivi “Felix” trovi gli Stray Kids.',
         'Premi <b>+</b> sulla foto (o <b>Segui</b> nella scheda). Puoi seguire un gruppo intero oppure, aprendo la sua scheda, solo alcuni membri con la stellina.',
         'Gli omonimi non si confondono: ogni persona ha un codice unico. Quando due persone hanno lo stesso nome, accanto compare il gruppo, per esempio “Hyunjin (Stray Kids)”.',
-        'Per smettere di seguire qualcuno premi di nuovo il pulsante, oppure <b>Togli</b> in <b>I miei</b>.',
+        'Per smettere di seguire qualcuno premi di nuovo il pulsante, oppure tocca <b>Modifica</b> in <b>I miei</b>.',
       ],
     },
     {
@@ -55,8 +55,8 @@ export const GUIDE = {
     {
       h: 'Condividere',
       p: [
-        "In <b>I miei</b>, <b>Condividi la mia lista</b> crea un link con i tuoi artisti da mandare a un’amica: aprendolo, sceglie chi aggiungere. Nel link ci sono solo i codici degli artisti, niente di personale. Il link apre il sito (non l’app Android).",
-        "Aprendo un evento, <b>Cartolina</b> crea un’immagine con nome, data e foto da mandare in chat o mettere nelle storie. Se c’è la foto, sotto sono scritti l’autore e la licenza, come chiede la licenza.",
+        "In <b>I miei</b>, il pulsante di condivisione in alto crea un link con i tuoi artisti da mandare a un’amica: aprendolo, sceglie chi aggiungere. Nel link ci sono solo i codici degli artisti, niente di personale. Il link apre il sito (non l’app Android).",
+        "Aprendo un evento, <b>Crea cartolina</b> genera un’immagine con nome, data e foto in 3 stili (Viola-rosa, Colore artista o Scuro OLED) da mandare in chat o mettere nelle storie. Se c’è la foto, sotto sono scritti l’autore e la licenza, come chiede la licenza.",
       ],
     },
     {
@@ -106,12 +106,12 @@ export const GUIDE = {
     {
       h: 'The calendar',
       p: [
-        'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events) or <b>Next 30 days</b>. At the top choose what to see: <b>Releases</b> (comebacks, albums, singles, debuts) or <b>Occasions</b> (birthdays and anniversaries).',
+        'In <b>Calendar</b> pick <b>Month</b> (tap a day to see its events and the next upcoming days of the month) or <b>30 days</b>. Below the header choose what to see: <b>Releases</b> (comebacks, albums, singles, debuts) or <b>Occasions</b> (birthdays and anniversaries).',
         'You’ll see birthdays of current members of the groups you follow (and of people you follow on their own) and debut anniversaries. Anniversaries are worked out every year; the debut one only shows for groups whose exact debut day is known.',
         'Comebacks, debuts and releases arrive automatically every day from the monthly lists of <b>kprofiles.com</b> (used with their permission). Each links to the original list and has a status: <b>confirmed</b> (already out or listed for that day), <b>announced</b> or <b>rumor</b>. If only the month is known, the event goes under “Day to be confirmed”; if only the year or quarter is known, it isn’t shown. A member’s releases also show with their group.',
         'If two sources give different dates you’ll see a warning with all of them. If a source stops answering, the app keeps the latest data and says “source not updated since…”.',
         'Times (often Korean ones) are already converted to your phone’s time zone.',
-        'To see only some artists, tap their names in the row below: dimmed ones are hidden. <b>All</b> turns them back on.',
+        'To see only some artists, tap the filter button at the top right and tap their names: dimmed ones are hidden. <b>All</b> turns them back on.',
       ],
     },
     {
@@ -120,7 +120,7 @@ export const GUIDE = {
         'Open <b>Catalog</b> and search for a group, a soloist or even a member’s name: typing “Felix” finds Stray Kids.',
         'Tap <b>+</b> on the photo (or <b>Follow</b> on its page). You can follow a whole group or, from its page, just some members with the star.',
         'People with the same name don’t get mixed up: everyone has a unique code. When two people share a name, their group is shown next to it, e.g. “Hyunjin (Stray Kids)”.',
-        'To stop following someone, tap the button again, or <b>Remove</b> in <b>Mine</b>.',
+        'To stop following someone, tap the button again, or tap <b>Edit</b> in <b>Mine</b>.',
       ],
     },
     {
@@ -149,8 +149,8 @@ export const GUIDE = {
     {
       h: 'Sharing',
       p: [
-        "In <b>Mine</b>, <b>Share my list</b> makes a link with your artists to send to a friend: opening it, they choose who to add. The link only holds artist codes, nothing personal. The link opens the website (not the Android app).",
-        "Open an event and tap <b>Postcard</b> for an image with name, date and photo to send in a chat or post in stories. If there is a photo, its author and license are written under it, as the license requires.",
+        "In <b>Mine</b>, the share button at the top makes a link with your artists to send to a friend: opening it, they choose who to add. The link only holds artist codes, nothing personal. The link opens the website (not the Android app).",
+        "Open an event and tap <b>Create postcard</b> for an image with name, date and photo in 3 styles (Purple-pink, Artist color or Dark OLED) to send in a chat or post in stories. If there is a photo, its author and license are written under it, as the license requires.",
       ],
     },
     {

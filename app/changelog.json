@@ -2,6 +2,22 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.13.0",
+      "date": "2026-12-17",
+      "it": [
+        "Nuova grafica per il Calendario: vista del mese più ariosa e senza cornici sul tema scuro, piccoli trattini colorati sotto i giorni con eventi, i prossimi appuntamenti del mese visibili subito sotto il giorno scelto e filtro artisti a scomparsa in alto.",
+        "Nuova schermata «I miei»: lista più pulita con il prossimo evento in arrivo sotto ogni artista, pallino colore sulla foto, pulsanti rapidi in alto per condividere o abbonarsi al calendario e tasto «Modifica» per rimuovere artisti senza tocchi per sbaglio.",
+        "Catalogo e Scheda artista in stile copertina musicale: schede a tutta foto con sfumatura scura e testo nitido (gruppi sempre interi senza tagli), copertina sfumata in cima alla scheda del gruppo e pulsante «Segui» ben visibile accanto al calendario automatico.",
+        "Scheda evento, icone e Cartolina: conto alla rovescia chiaro in alto («Oggi!», «Domani», «Tra X giorni»), icone lineari coordinate in tutta l’app al posto delle emoji e 3 stili tra cui scegliere per la Cartolina (Viola-rosa, Colore artista e Scuro OLED)."
+      ],
+      "en": [
+        "Redesigned Calendar: cleaner borderless month view on pure dark OLED, colored mini-bars under days with events, upcoming days of the month shown right below the selected day, and a collapsible artist filter button at the top.",
+        "Redesigned “Mine” screen: airy list showing each artist’s next upcoming event, color dot indicator on the photo, quick top buttons to share or subscribe, and an “Edit” toggle to remove artists without accidental taps.",
+        "Music-cover Catalog and Artist sheet: full-bleed cover tiles with a dark bottom gradient and crisp white text (group photos always stay whole), immersive faded cover at the top of group sheets, and a prominent “Follow” button right next to the self-updating calendar icon.",
+        "Event sheet, icons and Postcard: clear countdown pill at the top (“Today!”, “Tomorrow”, “In X days”), matching line icons across the entire app instead of emojis, and 3 styles to pick for your Postcard (Purple-pink, Artist color and Dark OLED)."
+      ]
+    },
+    {
       "v": "0.12.0",
       "date": "2026-12-17",
       "it": [

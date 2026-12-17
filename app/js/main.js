@@ -11,7 +11,7 @@ import { eventTitle, eventSub, EV_ICON } from './labels.js';
 import { WIDGET_STYLES, WIDGET_OPTIONS, widgetColors, SIZE_SCALE, RADIUS_DP } from './widget-style.js';
 import { indexCatalog, search, recommend, newerVersion, byNameOrder, formatPartialDate, sortedMembers, textOn, PALETTE, PALETTE as P, hash, hasHangul, romanize, isArtistId } from './core.js';
 
-export const APP_VERSION = '0.12.0';
+export const APP_VERSION = '0.13.0';
 
 const view = document.getElementById('view');
 const tabsEl = document.getElementById('tabs');
@@ -150,7 +150,27 @@ const title = (text) => `<h2 class="page-title">${esc(text)}</h2>`;
 
 // ---------- calendario
 
-const calState = { y: null, m: null, selected: null };
+const UI_ICONS = {
+  disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 6.2L20 11.5l-5.8 2.3L12 20l-2.2-6.2L4 11.5l5.8-2.3z"/></svg>',
+  cake: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6zM12 12V8M4 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M12 5.2c.8-.9 1.2-1.7 0-2.7-1.2 1-.8 1.8 0 2.7z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 14.9 8.9 21.4 9.8 16.7 14.4 17.8 20.8 12 17.7 6.2 20.8 7.3 14.4 2.6 9.8 9.1 8.9 12 3"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+  sub: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-5-7 7"/></svg>',
+  headphones: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="4" height="6" rx="2"/><rect x="18" y="14" width="4" height="6" rx="2"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h12l-2.2 4.5L17 13H5"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2.5 19.5a1.5 1.5 0 0 0 1.3 2.25h16.4a1.5 1.5 0 0 0 1.3-2.25L12 3z"/><path d="M12 10v4.5M12 18h.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+};
+const evSvg = (type) => ({ birthday: UI_ICONS.cake, debutAnniversary: UI_ICONS.spark, releaseAnniversary: UI_ICONS.disc, release: UI_ICONS.disc, debut: UI_ICONS.star }[type] || UI_ICONS.disc);
+
+const calState = { y: null, m: null, selected: null, filterOpen: false };
 let currentFact = null;
 
 function weekStart() {
@@ -228,7 +248,7 @@ function newsCard() {
   const items = newsItems();
   if (!items.length) return '';
   for (const { e } of items) lastEvents.set(e.key, e);
-  return `<h3>✨ ${esc(t('news.title'))}</h3>
+  return `<h3 class="h-ico">${UI_ICONS.spark}<span>${esc(t('news.title'))}</span></h3>
     <div class="card ev-list news-list">
       ${items.map(({ e, why }) => eventRow(e, { showDate: true, note: t(`news.${why}`) })).join('')}
       <div class="btn-row" style="padding:8px"><button class="btn small" data-newsok>${esc(t('news.ok'))}</button></div>
@@ -268,9 +288,9 @@ function eventRow(ev, { showDate = false, note = '' } = {}) {
   const main = evMainId(ev);
   const known = main && itemOf(main);
   return `<button class="ev" data-event="${esc(ev.key)}" style="--c:${color}">
-      ${known ? ph(main, artistName(main), { size: 'sm', round: !isGroup(main) }) : `<span class="ph ph-sm">${EV_ICON[ev.type] || '•'}</span>`}
+      ${known ? ph(main, artistName(main), { size: 'sm', round: !isGroup(main) }) : `<span class="ph ph-sm">${evSvg(ev.type)}</span>`}
       <span class="ev-main">
-        <span class="ev-title">${EV_ICON[ev.type] || ''} ${esc(evTitle(ev))}</span>
+        <span class="ev-title"><span class="ev-ico" aria-hidden="true">${evSvg(ev.type)}</span>${esc(evTitle(ev))}</span>
         <span class="ev-sub">${esc([showDate ? fmt(ev.month || ev.date) : '', evSub(ev)].filter(Boolean).join(' · '))}</span>
       </span>
       ${note ? `<span class="status status-new">${esc(note)}</span>` : statusBadge(ev)}
@@ -317,29 +337,47 @@ function renderCalendar() {
   }
   lastEvents = new Map();
   const today = todayIn(TZ);
+  if (!calState.y) {
+    const p = parseYmd(today);
+    calState.y = p.y;
+    calState.m = p.m;
+    calState.selected = today;
+  }
   const news = newsCard();
   const v = store.get().calView === 'list' ? 'list' : 'month';
   const stale = staleSources(eventsData.sources);
-  const allHidden = ids.every((id) => store.get().hidden[id]);
+  const hidden = store.get().hidden;
+  const visibleCount = ids.filter((id) => !hidden[id]).length;
+  const anyHidden = visibleCount < ids.length;
+  const allHidden = visibleCount === 0;
+  const canFilter = ids.length >= 2 || anyHidden;
+  const showFilter = canFilter && (calState.filterOpen || anyHidden);
+  const monthLabel = new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', month: 'long' }).format(new Date(Date.UTC(calState.y, calState.m - 1, 1)));
+  const isAtToday = today.slice(0, 7) === `${calState.y}-${String(calState.m).padStart(2, '0')}` && (!calState.selected || calState.selected === today);
   view.innerHTML = `
-    ${title(t('cal.title'))}
-    ${news}
-    ${factCard()}
-    ${stale.map((s) => `<div class="banner">⚠️ ${esc(t('cal.stale', { name: s.name, d: new Date(s.lastOk).toLocaleDateString(currentLang(), { dateStyle: 'long' }) }))}</div>`).join('')}
-    <div class="segmented cal-kind" role="group" aria-label="${esc(t('cal.kind'))}">
-      <button data-calkind="releases" aria-pressed="${calKind() === 'releases'}">🎵 ${esc(t('cal.releases'))}</button>
-      <button data-calkind="occasions" aria-pressed="${calKind() === 'occasions'}">🎂 ${esc(t('cal.occasions'))}</button>
-    </div>
-    <div class="cal-bar">
-      <div class="segmented" role="group">
-        <button data-calview="month" aria-pressed="${v === 'month'}">${esc(t('cal.month'))}</button>
-        <button data-calview="list" aria-pressed="${v === 'list'}">${esc(t('cal.list'))}</button>
+    <div class="cal-head">
+      <h2 class="cal-head-title">${v === 'month' ? `${esc(monthLabel)}<span class="cal-year">${calState.y}</span>` : esc(t('cal.list'))}</h2>
+      <div class="cal-head-actions">
+        <button class="cal-pill" data-calview="${v === 'list' ? 'month' : 'list'}">${v === 'list' ? UI_ICONS.grid : UI_ICONS.list}<span>${esc(v === 'list' ? t('cal.month') : t('cal.listShort'))}</span></button>
+        ${canFilter ? `<button class="cal-pill icon-only" data-togglefilter aria-pressed="${showFilter}" aria-label="${esc(t('cal.filter'))}">${UI_ICONS.filter}${anyHidden ? `<span class="cal-fcount">${visibleCount}/${ids.length}</span>` : ''}</button>` : ''}
       </div>
     </div>
-    ${filterChips()}
+    ${news}
+    ${factCard()}
+    ${stale.map((s) => `<div class="banner">${UI_ICONS.alert}<span>${esc(t('cal.stale', { name: s.name, d: new Date(s.lastOk).toLocaleDateString(currentLang(), { dateStyle: 'long' }) }))}</span></div>`).join('')}
+    <div class="cal-utabs" role="group" aria-label="${esc(t('cal.kind'))}">
+      <button class="cal-utab" data-calkind="releases" aria-pressed="${calKind() === 'releases'}">${UI_ICONS.disc}<span>${esc(t('cal.releases'))}</span></button>
+      <button class="cal-utab" data-calkind="occasions" aria-pressed="${calKind() === 'occasions'}">${UI_ICONS.spark}<span>${esc(t('cal.occasions'))}</span></button>
+      ${v === 'month' ? `<div class="cal-nav">
+        ${isAtToday ? '' : `<button class="btn small today-btn" data-gotoday>${esc(t('cal.today'))}</button>`}
+        <button class="icon-round" data-month="-1" aria-label="${esc(t('cal.prev'))}">‹</button>
+        <button class="icon-round" data-month="1" aria-label="${esc(t('cal.next'))}">›</button>
+      </div>` : ''}
+    </div>
+    ${showFilter ? filterChips() : ''}
     ${allHidden ? `<div class="empty"><p>${esc(t('cal.allHidden'))}</p><button class="btn small" data-showall>${esc(t('cal.all'))}</button></div>` : '<div id="calbody"></div>'}
-    ${(eventsData.events || []).length || calKind() === 'occasions' ? '' : `<p class="muted small" style="margin-top:18px">ℹ️ ${esc(t('cal.releasesSoon'))}</p>`}
-    ${calKind() === 'releases' && !allHidden ? `<div class="btn-row" style="margin-top:18px"><button class="btn small" data-past>🗂️ ${esc(t('cal.past'))}</button></div>` : ''}`;
+    ${(eventsData.events || []).length || calKind() === 'occasions' ? '' : `<p class="muted small info-note">${UI_ICONS.info}<span>${esc(t('cal.releasesSoon'))}</span></p>`}
+    ${calKind() === 'releases' && !allHidden ? `<div class="cal-past-wrap"><button class="btn small" data-past>${UI_ICONS.archive}<span>${esc(t('cal.past'))}</span></button></div>` : ''}`;
   if (allHidden) return;
   if (v === 'list') renderList(today);
   else renderMonth(today);
@@ -350,7 +388,7 @@ function renderList(today) {
   const { dated, undated } = collect(today, to);
   const body = view.querySelector('#calbody');
   if (!dated.length && !undated.length) {
-    body.innerHTML = `<div class="empty"><div class="empty-art">🗓️</div><p>${esc(t(calKind() === 'occasions' ? 'cal.noOccasions' : 'cal.noEvents'))}</p></div>`;
+    body.innerHTML = `<div class="empty"><div class="empty-art">${ICONS.calendar}</div><p>${esc(t(calKind() === 'occasions' ? 'cal.noOccasions' : 'cal.noEvents'))}</p></div>`;
     return;
   }
   const byDay = new Map();
@@ -373,23 +411,20 @@ function renderMonth(today) {
   const { dated, undated } = collect(days[0], days[days.length - 1]);
   const byDay = new Map();
   for (const e of dated) byDay.set(e.date, [...(byDay.get(e.date) || []), e]);
-  const monthName = new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, 1)));
   const weekdays = Array.from({ length: 7 }, (_, i) =>
     new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', weekday: 'narrow' }).format(new Date(Date.UTC(2024, 0, 7 + weekStart() + i))),
   );
   const hidden = store.get().hidden;
-  if (!calState.selected || parseYmd(calState.selected).m !== m) calState.selected = today.slice(0, 7) === `${y}-${String(m).padStart(2, '0')}` ? today : `${y}-${String(m).padStart(2, '0')}-01`;
+  const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+  if (!calState.selected || parseYmd(calState.selected).m !== m) calState.selected = today.slice(0, 7) === monthKey ? today : `${monthKey}-01`;
   const sel = calState.selected;
   const selEvents = byDay.get(sel) || [];
-  const monthKey = `${y}-${String(m).padStart(2, '0')}`;
+  // agenda continua: mostra subito anche i prossimi giorni con eventi del mese, così non resta una pagina vuota
+  const nextDays = [...byDay.entries()]
+    .filter(([date]) => date > sel && date.startsWith(monthKey))
+    .slice(0, selEvents.length ? 1 : 2);
   view.querySelector('#calbody').innerHTML = `
-    <div class="card month">
-      <div class="month-head">
-        <button class="icon-round" data-month="-1" aria-label="${esc(t('cal.prev'))}">‹</button>
-        <div class="month-name">${esc(monthName)}</div>
-        <button class="btn small today-btn" data-gotoday>${esc(t('cal.today'))}</button>
-        <button class="icon-round" data-month="1" aria-label="${esc(t('cal.next'))}">›</button>
-      </div>
+    <div class="month-open">
       <div class="wd">${weekdays.map((w) => `<span>${esc(w)}</span>`).join('')}</div>
       <div class="days">
         ${days
@@ -397,7 +432,7 @@ function renderMonth(today) {
             const list = byDay.get(d) || [];
             const other = parseYmd(d).m !== m;
             const dots = list
-              .slice(0, 4)
+              .slice(0, 3)
               .map((e) => `<i style="background:${colorFor(e, (id) => store.colorOf(id), hidden) || 'var(--accent)'}"></i>`)
               .join('');
             return `<button class="day${other ? ' other' : ''}${d === today ? ' today' : ''}${d === sel ? ' sel' : ''}" data-day="${d}" aria-label="${esc(dayLabel(d, today))}${list.length ? ` · ${list.length}` : ''}">
@@ -408,10 +443,24 @@ function renderMonth(today) {
     </div>
     <h3 class="${sel === today ? 'is-today' : ''}">${esc(dayLabel(sel, today))}</h3>
     ${selEvents.length ? `<div class="card ev-list">${selEvents.map(eventRow).join('')}</div>` : `<p class="muted small">${esc(t('cal.noDayEvents'))}</p>`}
+    ${nextDays.map(([date, list]) => `<h3 class="${date === today ? 'is-today' : ''}">${esc(dayLabel(date, today))}</h3><div class="card ev-list">${list.map(eventRow).join('')}</div>`).join('')}
     ${undatedBlock(undated.filter((e) => e.month === monthKey))}`;
 }
 
 let activeEvent = null;
+let cardStyle = 'grad';
+
+function eventCountdown(ev) {
+  if (!ev.date || ev.month) return null;
+  const a = parseYmd(todayIn(TZ));
+  const b = parseYmd(ev.date);
+  const diff = Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
+  if (diff === 0) return { text: t('ev.cdToday'), past: false };
+  if (diff === 1) return { text: t('ev.cdTomorrow'), past: false };
+  if (diff > 1) return { text: t('ev.cdIn', { n: diff }), past: false };
+  if (diff === -1) return { text: t('ev.cdYesterday'), past: true };
+  return { text: t('ev.cdAgo', { n: -diff }), past: true };
+}
 
 function openEvent(key, opts = {}) {
   const ev = lastEvents.get(key) || (activeEvent?.key === key ? activeEvent : null);
@@ -419,22 +468,35 @@ function openEvent(key, opts = {}) {
   activeEvent = ev;
   const main = evMainId(ev);
   const known = main && itemOf(main);
+  const artistCol = colorFor(ev, (id) => store.colorOf(id), {}) || (main && tintOf(main)) || '#a855f7';
   const when = ev.month ? fmt(ev.month) : fmt(ev.date);
   const timeLine = ev.localTime
     ? `${t('ev.timeLocal', { t: ev.localTime })}${ev.time && ev.tz ? ` · ${t('ev.timeOrig', { t: ev.time, place: ev.tz.split('/').pop().replace(/_/g, ' ') })}` : ''}`
     : '';
   const sources = ev.src || [];
+  const cd = eventCountdown(ev);
+  const st = statusBadge(ev);
+  const cardStyles = [
+    ['grad', t('card.styleGrad'), 'var(--grad)'],
+    ['artist', t('card.styleArtist'), artistCol],
+    ['oled', t('card.styleOled'), '#0c0b10'],
+  ];
   openSheet(`
     ${known ? hero(main, artistName(main), { person: !isGroup(main) }) : `<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>`}
-    <div class="sheet-body" data-sheet="${esc(ev.key)}" data-mode="event">
-      <h2 style="margin:0 0 12px;font-size:1.3rem">${EV_ICON[ev.type] || ''} ${esc(evTitle(ev))}</h2>
+    <div class="sheet-body" data-sheet="${esc(ev.key)}" data-mode="event" style="--c:${artistCol}">
+      ${cd || st ? `<div class="ev-top-pills">${cd ? `<span class="cd-pill${cd.past ? ' past' : ''}">${esc(cd.text)}</span>` : ''}${st}</div>` : ''}
+      <h2 class="ev-sheet-title"><span class="ev-ico" aria-hidden="true">${evSvg(ev.type)}</span><span>${esc(evTitle(ev))}</span></h2>
       <div class="facts">
         ${fact(t('ev.when'), esc(when), ev.month ? t('cal.undatedNote') : timeLine)}
         ${ev.kind ? fact(t('ev.type'), esc(ev.kind)) : ''}
-        ${statusBadge(ev) ? fact(t('ev.status'), statusBadge(ev)) : ''}
       </div>
-      ${ev.conflict ? `<div class="banner">⚠️ ${esc(t('ev.conflict', { dates: ev.conflict.map((c) => `${fmt(c.date)} (${c.source})`).join(', ') }))}</div>` : ''}
-      <div class="btn-row" style="margin-top:14px"><button class="btn small" data-postcard="${esc(ev.key)}">🖼️ ${esc(t('card.button'))}</button></div>
+      ${ev.conflict ? `<div class="banner">${UI_ICONS.alert}<span>${esc(t('ev.conflict', { dates: ev.conflict.map((c) => `${fmt(c.date)} (${c.source})`).join(', ') }))}</span></div>` : ''}
+      <div class="card-box">
+        <div class="card-styles" role="group" aria-label="${esc(t('card.button'))}">
+          ${cardStyles.map(([k, label, bg]) => `<button class="card-style-pill" data-cardstyle="${k}" aria-pressed="${cardStyle === k}"><i class="cs-dot" style="background:${bg}"></i><span>${esc(label)}</span></button>`).join('')}
+        </div>
+        <div class="btn-row"><button class="btn primary small" data-postcard="${esc(ev.key)}">${UI_ICONS.image}<span>${esc(t('card.button'))}</span></button></div>
+      </div>
       ${listenLinks(ev)}
       ${sources.length ? `<h3>${esc(t('ev.sources'))}</h3><ul class="src-list">${sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name || sourceName(s.url))} ↗</a></li>`).join('')}</ul>` : ''}
       ${known ? `<p style="margin-top:18px"><button class="btn small" data-open="${main}">${esc(artistName(main))} →</button></p>` : ''}
@@ -449,7 +511,7 @@ function listenLinks(ev) {
   if (ev.type !== 'release' && ev.type !== 'debut') return '';
   const q = encodeURIComponent([...(ev.artists || []).map((a) => artistName(a)), ev.title || ''].join(' ').trim());
   const link = (href, label) => `<a class="btn small" href="${href}" target="_blank" rel="noopener">${label} ↗</a>`;
-  return `<h3>🎧 ${esc(t('ev.listen'))}</h3>
+  return `<h3 class="h-ico">${UI_ICONS.headphones}<span>${esc(t('ev.listen'))}</span></h3>
     <div class="btn-row">${link(`https://open.spotify.com/search/${q}`, 'Spotify')}${link(`https://www.youtube.com/results?search_query=${q}`, 'YouTube')}${link(`https://music.apple.com/search?term=${q}`, 'Apple Music')}</div>
     <p class="muted small">${esc(t('ev.listenNote'))}</p>`;
 }
@@ -465,12 +527,38 @@ function openPast(opts = {}) {
   for (const e of list) byMonth.set(e.date.slice(0, 7), [...(byMonth.get(e.date.slice(0, 7)) || []), e]);
   openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
     <div class="sheet-body">
-      <h2 style="margin:0 0 6px;font-size:1.3rem">🗂️ ${esc(t('cal.past'))}</h2>
+      <h2 class="sheet-h">${UI_ICONS.archive}<span>${esc(t('cal.past'))}</span></h2>
       <p class="muted small">${esc(t('cal.pastHelp'))}</p>
       ${list.length
         ? [...byMonth].map(([m, evs]) => `<h3>${esc(fmt(m))}</h3><div class="card ev-list">${evs.map((e) => eventRow(e, { showDate: true })).join('')}</div>`).join('')
         : `<p class="empty">${esc(t('cal.noPast'))}</p>`}
     </div>`, { ...opts, opener: () => openPast({ fromStack: true }) });
+}
+
+let mineEdit = false;
+
+// prossimo evento in arrivo per ciascun artista seguito (un solo calcolo per tutti)
+function nextEventByArtist(ids) {
+  const today = todayIn(TZ);
+  const { dated, undated } = eventsInRange({ catalog: index.catalog, followedIds: ids, releases: eventsData.events || [], from: today, to: addDays(today, 365), tz: TZ });
+  const shortDate = (d) => {
+    if (d === today) return t('cal.today');
+    if (d === addDays(today, 1)) return t('cal.tomorrow');
+    if (d.length === 7) return formatPartialDate(d, currentLang());
+    const p = parseYmd(d);
+    return new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(Date.UTC(p.y, p.m - 1, p.d)));
+  };
+  const next = new Map();
+  const put = (ev, d) => {
+    const label = ev.type === 'release' || ev.type === 'debut'
+      ? (ev.title || ev.kind || t(ev.type === 'debut' ? 'ev.debut' : 'ev.release'))
+      : evTitle(ev);
+    const text = `${shortDate(d)} · ${label}`;
+    for (const v of ev.via || []) if (!next.has(v)) next.set(v, text);
+  };
+  for (const ev of dated) put(ev, ev.date);
+  for (const ev of undated) put(ev, ev.month);
+  return next;
 }
 
 function renderMine() {
@@ -484,28 +572,40 @@ function renderMine() {
         .join('')}</div>`
     : '';
   if (!ids.length) {
+    mineEdit = false;
     view.innerHTML = `${title(t('mine.title'))}${lostBlock}
-      <div class="empty"><div class="empty-art">💜</div><p>${esc(t('mine.empty'))}</p><a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a></div>`;
+      <div class="empty"><div class="empty-art">${ICONS.mine}</div><p>${esc(t('mine.empty'))}</p><a class="btn primary" href="#catalog">${esc(t('mine.goCatalog'))}</a></div>`;
     return;
   }
   const byName = (a, b) => byNameOrder(artistName(a), artistName(b));
   const groups = ids.filter(isGroup).sort(byName);
   const people = ids.filter((id) => !isGroup(id)).sort(byName);
-  const card = (id) => `
-    <div class="mine-card" style="--ring:${store.colorOf(id)}">
-      ${ph(id, artistName(id), { size: 'md', round: !isGroup(id), ring: true, button: true, label: `${t('mine.color')}: ${artistName(id)}` })}
+  const nextBy = nextEventByArtist(ids);
+  const row = (id) => `
+    <div class="mine-row" style="--ring:${store.colorOf(id)}">
+      <div class="ph-wrap">
+        ${ph(id, artistName(id), { size: 'sm', round: !isGroup(id), ring: true, button: true, label: `${t('mine.color')}: ${artistName(id)}` })}
+        <span class="ph-pip" aria-hidden="true"><i></i></span>
+      </div>
       <button class="row-main" data-open="${id}">
         <div class="row-title">${esc(artistName(id))}</div>
-        <div class="row-sub">${esc(isGroup(id) ? groupSubtitle(id) : personSubtitle(id))}</div>
+        <div class="row-sub">${esc(nextBy.get(id) || (isGroup(id) ? groupSubtitle(id) : personSubtitle(id)))}</div>
       </button>
-      <button class="btn small danger" data-unfollow="${id}">${esc(t('mine.remove'))}</button>
+      ${mineEdit
+        ? `<button class="mine-rm" data-unfollow="${id}" aria-label="${esc(t('mine.remove'))}: ${esc(artistName(id))}">✕</button>`
+        : `<span class="mine-chev" aria-hidden="true">${UI_ICONS.chev}</span>`}
     </div>`;
   view.innerHTML = `
-    ${title(t('mine.title'))}
-    <p class="muted small">${esc(t('mine.hint'))}</p>
-    <div class="btn-row" style="margin:10px 0 4px"><button class="btn small" data-sharelist>💌 ${esc(t('share.button'))}</button><button class="btn small" data-subscribe>📅 ${esc(t('sub.button'))}</button></div>
-    ${groups.length ? `<h3>${esc(t('mine.groups'))} · ${groups.length}</h3><div class="mine-grid">${groups.map(card).join('')}</div>` : ''}
-    ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-grid">${people.map(card).join('')}</div>` : ''}
+    <div class="cal-head">
+      <h2 class="cal-head-title">${esc(t('tab.mine'))}<span class="cal-year">${ids.length}</span></h2>
+      <div class="cal-head-actions">
+        <button class="cal-pill icon-only" data-sharelist title="${esc(t('share.button'))}" aria-label="${esc(t('share.button'))}">${UI_ICONS.share}</button>
+        <button class="cal-pill icon-only" data-subscribe title="${esc(t('sub.button'))}" aria-label="${esc(t('sub.button'))}">${UI_ICONS.sub}</button>
+        <button class="cal-pill" data-mineedit aria-pressed="${mineEdit}"><span>${esc(t(mineEdit ? 'mine.done' : 'mine.edit'))}</span></button>
+      </div>
+    </div>
+    ${groups.length ? `<h3>${esc(t('mine.groups'))} · ${groups.length}</h3><div class="mine-list">${groups.map(row).join('')}</div>` : ''}
+    ${people.length ? `<h3>${esc(t('mine.people'))} · ${people.length}</h3><div class="mine-list">${people.map(row).join('')}</div>` : ''}
     ${lostBlock}`;
 }
 
@@ -516,7 +616,7 @@ const SEARCH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 function renderCatalog() {
   if (!needCatalog()) return;
   view.innerHTML = `
-    ${title(t('cat.title'))}
+    <div class="cal-head"><h2 class="cal-head-title">${esc(t('cat.title'))}</h2></div>
     <div class="search-wrap">${SEARCH_ICON}
       <input class="search" type="search" id="q" placeholder="${esc(t('cat.search'))}" value="${esc(catState.query)}" autocomplete="off" aria-label="${esc(t('cat.search'))}">
     </div>
@@ -586,7 +686,7 @@ function renderResults() {
     })
     .join('');
   view.querySelector('#more').innerHTML = !results.length
-    ? `<div class="empty"><div class="empty-art">🔍</div><p>${esc(t('cat.noResults'))}</p></div>`
+    ? `<div class="empty"><div class="empty-art">${SEARCH_ICON}</div><p>${esc(t('cat.noResults'))}</p></div>`
     : results.length > shown.length
       ? `<div style="text-align:center;margin-top:18px"><button class="btn" data-more>${esc(t('cat.more'))}</button></div>`
       : '';
@@ -626,7 +726,7 @@ function renderSettings() {
       </div>
       <div class="setting"><span class="setting-label">${esc(t('sub.title'))}</span>
         <span class="muted small">${esc(t('sub.short'))}</span>
-        <div class="btn-row"><button class="btn" data-subscribe>📅 ${esc(t('sub.open'))}</button></div>
+        <div class="btn-row"><button class="btn" data-subscribe>${UI_ICONS.sub}<span>${esc(t('sub.open'))}</span></button></div>
       </div>
     </div>
     ${NATIVE || location.hostname === 'localhost' ? widgetCard() : ''}
@@ -775,7 +875,7 @@ function credits(id, item) {
 // fonti in disaccordo: si mostra il valore tenuto e, qui, l'altro con il suo link
 function altNote(alt, label) {
   if (!alt) return '';
-  return `<div class="banner">⚠️ ${esc(t('det.altValue', { what: label, d: fmt(alt.date), s: alt.name }))} <a href="${esc(alt.url)}" target="_blank" rel="noopener">↗</a></div>`;
+  return `<div class="banner">${UI_ICONS.alert}<span>${esc(t('det.altValue', { what: label, d: fmt(alt.date), s: alt.name }))} <a href="${esc(alt.url)}" target="_blank" rel="noopener">↗</a></span></div>`;
 }
 
 function sourceName(url) {
@@ -803,8 +903,7 @@ function artistReleases(id) {
   for (const e of [...rel, ...soon]) lastEvents.set(e.key, e);
   const row = (e) => eventRow(e, { showDate: true });
   return `${next.length || soon.length ? `<h3>${esc(t('det.nextReleases'))}</h3><div class="card ev-list">${[...next, ...soon].map(row).join('')}</div>` : ''}
-    ${past.length ? `<h3>${esc(t('det.pastReleases'))}</h3><div class="card ev-list">${past.map(row).join('')}</div>` : ''}
-    <div class="btn-row" style="margin-top:14px"><button class="btn small" data-subscribe="${esc(id)}">📅 ${esc(t('sub.button'))}</button></div>`;
+    ${past.length ? `<h3>${esc(t('det.pastReleases'))}</h3><div class="card ev-list">${past.map(row).join('')}</div>` : ''}`;
 }
 
 // ---------- calendari in abbonamento (preparati dal robot: un file per artista, vedi scripts/build-feeds.mjs)
@@ -828,7 +927,7 @@ function openSubscribe(ids, opts = {}) {
   const list = (ids || store.followedIds()).filter((id) => itemOf(id)).sort((a, b) => byNameOrder(artistName(a), artistName(b)));
   openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
     <div class="sheet-body">
-      <h2 style="margin:0 0 6px;font-size:1.3rem">📅 ${esc(t('sub.title'))}</h2>
+      <h2 class="sheet-h">${UI_ICONS.sub}<span>${esc(t('sub.title'))}</span></h2>
       <p class="muted small">${esc(t('sub.help'))}</p>
       <p class="muted small">${esc(t('sub.google'))}</p>
       ${list.length ? `<div class="card sub-list">${list.map(subscribeRow).join('')}</div>` : `<p class="empty">${esc(t('cal.none'))}</p>`}
@@ -850,15 +949,15 @@ function openDetail(id, opts = {}) {
   else if (index.catalog.people[id]) openPerson(id, opts);
 }
 
-function hero(id, name, { ko, badges = [], person = false }) {
+function hero(id, name, { ko, badges = [], person = false, subscribe = false }) {
   const photo = photos[id];
   const color = store.colorOf(id);
-  // gruppi con foto: la foto intera in alto, come una copertina
+  // gruppi con foto: la foto intera in alto come una copertina che sfuma nella scheda
   const banner = photo && !person && index.catalog.artists[id];
   return `<div class="hero${banner ? ' has-banner' : ''}" style="--ring:${color || tintOf(id)}">
       ${photo ? `<div class="hero-bg" style="background-image:url('img/${esc(photo.f)}')"></div>` : '<div class="hero-bg tint"></div>'}
       <button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button>
-      ${banner ? `<img class="banner-img" src="img/${esc(photo.f)}" alt="${esc(name)}">` : ''}
+      ${banner ? `<div class="hero-cover"><img class="banner-img" src="img/${esc(photo.f)}" alt="${esc(name)}"></div>` : ''}
       <div class="hero-inner">
         ${banner ? '' : ph(id, name, { size: 'xl', round: person, ring: true })}
         <div class="hero-text">
@@ -867,7 +966,10 @@ function hero(id, name, { ko, badges = [], person = false }) {
           ${badges.length ? `<div class="badges">${badges.map((b) => `<span class="badge">${esc(b)}</span>`).join('')}</div>` : ''}
         </div>
       </div>
-      <div class="hero-actions">${followButton(id)}</div>
+      <div class="hero-actions">
+        ${followButton(id)}
+        ${subscribe ? `<button class="hero-icon-btn" data-subscribe="${esc(id)}" title="${esc(t('sub.button'))}" aria-label="${esc(t('sub.button'))}">${UI_ICONS.sub}</button>` : ''}
+      </div>
     </div>`;
 }
 
@@ -896,7 +998,7 @@ function openGroup(id, opts = {}) {
   if (current.length) badges.push(t('det.nMembers', { n: current.length }));
   if (a.end || a.disb) badges.push(t('det.disbandedBadge'));
   openSheet(`
-    ${hero(id, a.n, { ko: a.ko, badges })}
+    ${hero(id, a.n, { ko: a.ko, badges, subscribe: true })}
     <div class="sheet-body" data-sheet="${id}">
       <div class="facts">
         ${dateFact(t('det.debut'), a.d)}
@@ -920,7 +1022,7 @@ function openPerson(id, opts = {}) {
   const groups = index.groupsOf.get(id) || [];
   const badges = [groups.length ? t('kind.person') : t('kind.solo')];
   openSheet(`
-    ${hero(id, p.n, { ko: p.ko, badges, person: true })}
+    ${hero(id, p.n, { ko: p.ko, badges, person: true, subscribe: true })}
     <div class="sheet-body" data-sheet="${id}">
       <div class="facts">
         ${p.b ? dateFact(t('det.birth'), p.b) : fact(t('det.birth'), esc(t('det.noBirth')))}
@@ -954,7 +1056,7 @@ function openColorPicker(id, opts = {}) {
 // ---------- azioni (un solo ascoltatore per tutta la pagina)
 
 document.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate],[data-subscribe],[data-copyfeed],[data-alarm],[data-wset],[data-newsok],[data-sharelist],[data-addall],[data-past],[data-postcard]');
+  const el = e.target.closest('[data-follow],[data-unfollow],[data-open],[data-close],[data-kind],[data-more],[data-set],[data-export],[data-import],[data-swatch],[data-color],[data-event],[data-day],[data-month],[data-gotoday],[data-calview],[data-calkind],[data-togglefilter],[data-mineedit],[data-hide],[data-showall],[data-nextfact],[data-ics],[data-report],[data-update],[data-skipupdate],[data-subscribe],[data-copyfeed],[data-alarm],[data-wset],[data-newsok],[data-sharelist],[data-addall],[data-past],[data-postcard],[data-cardstyle]');
   if (!el) {
     if (e.target === sheet) sheet.close(); // tocco fuori dalla scheda
     return;
@@ -966,16 +1068,22 @@ document.addEventListener('click', (e) => {
     const p = parseYmd(d.day);
     calState.y = p.y;
     calState.m = p.m;
-    renderMonth(todayIn(TZ));
+    renderCalendar();
   } else if (d.month) {
     calState.m += Number(d.month);
     if (calState.m < 1) (calState.m = 12), calState.y--;
     if (calState.m > 12) (calState.m = 1), calState.y++;
     calState.selected = null;
-    renderMonth(todayIn(TZ));
+    renderCalendar();
   } else if ('gotoday' in d) {
     calState.y = null;
-    renderMonth(todayIn(TZ));
+    renderCalendar();
+  } else if ('togglefilter' in d) {
+    calState.filterOpen = !calState.filterOpen;
+    renderCalendar();
+  } else if ('mineedit' in d) {
+    mineEdit = !mineEdit;
+    renderMine();
   } else if (d.calview) store.setCalView(d.calview);
   else if (d.calkind) store.setCalKind(d.calkind);
   else if (d.hide) store.toggleHidden(d.hide);
@@ -1014,6 +1122,10 @@ document.addEventListener('click', (e) => {
   else if (d.addall) addAll(d.addall);
   else if ('past' in d) openPast();
   else if (d.postcard) sharePostcard(d.postcard);
+  else if (d.cardstyle) {
+    cardStyle = d.cardstyle;
+    sheet.querySelectorAll('[data-cardstyle]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cardstyle === cardStyle));
+  }
   else if ('report' in d) sendReport(d.report);
   else if ('update' in d) applyUpdate();
   else if (d.skipupdate) {
@@ -1094,7 +1206,7 @@ async function importFile(e) {
 // ---------- segnalazioni (si mandano con la condivisione del telefono, a chi si vuole)
 
 let reportTarget = null;
-const reportBtn = () => `<p style="margin-top:18px"><button class="btn small ghost" data-report>⚑ ${esc(t('rep.button'))}</button></p>`;
+const reportBtn = () => `<p style="margin-top:18px"><button class="btn small ghost" data-report>${UI_ICONS.flag}<span>${esc(t('rep.button'))}</span></button></p>`;
 
 async function sendReport(kind) {
   const target = kind === 'missing' ? { kind: 'missing' } : reportTarget;
@@ -1146,7 +1258,7 @@ function openShared(opts = {}) {
     </div>`;
   openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
     <div class="sheet-body" data-sheet="shared" data-mode="shared" data-ids="${esc(ids.join(','))}">
-      <h2 style="margin:0 0 6px;font-size:1.3rem">💌 ${esc(t('share.title'))}</h2>
+      <h2 class="sheet-h">${UI_ICONS.share}<span>${esc(t('share.title'))}</span></h2>
       <p class="muted small">${esc(t('share.help'))}</p>
       ${ids.length
         ? `<div class="btn-row" style="margin:10px 0"><button class="btn primary" data-addall="${esc(ids.join(','))}">${esc(t('share.addAll'))}</button></div><div class="card sub-list">${ids.map(row).join('')}</div>`
@@ -1210,7 +1322,7 @@ function wrapLines(ctx, text, width, maxLines) {
   return lines;
 }
 
-async function makePostcard(ev) {
+async function makePostcard(ev, style = cardStyle) {
   const W = 1080;
   const H = 1350;
   const c = document.createElement('canvas');
@@ -1221,13 +1333,31 @@ async function makePostcard(ev) {
   const main = evMainId(ev);
   const known = main && itemOf(main);
   const color = colorFor(ev, (id) => store.colorOf(id), {}) || (main && tintOf(main)) || '#a855f7';
-  // sfondo: il viola-rosa dell'app
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, '#7c3aed');
-  g.addColorStop(0.55, '#c026d3');
-  g.addColorStop(1, '#ec4899');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  // sfondo: 3 stili (viola-rosa, colore dell'artista, scuro elegante OLED)
+  if (style === 'oled') {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#161321');
+    g.addColorStop(0.55, '#09080f');
+    g.addColorStop(1, '#000000');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  } else if (style === 'artist') {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, W, H);
+    const veil = ctx.createLinearGradient(0, 0, 0, H);
+    veil.addColorStop(0, 'rgba(10, 6, 20, .18)');
+    veil.addColorStop(0.55, 'rgba(10, 6, 20, .48)');
+    veil.addColorStop(1, 'rgba(10, 6, 20, .82)');
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#7c3aed');
+    g.addColorStop(0.55, '#c026d3');
+    g.addColorStop(1, '#ec4899');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
   // riquadro della foto (o delle iniziali)
   const px = 70;
   const py = 70;
@@ -1268,11 +1398,11 @@ async function makePostcard(ev) {
     ctx.font = `800 260px ${font}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(known ? initials(artistName(main)) : EV_ICON[ev.type] || '♪', W / 2, py + phH / 2);
+    ctx.fillText(known ? initials(artistName(main)) : '♪', W / 2, py + phH / 2);
   }
   ctx.restore();
   ctx.lineWidth = 10;
-  ctx.strokeStyle = 'rgba(255,255,255,.9)';
+  ctx.strokeStyle = style === 'oled' ? color : 'rgba(255,255,255,.9)';
   roundRect(ctx, px, py, pw, phH, 56);
   ctx.stroke();
   // testi (spaziati così non toccano mai i crediti della foto in fondo)
@@ -1281,12 +1411,12 @@ async function makePostcard(ev) {
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 62px ${font}`;
   let y = py + phH + 95;
-  for (const line of wrapLines(ctx, `${EV_ICON[ev.type] || ''} ${evTitle(ev)}`.trim(), W - 140, 3)) {
+  for (const line of wrapLines(ctx, evTitle(ev).trim(), W - 140, 3)) {
     ctx.fillText(line, px, y);
     y += 74;
   }
   ctx.font = `700 42px ${font}`;
-  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  ctx.fillStyle = style === 'oled' ? 'rgba(220,214,240,.88)' : 'rgba(255,255,255,.9)';
   const when = [fmt(ev.month || ev.date), ev.localTime ? t('ev.timeLocal', { t: ev.localTime }) : '', ev.kind || ''].filter(Boolean).join(' · ');
   for (const line of wrapLines(ctx, when, W - 140, 2)) {
     ctx.fillText(line, px, y + 10);
@@ -1294,11 +1424,11 @@ async function makePostcard(ev) {
   }
   // in fondo: nome dell'app e, se c'è la foto, autore e licenza
   ctx.font = `800 40px ${font}`;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = style === 'oled' ? (textOn(color) === '#111111' ? color : '#c4b5fd') : '#ffffff';
   ctx.fillText('K-alendar', px, H - 56);
   if (img && photo) {
     ctx.font = `500 26px ${font}`;
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
+    ctx.fillStyle = style === 'oled' ? 'rgba(200,194,220,.82)' : 'rgba(255,255,255,.88)';
     const credit = wrapLines(ctx, `${t('card.photo')}: ${photo.by} · ${photo.lic} · Wikimedia Commons`, W - 140, 2);
     credit.forEach((line, i) => ctx.fillText(line, px, H - 120 - (credit.length - 1 - i) * 34));
   }
@@ -1306,10 +1436,10 @@ async function makePostcard(ev) {
 }
 
 async function sharePostcard(key) {
-  const ev = lastEvents.get(key);
+  const ev = lastEvents.get(key) || (activeEvent?.key === key ? activeEvent : null);
   if (!ev) return;
   try {
-    const blob = await makePostcard(ev);
+    const blob = await makePostcard(ev, cardStyle);
     const name = `k-alendar-${(ev.key || 'evento').replace(/[^a-z0-9]+/gi, '-')}.png`;
     const file = new File([blob], name, { type: 'image/png' });
     if (!NATIVE && navigator.canShare?.({ files: [file] })) {
@@ -1522,7 +1652,7 @@ async function checkUpdate() {
     const lang = currentLang() === 'it' ? 'it' : 'en';
     openSheet(`<div class="hero"><button class="close-btn" data-close aria-label="${esc(t('det.close'))}">✕</button></div>
       <div class="sheet-body">
-        <h2 style="margin:0 0 6px;font-size:1.3rem">✨ ${esc(t('upd.title', { v: latest }))}</h2>
+        <h2 class="sheet-h">${UI_ICONS.spark}<span>${esc(t('upd.title', { v: latest }))}</span></h2>
         <p class="muted small">${esc(t(NATIVE ? 'upd.appHelp' : 'upd.siteHelp'))}</p>
         ${news.map((x) => `<h3>${esc(t('upd.version', { v: x.v }))}</h3><ul class="news">${(x[lang] || x.en).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}
         <div class="btn-row" style="margin-top:18px">
@@ -1590,6 +1720,7 @@ store.onChange((s) => {
 });
 
 window.addEventListener('hashchange', () => {
+  mineEdit = false;
   if (readSharedLink()) return render();
   if (sheet.open) sheet.close();
   render();
