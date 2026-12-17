@@ -44,9 +44,20 @@ async function get(url) {
   return res;
 }
 
+let wpApiBlocked = false;
 async function search(q) {
-  const res = await get(`https://kprofiles.com/wp-json/wp/v2/search?search=${encodeURIComponent(q)}&per_page=10&subtype=post`);
-  return res.json();
+  if (wpApiBlocked) return [];
+  try {
+    const res = await get(`https://kprofiles.com/wp-json/wp/v2/search?search=${encodeURIComponent(q)}&per_page=10&subtype=post`);
+    return res.json();
+  } catch (err) {
+    if (/HTTP 403/.test(err.message)) {
+      wpApiBlocked = true;
+      console.warn('Ricerca wp-json bloccata (HTTP 403): continuo usando solo gli indirizzi noti e l’elenco salvato.');
+      return [];
+    }
+    throw err;
+  }
 }
 
 // tutte le pagine profilo del sito, dalla sua sitemap (una volta per giro);
@@ -197,8 +208,19 @@ let claimed = new Set();
 if (NEW_LIMIT > 0) {
   try {
     if (!fresh.list || now - Date.parse(fresh.list.checked) > 7 * DAY) {
-      fresh.list = { checked: new Date().toISOString(), items: [...(await listCategory('g')), ...(await listCategory('p'))] };
-      console.log(`Elenco kprofiles: ${fresh.list.items.length} pagine di artisti K-pop.`);
+      if (!wpApiBlocked) {
+        try {
+          fresh.list = { checked: new Date().toISOString(), items: [...(await listCategory('g')), ...(await listCategory('p'))] };
+          console.log(`Elenco kprofiles: ${fresh.list.items.length} pagine di artisti K-pop.`);
+        } catch (err) {
+          if (/HTTP 403/.test(err.message) && fresh.list?.items?.length) {
+            wpApiBlocked = true;
+            console.warn(`Elenco wp-json bloccato (HTTP 403): continuo con l'elenco salvato (${fresh.list.items.length} pagine).`);
+          } else {
+            throw err;
+          }
+        }
+      }
     }
     claimed = new Set([...Object.values(cache).map((c) => c?.url), ...Object.values(catalog.artists).filter((a) => !a.kpOnly).map((a) => a.kp), ...Object.values(catalog.people).filter((p) => !p.kpOnly).map((p) => p.kp)].filter(Boolean));
     const due = fresh.list.items

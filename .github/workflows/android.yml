@@ -93,4 +93,9 @@ jobs:
           # note: le novità da app/changelog.json uscite dopo l'APK precedente
           PREV=$(gh release view --json body --jq .body 2>/dev/null | grep -oP 'app-version: \K[0-9.]+' || true)
           node scripts/release-notes.mjs "$APP_VERSION" "$APK" "$PREV" > notes.md
-          gh release create "$TAG" "$APK" --title "K-alendar $APP_VERSION" --notes-file notes.md
+          # a volte l'API delle Releases di GitHub risponde 500 per un attimo: si riprova
+          for i in 1 2 3; do
+            gh release create "$TAG" "$APK" --title "K-alendar $APP_VERSION" --notes-file notes.md && break
+            [ "$i" -eq 3 ] && exit 1
+            sleep 15
+          done

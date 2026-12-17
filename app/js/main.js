@@ -664,21 +664,34 @@ function renderSettings() {
 
 let sheetStack = [];
 let currentSheetOpener = null;
-let closingByBack = false;
+let sheetDepth = 0;
+let suppressPop = 0;
 
 function openSheet(html, { keepScroll = false, opener = null, fromStack = false } = {}) {
   const scroll = keepScroll && sheet.open ? sheet.scrollTop : 0;
-  if (sheet.open && !keepScroll && !fromStack && currentSheetOpener) {
-    sheetStack.push(currentSheetOpener);
-    if (sheetStack.length > 10) sheetStack.shift();
+  let pushed = false;
+  if (!sheet.open) {
+    sheetStack = [];
+    sheetDepth = 0;
+  } else if (!keepScroll && !fromStack && currentSheetOpener) {
+    if (sheetStack.length < 10) {
+      sheetStack.push(currentSheetOpener);
+      pushed = true;
+    } else {
+      sheetStack.shift();
+      sheetStack.push(currentSheetOpener);
+    }
   }
-  if (!sheet.open) sheetStack = [];
   currentSheetOpener = opener || null;
   sheet.innerHTML = html;
   if (!sheet.open) {
     sheet.showModal();
-    // un passo nella cronologia: così il tasto Indietro (del telefono o del browser) chiude la scheda
-    history.pushState({ sheet: 1 }, '');
+    sheetDepth = 1;
+    // un passo nella cronologia per ogni scheda: così Indietro torna passo per passo
+    history.pushState({ sheet: sheetDepth }, '');
+  } else if (pushed) {
+    sheetDepth++;
+    history.pushState({ sheet: sheetDepth }, '');
   }
   sheet.scrollTop = scroll;
 }
@@ -686,7 +699,13 @@ function openSheet(html, { keepScroll = false, opener = null, fromStack = false 
 function stepBackSheet() {
   if (!sheet.open) return false;
   if (sheetStack.length) {
-    sheetStack.pop()();
+    const prev = sheetStack.pop();
+    if (sheetDepth > 1) {
+      sheetDepth--;
+      suppressPop++;
+      history.back();
+    }
+    prev();
     return true;
   }
   sheet.close();
@@ -694,18 +713,26 @@ function stepBackSheet() {
 }
 
 sheet.addEventListener('close', () => {
+  const backSteps = sheetDepth;
   sheetStack = [];
   currentSheetOpener = null;
-  if (history.state?.sheet && !closingByBack) history.back(); // scheda chiusa col bottone: si toglie il passo aggiunto
-  closingByBack = false;
+  sheetDepth = 0;
+  if (backSteps > 0 && history.state?.sheet) {
+    suppressPop++;
+    history.go(-backSteps); // scheda chiusa col bottone ✕: si tolgono i passi aggiunti
+  }
 });
 window.addEventListener('popstate', () => {
+  if (suppressPop > 0) {
+    suppressPop--;
+    return;
+  }
   if (!sheet.open) return;
   if (sheetStack.length) {
-    history.pushState({ sheet: 1 }, '');
+    sheetDepth = Math.max(1, sheetDepth - 1);
     sheetStack.pop()();
   } else {
-    closingByBack = true;
+    sheetDepth = 0;
     sheet.close();
   }
 });
