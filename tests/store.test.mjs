@@ -4,11 +4,13 @@ import { parseBackup, remapIds, isArtistId } from '../app/js/core.js';
 import { cleanState } from '../app/js/store.js';
 
 test('file salvato: tutti i codici (Wikidata e kprofiles) e le preferenze del calendario', () => {
-  const r = parseBackup(JSON.stringify({ app: 'K-alendar', follow: { Q1: { c: '#FF0000' }, 'kp-nine-i': {}, 'kp-yoon-seobin': {}, 'kp-nine-i-jewon': {}, 'kp-Q5-abc': {}, '<script>': {}, '../x': {} }, calView: 'list', calKind: 'occasions', hidden: { 'kp-nine-i': 1, Q9: 1 } }));
+  const r = parseBackup(JSON.stringify({ app: 'K-alendar', follow: { Q1: { c: '#FF0000' }, 'kp-nine-i': {}, 'kp-yoon-seobin': {}, 'kp-nine-i-jewon': {}, 'kp-Q5-abc': {}, '<script>': {}, '../x': {} }, calView: 'list', calKind: 'occasions', hidden: { 'kp-nine-i': 1, Q9: 1 }, alarms: [0, 7, 99], widget: { style: 'ocean', alpha: 60, size: 'l', radius: 'none', head: 'off' } }));
   assert.deepEqual(Object.keys(r.follow), ['Q1', 'kp-nine-i', 'kp-yoon-seobin', 'kp-nine-i-jewon', 'kp-Q5-abc']);
   assert.equal(r.calView, 'list');
   assert.equal(r.calKind, 'occasions');
   assert.deepEqual(r.hidden, { 'kp-nine-i': 1 }, 'nascosto solo se seguito');
+  assert.deepEqual(r.alarms, [7, 0]);
+  assert.deepEqual(r.widget, { style: 'ocean', alpha: 60, size: 'l', radius: 'none', head: 'off' });
   assert.equal(isArtistId('kp-'), false);
 });
 

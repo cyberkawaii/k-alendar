@@ -82,6 +82,8 @@ export const store = {
   unfollow(id) {
     delete state.follow[id];
     delete state.hidden[id];
+    // con meno di 2 artisti seguiti la barra del filtro non serve: non lasciare l'ultimo artista nascosto
+    if (Object.keys(state.follow).length < 2) state.hidden = {};
     save();
   },
   toggle(id, official) {
@@ -157,7 +159,7 @@ export const store = {
   exportText() {
     const follow = {};
     for (const [id, f] of Object.entries(state.follow)) follow[id] = { c: f.c };
-    return JSON.stringify({ app: 'K-alendar', type: 'choices', v: 2, saved: new Date().toISOString(), follow, theme: state.theme, lang: state.lang, calView: state.calView, calKind: state.calKind, hidden: state.hidden }, null, 1);
+    return JSON.stringify({ app: 'K-alendar', type: 'choices', v: 3, saved: new Date().toISOString(), follow, theme: state.theme, lang: state.lang, calView: state.calView, calKind: state.calKind, hidden: state.hidden, alarms: store.alarms(), widget: store.widget() }, null, 1);
   },
   // sostituisce le scelte con quelle del file (dopo averle controllate)
   importText(text) {
@@ -167,7 +169,11 @@ export const store = {
       if (!f.c) f.c = pickColor(id, used);
       used.push(f.c);
     }
-    state = { ...state, hidden: {}, ...data };
+    const next = { ...state, hidden: {}, ...data };
+    // riparte pulito per "Novità dall'ultima volta" (altrimenti le uscite appena importate sembrano tutte nuove)
+    delete next.seen;
+    delete next.seenAt;
+    state = next;
     save();
     return Object.keys(data.follow).length;
   },

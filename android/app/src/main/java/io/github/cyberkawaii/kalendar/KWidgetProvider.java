@@ -79,8 +79,9 @@ public class KWidgetProvider extends AppWidgetProvider {
     // sfondo disegnato a mano: sfumatura nei colori scelti, trasparenza e angoli come in Impostazioni
     static Bitmap background(Context ctx, int wDp, int hDp, int[] colors, float alpha, float radiusDp) {
         float dens = ctx.getResources().getDisplayMetrics().density;
-        float scale = dens;
-        if (wDp * scale > 1100) scale = 1100f / wDp; // immagine non troppo grande (il widget ha un limite di memoria)
+        // limite sia in larghezza sia in altezza: evita di superare il limite di memoria di Android sui widget alti
+        float maxPx = 480f;
+        float scale = Math.min(dens, Math.min(maxPx / Math.max(1, wDp), maxPx / Math.max(1, hDp)));
         int bw = Math.max(1, Math.round(wDp * scale));
         int bh = Math.max(1, Math.round(hDp * scale));
         Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
@@ -210,7 +211,7 @@ public class KWidgetProvider extends AppWidgetProvider {
                     v.setTextViewText(R.id.w_title, title.toString());
                     v.setTextViewText(R.id.w_date, d.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale)));
 
-                    if (first.size() > 1) rows -= 1; // in alto il titolo occupa due righe
+                    if (first.size() > 1 || label(first.get(0)).length() > perLine) rows -= 1; // in alto il titolo occupa due righe
                     if (rows > 0) {
                         // la settimana: i giorni con eventi da oggi a 6 giorni da oggi, escluso quello già in alto
                         DateTimeFormatter dayFmt = DateTimeFormatter.ofPattern("EEE d", locale);
@@ -232,11 +233,12 @@ public class KWidgetProvider extends AppWidgetProvider {
                             int from = row.length();
                             row.append(line);
                             row.setSpan(new ForegroundColorSpan(sub), from, row.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                            // il giorno va a capo se non ci sta: si usano le righe che restano
+                            // il giorno va a capo se non ci sta: usa solo le righe davvero rimaste (al massimo 3)
                             int need = (row.length() + perLine - 1) / perLine;
-                            rows -= Math.min(need, 3);
+                            int maxLines = Math.min(3, rows);
+                            rows -= Math.min(need, maxLines);
                             v.setTextViewText(DAY_ROWS[n], row);
-                            v.setInt(DAY_ROWS[n], "setMaxLines", 3); // al massimo 3 righe per giorno
+                            v.setInt(DAY_ROWS[n], "setMaxLines", maxLines);
                             v.setViewVisibility(DAY_ROWS[n], View.VISIBLE);
                             n++;
                         }

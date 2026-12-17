@@ -272,7 +272,8 @@ export function applyOverrides(out, overrides, warnings = []) {
 // In quel caso non si sostituisce quello vecchio.
 export function looksIncomplete(previous, next) {
   if (!previous) return false;
-  const before = Object.keys(previous.artists || {}).length;
-  const after = Object.keys(next.artists || {}).length;
+  // si confrontano solo gli artisti di Wikidata (esclusi quelli aggiunti dopo solo da kprofiles)
+  const before = Object.values(previous.artists || {}).filter((a) => !a.kpOnly).length;
+  const after = Object.values(next.artists || {}).filter((a) => !a.kpOnly).length;
   return before > 50 && after < before * 0.8;
 }

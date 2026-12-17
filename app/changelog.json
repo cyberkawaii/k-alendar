@@ -2,6 +2,30 @@
   "note": "Novità di ogni versione di K-alendar. La prima è la più recente. Le usano l'avviso di aggiornamento nell'app e le note delle versioni su GitHub.",
   "versions": [
     {
+      "v": "0.12.0",
+      "date": "2026-12-17",
+      "it": [
+        "Corretti diversi piccoli problemi: il filtro del calendario non resta più bloccato se togli un artista e ne resta uno solo; il pulsante «Segui» nella scheda di un evento ora si aggiorna subito; passando da un gruppo a un membro la scheda si apre dall’inizio; i link condivisi rovinati non bloccano l’avvio.",
+        "Tasto Indietro più comodo: passando da un gruppo a un membro (o da un evento a un artista) torna prima alla scheda precedente; fuori dalle schede riporta al Calendario prima di chiudere l’app.",
+        "App Android e widget: se lasci l’app aperta fino al giorno dopo si aggiorna da sola; widget più leggero e senza ultima riga tagliata; notifiche riprogrammate solo quando cambia davvero qualcosa; foto nuove mostrate anche nello sfondo sfocato.",
+        "Cartolina: i gruppi restano interi senza tagliare membri ai lati e le scritte in fondo non si sovrappongono più ai crediti della foto.",
+        "Calendari in abbonamento: nella descrizione ora è chiaro quando l’orario indicato è quello di Seoul; titoli lunghi con emoji o caratteri coreani gestiti meglio.",
+        "iPhone: aggiunta l’icona dedicata per «Aggiungi alla schermata Home».",
+        "Salva e ripristina: il file ora conserva anche «Quando avvisare» e lo stile del widget; caricando un file vecchio eventuali codici artista cambiati si aggiornano subito.",
+        "Grafica e testi: tema «Automatico» scuro allineato al tema «Scuro», bottoni di «Quando avvisare» centrati, plurali corretti (es. «1 risultato», «1 anno») e anniversari puliti anche per le uscite senza titolo."
+      ],
+      "en": [
+        "Several bug fixes: the calendar filter no longer gets stuck if you remove an artist and only one is left; the “Follow” button on an event page updates right away; opening a member from a group starts at the top; broken shared links no longer block startup.",
+        "Smarter Back button: moving from a group to a member (or an event to an artist) goes back one step first; outside sheets it returns to Calendar before closing the app.",
+        "Android app and widget: staying open overnight now refreshes data and “Today” automatically; lighter widget background and no clipped last row; notifications only reschedule when needed; newly added photos also load in blurred backdrops.",
+        "Postcard: group photos stay whole without cropping members on the sides and bottom lines no longer overlap photo credits.",
+        "Self-updating calendars: event descriptions now clearly say when a time is Seoul time; long titles with emoji or Korean text wrap safely.",
+        "iPhone: added a dedicated icon for “Add to Home Screen”.",
+        "Save and restore: backup files now also keep “When to remind” and your widget style; loading an older file updates moved artist codes right away.",
+        "Polish: dark “Automatic” theme matches “Dark” on toggle buttons, “When to remind” buttons are evenly centered, singular/plural labels fixed (e.g. “1 result”, “1 year”), and untitled release anniversaries display cleanly."
+      ]
+    },
+    {
       "v": "0.11.0",
       "date": "2026-12-08",
       "it": [

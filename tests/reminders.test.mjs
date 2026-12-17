@@ -40,5 +40,18 @@ test('file .ics: giornata intera o con l’ora, testo protetto', () => {
   assert.ok(ics.includes('DTSTART:20261209T090000Z'));
   assert.ok(ics.includes('URL:https://example.org/a'));
   assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
-  assert.ok(ics.split('\r\n').every((l) => l.length <= 75));
+  const enc = new TextEncoder();
+  assert.ok(ics.split('\r\n').every((l) => enc.encode(l).length <= 75));
+});
+
+test('file .ics: righe lunghe con emoji e coreano spezzate a 75 byte senza rovinare i caratteri, URL intatti', () => {
+  const longTitle = '💿 스트레이 키즈 · ' + '가나다라마바사 '.repeat(8) + '🎂✨🌟';
+  const url = 'https://example.org/a,b;c?x=1';
+  const ics = buildIcs([{ key: 'ev:long', date: '2026-12-31', title: longTitle, url }], { now: new Date('2026-12-06T00:00:00Z') });
+  const enc = new TextEncoder();
+  const lines = ics.split('\r\n');
+  assert.ok(lines.every((l) => enc.encode(l).length <= 75), 'ogni riga sta nei 75 byte UTF-8');
+  assert.ok(!ics.includes('\uFFFD'), 'nessun carattere rotto');
+  const unfolded = ics.replace(/\r\n /g, '');
+  assert.ok(unfolded.includes(`URL:${url}\r\n`), 'virgole e punti e virgola nell’URL restano intatti');
 });

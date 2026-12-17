@@ -14,7 +14,7 @@ import { parseProfile, titleMatches, matchMembers, verifyGroup, applyProfiles, p
 import { normalize } from '../app/js/core.js';
 
 const ROOT = new URL('../', import.meta.url);
-const UA = process.env.KALENDAR_UA || 'K-alendar/0.4 (calendario comeback, poche visite al giorno)';
+const UA = process.env.KALENDAR_UA || 'K-alendar/0.12 (https://github.com/cyberkawaii/k-alendar)';
 const LIMIT = Number(process.env.LIMIT || 250);
 const DAY = 24 * 3600 * 1000;
 const MAX_AGE = 30 * DAY;
@@ -49,19 +49,30 @@ async function search(q) {
   return res.json();
 }
 
-// tutte le pagine profilo del sito, dalla sua sitemap (una volta per giro)
+// tutte le pagine profilo del sito, dalla sua sitemap (una volta per giro);
+// se la sitemap risponde 403/errore, si usa come ripiego l'elenco salvato dalle categorie di WordPress
 async function loadSlugs() {
-  const index = await (await get('https://kprofiles.com/sitemap_index.xml')).text();
-  const maps = [...index.matchAll(/<loc>([^<]*post-sitemap[^<]*)<\/loc>/g)].map((m) => m[1]);
-  const slugs = [];
-  for (const m of maps) {
-    const xml = await (await get(m)).text();
-    for (const u of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-      const s = profileSlug(u[1]);
-      if (s) slugs.push(s);
+  for (const idxUrl of ['https://kprofiles.com/sitemap_index.xml', 'https://kprofiles.com/wp-sitemap.xml']) {
+    try {
+      const index = await (await get(idxUrl)).text();
+      const maps = [...index.matchAll(/<loc>([^<]*(?:post-sitemap|posts-post)[^<]*)<\/loc>/g)].map((m) => m[1]);
+      if (!maps.length) continue;
+      const slugs = [];
+      for (const m of maps) {
+        const xml = await (await get(m)).text();
+        for (const u of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+          const s = profileSlug(u[1]);
+          if (s) slugs.push(s);
+        }
+      }
+      if (slugs.length) return slugs;
+    } catch (err) {
+      console.warn(`Sitemap non disponibile (${idxUrl}): ${err.message}`);
     }
   }
-  return slugs;
+  const fallback = (fresh.list?.items || []).map((x) => profileSlug(x.url)).filter(Boolean);
+  console.warn(`Uso l'elenco salvato come ripiego (${fallback.length} pagine).`);
+  return fallback;
 }
 let SLUGS = [];
 

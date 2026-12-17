@@ -62,7 +62,7 @@ export const GUIDE = {
     {
       h: 'Passare le scelte a un altro telefono',
       p: [
-        'In <b>Impostazioni</b> premi <b>Salva in un file</b>: ottieni un piccolo file con gli artisti e i colori.',
+        'In <b>Impostazioni</b> premi <b>Salva in un file</b>: ottieni un piccolo file con gli artisti, i colori, gli avvisi e lo stile del widget.',
         'Sull’altro telefono apri K-alendar, <b>Impostazioni → Carica da un file</b> e scegli quel file.',
       ],
     },
@@ -156,7 +156,7 @@ export const GUIDE = {
     {
       h: 'Moving your choices to another phone',
       p: [
-        'In <b>Settings</b> tap <b>Save to a file</b>: you get a small file with your artists and colors.',
+        'In <b>Settings</b> tap <b>Save to a file</b>: you get a small file with your artists, colors, reminders and widget style.',
         'On the other phone open K-alendar, <b>Settings → Load from a file</b> and pick that file.',
       ],
     },

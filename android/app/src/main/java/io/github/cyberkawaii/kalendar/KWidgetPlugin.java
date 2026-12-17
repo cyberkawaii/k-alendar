@@ -17,19 +17,23 @@ public class KWidgetPlugin extends Plugin {
 
     @PluginMethod
     public void update(PluginCall call) {
-        String items = call.getString("items", "[]");
-        String lang = call.getString("lang", "en");
-        String style = call.getString("style", "{}"); // aspetto scelto in Impostazioni → Widget
-        Context ctx = getContext();
-        ctx.getSharedPreferences(KWidgetProvider.PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KWidgetProvider.KEY_ITEMS, items)
-            .putString(KWidgetProvider.KEY_LANG, lang)
-            .putString(KWidgetProvider.KEY_STYLE, style)
-            .apply();
-        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, KWidgetProvider.class));
-        if (ids.length > 0) KWidgetProvider.render(ctx, mgr, ids);
-        call.resolve();
+        try {
+            String items = call.getString("items", "[]");
+            String lang = call.getString("lang", "en");
+            String style = call.getString("style", "{}"); // aspetto scelto in Impostazioni → Widget
+            Context ctx = getContext();
+            ctx.getSharedPreferences(KWidgetProvider.PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KWidgetProvider.KEY_ITEMS, items)
+                .putString(KWidgetProvider.KEY_LANG, lang)
+                .putString(KWidgetProvider.KEY_STYLE, style)
+                .apply();
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, KWidgetProvider.class));
+            if (ids.length > 0) KWidgetProvider.render(ctx, mgr, ids);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Widget update failed", e);
+        }
     }
 }

@@ -38,3 +38,10 @@ for (const d of await readdir(res)) {
   await sharp(out).toFile(fileURLToPath(file));
 }
 console.log('Schermate d’avvio create.');
+
+// icone PNG per il sito e per iPhone ("Aggiungi alla schermata Home": iOS ignora gli SVG e vuole angoli pieni)
+const fullBleed = svg.replace('rx="112"', 'rx="0"');
+await sharp(Buffer.from(fullBleed)).resize(180, 180).png().toFile(fileURLToPath(new URL('app/apple-touch-icon.png', ROOT)));
+await sharp(Buffer.from(svg)).resize(192, 192).png().toFile(fileURLToPath(new URL('app/icon-192.png', ROOT)));
+await sharp(Buffer.from(svg)).resize(512, 512).png().toFile(fileURLToPath(new URL('app/icon-512.png', ROOT)));
+console.log('Icone sito e iPhone create.');

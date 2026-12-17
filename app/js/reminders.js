@@ -46,15 +46,25 @@ const icsText = (s = '') => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n
 const icsDate = (d) => d.replace(/-/g, '');
 const icsUtc = (dt) => dt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
-// righe lunghe spezzate a 75 caratteri, come vuole lo standard
+// righe lunghe spezzate a 75 byte UTF-8, come vuole lo standard (senza mai spezzare emoji o caratteri coreani)
+const utf8 = new TextEncoder();
 function fold(line) {
+  if (utf8.encode(line).length <= 75) return line;
   const parts = [];
-  let rest = line;
-  while (rest.length > 74) {
-    parts.push(rest.slice(0, 74));
-    rest = ' ' + rest.slice(74);
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const cb = utf8.encode(ch).length;
+    if (bytes + cb > 75 && cur) {
+      parts.push(cur);
+      cur = ' ' + ch;
+      bytes = 1 + cb;
+    } else {
+      cur += ch;
+      bytes += cb;
+    }
   }
-  parts.push(rest);
+  if (cur) parts.push(cur);
   return parts.join('\r\n');
 }
 
@@ -83,7 +93,7 @@ export function buildIcs(items, { name = 'K-alendar', now = new Date(), alarms =
     for (const before of alarms) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(it.title)}`, `TRIGGER:${trigger(before, Boolean(it.utc))}`, 'END:VALARM');
     L.push(`SUMMARY:${icsText(it.title)}`);
     if (it.desc) L.push(`DESCRIPTION:${icsText(it.desc)}`);
-    if (it.url) L.push(`URL:${icsText(it.url)}`);
+    if (it.url) L.push(`URL:${String(it.url).replace(/[\r\n]+/g, '')}`);
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');

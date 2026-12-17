@@ -53,8 +53,13 @@ test('dati salvati: novità e avvisi controllati', () => {
 
 test('testi degli eventi uguali per app e calendari in abbonamento', () => {
   const ctx = { t: (k, v) => tIn('it', k, v), name: (id) => ({ Q1: 'BTS' })[id] || id, personLabel: () => 'Jin (BTS)', isGroup: (id) => id === 'Q1' };
+  const ctxEn = { ...ctx, t: (k, v) => tIn('en', k, v) };
   assert.equal(eventTitle({ type: 'birthday', person: 'Q2', age: 34 }, ctx), 'Jin (BTS) compie 34 anni');
   assert.equal(eventTitle({ type: 'release', artists: ['Q1'], title: 'Arirang' }, ctx), 'BTS · Arirang');
+  assert.equal(eventTitle({ type: 'releaseAnniversary', artists: ['Q1'], years: 1, title: 'Arirang' }, ctx), 'BTS · 1 anno di «Arirang»');
+  assert.equal(eventTitle({ type: 'releaseAnniversary', artists: ['Q1'], years: 1, title: null }, ctx), 'BTS · 1 anno dall’uscita');
+  assert.equal(eventTitle({ type: 'releaseAnniversary', artists: ['Q1'], years: 2, title: '' }, ctxEn), 'BTS · 2 years since release');
+  assert.equal(eventTitle({ type: 'debutAnniversary', artist: 'Q1', years: 1 }, ctxEn), 'BTS · 1 year since debut');
   assert.equal(eventSub({ type: 'birthday', person: 'Q2', via: ['Q1'] }, ctx), 'BTS');
   assert.equal(tIn('en', 'ev.birthday', { name: 'Jin', age: 34 }), 'Jin turns 34');
 });

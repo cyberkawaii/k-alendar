@@ -8,7 +8,7 @@ import { sleep, chunks } from './util.mjs';
 export { chunks };
 
 const ENDPOINT = 'https://query.wikidata.org/sparql';
-const USER_AGENT = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
+const USER_AGENT = process.env.KALENDAR_UA || 'K-alendar/0.12 (https://github.com/cyberkawaii/k-alendar)';
 const PAUSE_MS = 1200;
 
 let last = 0;

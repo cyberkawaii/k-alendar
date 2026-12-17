@@ -1,6 +1,8 @@
 // Regole dell'app che non toccano lo schermo: ricerca nel catalogo, nomi, colori, date.
 // Sono separate dal resto così le prove automatiche (tests/) le possono controllare.
 
+import { cleanWidget } from './widget-style.js';
+
 // Colori automatici: diversi tra loro e leggibili sia col tema chiaro sia con quello scuro.
 export const PALETTE = [
   '#e11d48', '#f97316', '#eab308', '#22c55e', '#14b8a6', '#06b6d4', '#3b82f6', '#6366f1',
@@ -254,6 +256,14 @@ export function parseBackup(text) {
   if (data.hidden && typeof data.hidden === 'object' && !Array.isArray(data.hidden)) {
     out.hidden = {};
     for (const id of Object.keys(data.hidden)) if (follow[id]) out.hidden[id] = 1;
+  }
+  // avvisi e stile del widget (file salvati dalla versione 0.12.0)
+  if (Array.isArray(data.alarms)) {
+    const al = [7, 1, 0].filter((a) => data.alarms.includes(a));
+    if (al.length) out.alarms = al;
+  }
+  if (data.widget && typeof data.widget === 'object' && !Array.isArray(data.widget)) {
+    out.widget = cleanWidget(data.widget);
   }
   return out;
 }

@@ -15,20 +15,27 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const CATALOG = `${root}app/data/catalog.json`;
 const PHOTOS = `${root}app/data/photos.json`;
 const IMG = `${root}app/img/`;
-const UA = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
+const UA = process.env.KALENDAR_UA || 'K-alendar/0.12 (https://github.com/cyberkawaii/k-alendar)';
 const WIDTH = 960; // una delle misure standard di Wikimedia (poi la rimpiccioliamo noi)
 
 async function getJson(url) {
-  for (let i = 0; i < 3; i++) {
+  let why = '';
+  for (let i = 0; i < 4; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(60_000) });
+      const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(60_000) });
       if (res.ok) return await res.json();
-    } catch {
-      /* riprova */
+      why = `HTTP ${res.status}`;
+      if (res.status === 429) {
+        const after = Number(res.headers.get('retry-after')) || 20;
+        await sleep(after * 1000);
+        continue;
+      }
+    } catch (err) {
+      why = err.message;
     }
     await sleep(3000 * (i + 1));
   }
-  throw new Error(`Commons non risponde: ${url.slice(0, 120)}`);
+  throw new Error(`Commons non risponde (${why}): ${url.slice(0, 120)}`);
 }
 
 // Persone: ritratto quadrato 240x240 ritagliato dove c'è il soggetto.
@@ -92,8 +99,8 @@ async function main() {
   console.log(`Foto: ${Object.keys(wanted).length} in catalogo, ${todo.length} da scaricare`);
 
   let skipped = 0;
-  for (let i = 0; i < todo.length; i += 50) {
-    const part = todo.slice(i, i + 50);
+  for (let i = 0; i < todo.length; i += 20) {
+    const part = todo.slice(i, i + 20);
     const titles = part.map(([, f]) => `File:${f}`).join('|');
     const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=${WIDTH}&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl&titles=${encodeURIComponent(titles)}`;
     const json = await getJson(url);
@@ -123,7 +130,7 @@ async function main() {
       };
       await sleep(150);
     }
-    process.stdout.write(`\r   ${Math.min(i + 50, todo.length)}/${todo.length}`);
+    process.stdout.write(`\r   ${Math.min(i + 20, todo.length)}/${todo.length}`);
   }
   if (todo.length) process.stdout.write('\n');
 

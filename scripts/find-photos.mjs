@@ -19,7 +19,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const CATALOG = `${root}app/data/catalog.json`;
 const PHOTOS = `${root}app/data/photos.json`;
 const EXTRA = `${root}catalog/photos-extra.json`;
-const UA = process.env.KALENDAR_UA || 'K-alendar/0.5 (K-pop calendar photo finder; open source)';
+const UA = process.env.KALENDAR_UA || 'K-alendar/0.12 (https://github.com/cyberkawaii/k-alendar)';
 const LIMIT = Number(process.env.LIMIT || 5000);
 const RETRY = 30 * 24 * 3600 * 1000;
 

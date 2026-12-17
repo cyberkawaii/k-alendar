@@ -121,8 +121,14 @@ test('correzioni a mano: applicate solo con una fonte', () => {
 });
 
 test('protezione dalle risposte a metà', () => {
-  const many = (n) => ({ artists: Object.fromEntries(Array.from({ length: n }, (_, i) => [`Q${i}`, {}])) });
+  const many = (n, extraKp = 0) => ({
+    artists: {
+      ...Object.fromEntries(Array.from({ length: n }, (_, i) => [`Q${i}`, {}])),
+      ...Object.fromEntries(Array.from({ length: extraKp }, (_, i) => [`kp-g${i}`, { kpOnly: 1 }])),
+    },
+  });
   assert.equal(looksIncomplete(many(100), many(95)), false);
   assert.equal(looksIncomplete(many(100), many(40)), true);
+  assert.equal(looksIncomplete(many(100, 60), many(98)), false, 'gli artisti solo di kprofiles non falsano il confronto con Wikidata');
   assert.equal(looksIncomplete(null, many(1)), false);
 });

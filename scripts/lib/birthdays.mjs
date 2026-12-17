@@ -39,7 +39,7 @@ export function better(current, found) {
   return null;
 }
 
-const UA = process.env.KALENDAR_UA || 'K-alendar/0.1 (K-pop calendar catalog builder; open source)';
+const UA = process.env.KALENDAR_UA || 'K-alendar/0.12 (https://github.com/cyberkawaii/k-alendar)';
 
 async function getJson(url) {
   for (let i = 0; i < 3; i++) {

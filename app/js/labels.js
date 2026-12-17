@@ -3,10 +3,16 @@
 // ctx: { t, name (codice -> nome), personLabel (codice persona -> "Nome (Gruppo)"), isGroup }
 
 export function eventTitle(ev, { t, name, personLabel }) {
-  if (ev.type === 'birthday') return t('ev.birthday', { name: personLabel(ev.person), age: ev.age });
-  if (ev.type === 'debutAnniversary') return `${name(ev.artist)} · ${t('ev.debutAnniversary', { years: ev.years })}`;
+  if (ev.type === 'birthday') return t(ev.age === 1 ? 'ev.birthday1' : 'ev.birthday', { name: personLabel(ev.person), age: ev.age });
+  if (ev.type === 'debutAnniversary') return `${name(ev.artist)} · ${t(ev.years === 1 ? 'ev.debutAnniversary1' : 'ev.debutAnniversary', { years: ev.years })}`;
   const who = (ev.artists || []).map((a) => name(a)).join(', ');
-  if (ev.type === 'releaseAnniversary') return `${who} · ${t('ev.releaseAnniversary', { years: ev.years, title: ev.title || '' })}`;
+  if (ev.type === 'releaseAnniversary') {
+    const title = (ev.title || '').trim();
+    const key = title
+      ? ev.years === 1 ? 'ev.releaseAnniversary1' : 'ev.releaseAnniversary'
+      : ev.years === 1 ? 'ev.releaseAnniversaryNoTitle1' : 'ev.releaseAnniversaryNoTitle';
+    return `${who} · ${t(key, { years: ev.years, title })}`;
+  }
   if (ev.type === 'debut') return `${who} · ${ev.title || t('ev.debut')}`;
   // senza titolo annunciato: il tipo di uscita (es. "Comeback", "Japanese Comeback")
   return `${who} · ${ev.title || ev.kind || t('ev.release')}`;
