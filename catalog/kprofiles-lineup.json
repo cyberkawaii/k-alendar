@@ -2,16 +2,16 @@
  "note": "Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).",
  "lineup": [
   {
-   "group": "Q96418352",
-   "person": "kp-Q96418352-romin",
-   "change": "added-former",
-   "url": "https://kprofiles.com/romin-elast-profile/"
+   "group": "Q5418536",
+   "person": "kp-jucy-evol",
+   "change": "joined",
+   "url": "https://kprofiles.com/jucy-evol-profile-facts/"
   },
   {
-   "group": "Q112861213",
-   "person": "kp-dk-kim-dokyun-blank2y",
+   "group": "Q97219439",
+   "person": "kp-Q97219439-siu",
    "change": "joined",
-   "url": "https://kprofiles.com/dk-kim-dokyun-blank2y-profile/"
+   "url": "https://kprofiles.com/siu-dustin-profile-and-facts/"
   }
  ]
 }
