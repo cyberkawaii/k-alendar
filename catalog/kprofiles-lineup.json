@@ -2,16 +2,28 @@
  "note": "Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).",
  "lineup": [
   {
-   "group": "Q5418536",
-   "person": "kp-jucy-evol",
+   "group": "Q120335692",
+   "person": "kp-dozin-ferry-blue",
    "change": "joined",
-   "url": "https://kprofiles.com/jucy-evol-profile-facts/"
+   "url": "https://kprofiles.com/dozin-ferry-blue-profile/"
   },
   {
-   "group": "Q97219439",
-   "person": "kp-Q97219439-siu",
+   "group": "Q125200751",
+   "person": "kp-Q125200751-uk",
    "change": "joined",
-   "url": "https://kprofiles.com/siu-dustin-profile-and-facts/"
+   "url": "https://kprofiles.com/uk-24k-profile-facts/"
+  },
+  {
+   "group": "Q117435233",
+   "person": "kp-rin-minimani",
+   "change": "added-former",
+   "url": "https://kprofiles.com/rin-minimani-profile-facts/"
+  },
+  {
+   "group": "Q85970938",
+   "person": "kp-dany-ex-api",
+   "change": "added-former",
+   "url": "https://kprofiles.com/dany-ex-api-profile-facts/"
   }
  ]
 }
