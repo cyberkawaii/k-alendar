@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T11:50:48.973Z",
+ "generated": "2026-12-22T11:39:15.004Z",
  "note": "Nomi delle fonti non collegati con certezza al catalogo. Per collegarli: catalog/links.json → \"Nome\": \"Q-id\" (oppure null per ignorarlo).",
  "names": [
   {
@@ -3549,6 +3549,11 @@
   },
   {
    "name": "Vahn",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "VE:NYX",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },

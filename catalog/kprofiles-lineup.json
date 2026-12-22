@@ -1,48 +1,4 @@
 {
  "note": "Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).",
- "lineup": [
-  {
-   "group": "Q706116",
-   "person": "Q486443",
-   "change": "duplicate",
-   "of": "Q391429",
-   "url": "https://kprofiles.com/super-junior-m-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-xiho",
-   "change": "joined",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-hyeyoung",
-   "change": "joined",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-seul",
-   "change": "joined",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-seona",
-   "change": "joined",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-hyunji",
-   "change": "joined",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  },
-  {
-   "group": "Q120335692",
-   "person": "kp-Q120335692-yeji",
-   "change": "added-former",
-   "url": "https://kprofiles.com/ferry-blue-members-profile/"
-  }
- ]
+ "lineup": []
 }
