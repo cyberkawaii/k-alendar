@@ -1,12 +1,4 @@
 {
  "note": "Cambi di formazione presi da kprofiles (membri usciti o entrati che Wikidata non ha ancora).",
- "lineup": [
-  {
-   "group": "Q706116",
-   "person": "Q486443",
-   "change": "duplicate",
-   "of": "Q391429",
-   "url": "https://kprofiles.com/super-junior-m-members-profile/"
-  }
- ]
+ "lineup": []
 }
