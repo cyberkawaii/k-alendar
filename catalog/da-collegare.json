@@ -1,10 +1,15 @@
 {
- "generated": "2026-12-30T11:54:26.897Z",
+ "generated": "2026-12-31T12:21:09.911Z",
  "note": "Nomi delle fonti non collegati con certezza al catalogo. Per collegarli: catalog/links.json → \"Nome\": \"Q-id\" (oppure null per ignorarlo).",
  "names": [
   {
    "name": "JIN JIN KYUNG",
    "count": 7,
+   "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "HOMIES",
+   "count": 4,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
   {
@@ -39,11 +44,6 @@
   },
   {
    "name": "eyed",
-   "count": 3,
-   "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
-  },
-  {
-   "name": "HOMIES",
    "count": 3,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
@@ -156,6 +156,11 @@
    "name": "DALDAM",
    "count": 2,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "DASUTT",
+   "count": 2,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
    "name": "DAUL X Charli Taft",
@@ -413,6 +418,11 @@
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "STEEPY",
+   "count": 2,
+   "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "SUDI",
    "count": 2,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
@@ -508,6 +518,11 @@
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "100KGOLD",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "1ANDON X bojvck",
    "count": 1,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
@@ -549,6 +564,11 @@
   },
   {
    "name": "406 Project",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "432Hz",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -606,6 +626,11 @@
    "name": "aett",
    "count": 1,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "Ahn Damwoo",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
    "name": "Ahn Heesu",
@@ -1158,11 +1183,6 @@
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
   {
-   "name": "DASUTT",
-   "count": 1,
-   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
-  },
-  {
    "name": "DAVINK X Llwyd",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
@@ -1418,6 +1438,11 @@
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "garami",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "GEMBIT",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
@@ -1609,6 +1634,11 @@
   },
   {
    "name": "HANSEOL",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "havy",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -1836,6 +1866,11 @@
    "name": "INSU",
    "count": 1,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "INVI",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
    "name": "IOHBOY",
@@ -2203,6 +2238,11 @@
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "justinforthis",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "juyam",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
@@ -2239,6 +2279,11 @@
   },
   {
    "name": "Kangwon",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "Kate Kim",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -2329,6 +2374,11 @@
   },
   {
    "name": "KIM JONGHYEON [NU’EST]",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "KIM KI TAE",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -2558,6 +2608,11 @@
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "LEE SOLOMON",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "Lee Sora",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
@@ -2759,6 +2814,11 @@
   },
   {
    "name": "Minit",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "Minjeong",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -3273,7 +3333,17 @@
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "Pre’Melo",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "Private Story X Yed!an",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "prr",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
@@ -3653,6 +3723,11 @@
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
   {
+   "name": "So Soo Bin",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
    "name": "soé",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
@@ -3774,11 +3849,6 @@
   },
   {
    "name": "STAYP",
-   "count": 1,
-   "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
-  },
-  {
-   "name": "STEEPY",
    "count": 1,
    "example": "https://kprofiles.com/november-2026-kpop-comebacks-debuts-releases/"
   },
@@ -3944,6 +4014,11 @@
   },
   {
    "name": "TRYTHAT",
+   "count": 1,
+   "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
+  },
+  {
+   "name": "TSLW",
    "count": 1,
    "example": "https://kprofiles.com/december-2026-kpop-comebacks-debuts-releases/"
   },
